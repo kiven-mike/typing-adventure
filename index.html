@@ -1056,7 +1056,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* 命中标记 */
 .bHitMark{position:absolute;z-index:7;width:34px;height:34px;margin:-17px 0 0 -17px;
   pointer-events:none;opacity:0}
-.bHitMark.on{animation:bHitMarkFx .32s ease-out}
+.bHitMark.on{animation:bHitMarkFx .42s ease-out}
 @keyframes bHitMarkFx{0%{opacity:1;transform:scale(.55)}100%{opacity:0;transform:scale(1.45)}}
 .bHitMark i{position:absolute;width:13px;height:3px;background:#FFF;border-radius:2px;
   box-shadow:0 0 7px #FF3B1F}
@@ -1069,24 +1069,50 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bGun{position:absolute;right:-36px;bottom:14px;width:340px;z-index:8;pointer-events:none;
   transform:rotate(13deg);transform-origin:78% 78%;
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.85));transition:transform .06s ease}
-.bGun.kick{transform:rotate(19deg) translate(-9px,-6px)}
-.bMuzzle{position:absolute;left:0;top:0;width:104px;height:104px;margin:-52px 0 0 -52px;
-  z-index:9;border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(circle,#FFF 0%,#FFE88A 22%,#FF7A1E 46%,rgba(255,90,0,0) 70%)}
-.bMuzzle.on{animation:bMuzzleFx .13s ease-out}
-@keyframes bMuzzleFx{0%{opacity:1;transform:scale(.45) rotate(0)}
-  100%{opacity:0;transform:scale(1.28) rotate(22deg)}}
-.bTracer{position:absolute;height:2.5px;z-index:7;opacity:0;pointer-events:none;
-  background:linear-gradient(90deg,rgba(255,255,255,0),#FFF4C8,#FF9A2B);
-  box-shadow:0 0 8px #FFC65A;transform-origin:0 50%;transform:rotate(var(--ang,0deg))}
-.bTracer.on{animation:bTracerFx .12s linear}
-@keyframes bTracerFx{0%{opacity:1;transform:rotate(var(--ang,0deg)) scaleX(.2)}
+.bGun.kick{transform:rotate(20deg) translate(-13px,-8px)}
+/* —— 枪口火光：大号星芒 + 光晕，持续 0.26s 看得清 —— */
+.bMuzzle{position:absolute;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;
+  z-index:11;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#FFFFFF 0%,#FFF6C8 16%,#FFC24A 30%,#FF6A1E 50%,rgba(255,80,0,0) 72%)}
+.bMuzzle::before,.bMuzzle::after{content:'';position:absolute;left:50%;top:50%;
+  width:190px;height:7px;margin:-3.5px 0 0 -95px;border-radius:50%;
+  background:linear-gradient(90deg,rgba(255,190,90,0),#FFF6D0,#FFB43A,rgba(255,150,60,0));
+  filter:blur(.5px)}
+.bMuzzle::after{transform:rotate(90deg);width:120px;height:5px;margin:-2.5px 0 0 -60px;opacity:.85}
+.bMuzzle.on{animation:bMuzzleFx .26s ease-out}
+@keyframes bMuzzleFx{0%{opacity:0;transform:scale(.3) rotate(-12deg)}
+  10%{opacity:1;transform:scale(.95) rotate(0)}
+  32%{opacity:1;transform:scale(1.12) rotate(9deg)}
+  100%{opacity:0;transform:scale(1.42) rotate(24deg)}}
+/* —— 弹道：从枪口一路拉到准星，带亮头和拖尾 —— */
+.bTracer{position:absolute;height:4.5px;z-index:10;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,220,140,.1),#FFE9A8 18%,#FFFFFF 58%,#FFC24A);
+  box-shadow:0 0 14px rgba(255,230,160,1),0 0 30px rgba(255,150,50,.85),0 0 46px rgba(255,90,20,.5);
+  border-radius:2px;transform-origin:0 50%;transform:rotate(var(--ang,0deg))}
+.bTracer.on{animation:bTracerFx .30s cubic-bezier(.15,.7,.3,1)}
+@keyframes bTracerFx{0%{opacity:0;transform:rotate(var(--ang,0deg)) scaleX(.02)}
+  10%{opacity:1;transform:rotate(var(--ang,0deg)) scaleX(.55)}
+  22%{opacity:1;transform:rotate(var(--ang,0deg)) scaleX(1)}
+  66%{opacity:.9;transform:rotate(var(--ang,0deg)) scaleX(1)}
   100%{opacity:0;transform:rotate(var(--ang,0deg)) scaleX(1)}}
-.bSpark{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;z-index:6;
+/* 子弹头：沿弹道飞过去的光点 */
+.bBullet{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;z-index:11;
   border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(circle,#FFF 0%,#FFD36E 18%,#FF5A1E 42%,rgba(180,20,0,0) 70%)}
-.bSpark.on{animation:bSparkFx .28s ease-out}
-@keyframes bSparkFx{0%{opacity:1;transform:scale(.22)}100%{opacity:0;transform:scale(1.55)}}
+  background:radial-gradient(circle,#FFF 0%,#FFF0B0 40%,#FFB43A 70%,rgba(255,120,20,0) 100%);
+  box-shadow:0 0 14px rgba(255,220,140,1),0 0 30px rgba(255,150,40,.85)}
+/* 枪口硝烟 */
+.bSmoke{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;z-index:9;
+  border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.5),rgba(200,200,200,.22) 45%,rgba(160,160,160,0) 72%)}
+.bSmoke.on{animation:bSmokeFx .62s ease-out forwards}
+@keyframes bSmokeFx{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(1.9) translate(-16px,-24px)}}
+/* 命中爆点 */
+.bSpark{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;z-index:9;
+  border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#FFF 0%,#FFD36E 20%,#FF5A1E 45%,rgba(180,20,0,0) 72%)}
+.bSpark.on{animation:bSparkFx .36s ease-out}
+@keyframes bSparkFx{0%{opacity:0;transform:scale(.18)}14%{opacity:1;transform:scale(.8)}
+  100%{opacity:0;transform:scale(1.7)}}
 
 /* —— HUD —— */
 .bBossHud{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:70%;z-index:10}
@@ -3096,7 +3122,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-12 17:12</div>
+  padding:2px 8px;border-radius:8px">v11-12 17:34</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3285,6 +3311,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
         <img class="bGun" id="bGun" src="assets/gun1.png" alt="">
         <div class="bMuzzle" id="bMuzzle"></div>
+        <div class="bSmoke" id="bSmoke"></div>
+        <div class="bBullet" id="bBullet"></div>
         <div class="bTracer" id="bTracer"></div>
         <div class="bSpark" id="bSpark"></div>
 
@@ -6645,35 +6673,74 @@ function cfbEmber(){
   setTimeout(()=>e.remove(), d*1000+80);
 }
 
+/* ============ 枪口坐标：枪图上的枪管口 → 舞台坐标（考虑 rotate/scale） ============ */
+function cfbMuzzlePoint(st, gun){
+  try{
+    const w = gun.offsetWidth || 340, h = gun.offsetHeight || 73;
+    const cs = getComputedStyle(gun);
+    /* 枪管口在图片上的相对位置（最左端、约 30% 高度处） */
+    const lx = w*0.035, ly = h*0.30;
+    const to = (cs.transformOrigin || '').split(' ').map(parseFloat);
+    const tox = (to[0] || w/2), toy = (to[1] || h/2);
+    let m = null;
+    try{ m = new DOMMatrix(cs.transform === 'none' ? undefined : cs.transform); }catch(e){ m = null; }
+    const dx = lx - tox, dy = ly - toy;
+    const rx = m ? (m.a*dx + m.c*dy) : dx;
+    const ry = m ? (m.b*dx + m.d*dy) : dy;
+    return { x: gun.offsetLeft + tox + rx, y: gun.offsetTop + toy + ry };
+  }catch(e){
+    const r = gun.getBoundingClientRect(), sr = st.getBoundingClientRect();
+    return { x: r.left - sr.left + r.width*0.06, y: r.top - sr.top + r.height*0.28 };
+  }
+}
+
 /* ============ 开一枪：后坐力 + 火光 + 弹道 + 弹壳 ============ */
 function cfbShotFx(hit){
   const st=cfbEl('bStage'), gun=cfbEl('bGun');
   if(!st||!gun) return;
-  const sr = st.getBoundingClientRect();
-  const gr = gun.getBoundingClientRect();
-  /* 枪口 = 旋转后枪图左侧 */
-  const mx = gr.left - sr.left + gr.width*0.045;
-  const my = gr.top  - sr.top  + gr.height*0.22;
+  /* 枪口位置：用变换矩阵把"枪图片上的枪口点"换算到舞台坐标，
+     这样枪不管怎么旋转/缩放，火光都稳稳落在枪管口上 */
+  const mp = cfbMuzzlePoint(st, gun);
+  const mx = mp.x, my = mp.y;
   cfbAim();
   const ax = (CFB.aim.x||200) + (Math.random()-.5)*26;
   const ay = (CFB.aim.y||140) + (Math.random()-.5)*30;
 
+  /* —— 枪口火光 + 硝烟 —— */
   const mz=cfbEl('bMuzzle');
   if(mz){ mz.style.left=mx+'px'; mz.style.top=my+'px';
           mz.classList.remove('on'); void mz.offsetWidth; mz.classList.add('on'); }
+  const sm=cfbEl('bSmoke');
+  if(sm){ sm.style.left=mx+'px'; sm.style.top=my+'px';
+          sm.classList.remove('on'); void sm.offsetWidth; sm.classList.add('on'); }
   gun.classList.add('kick');
-  setTimeout(()=>gun.classList.remove('kick'), 85);
+  setTimeout(()=>gun.classList.remove('kick'), 95);
   const cr=cfbEl('bCross');
-  if(cr){ cr.classList.add('fire'); setTimeout(()=>cr.classList.remove('fire'),85); }
+  if(cr){ cr.classList.add('fire'); setTimeout(()=>cr.classList.remove('fire'),95); }
 
+  /* —— 弹道：一条亮线从枪口拉到准星 —— */
+  const dx=ax-mx, dy=ay-my, len=Math.hypot(dx,dy);
+  const ang=Math.atan2(dy,dx);
   const tr=cfbEl('bTracer');
   if(tr){
-    const dx=ax-mx, dy=ay-my, len=Math.hypot(dx,dy);
     tr.style.left=mx+'px'; tr.style.top=my+'px'; tr.style.width=len+'px';
-    tr.style.setProperty('--ang', Math.atan2(dy,dx)+'rad');
+    tr.style.setProperty('--ang', ang+'rad');
     tr.classList.remove('on'); void tr.offsetWidth; tr.classList.add('on');
   }
-  /* 弹壳 */
+  /* —— 子弹头：0.07 秒沿着这条弹道飞过去 —— */
+  const bl=cfbEl('bBullet');
+  if(bl){
+    bl.style.left=mx+'px'; bl.style.top=my+'px'; bl.style.opacity='1';
+    try{
+      const a=bl.animate([
+        {transform:'translate(0,0) scale(.55)', opacity:1},
+        {transform:'translate('+(dx*0.7)+'px,'+(dy*0.7)+'px) scale(1)', opacity:1, offset:.72},
+        {transform:'translate('+dx+'px,'+dy+'px) scale(1.25)', opacity:0}
+      ], {duration:105, easing:'cubic-bezier(.2,.9,.3,1)'});
+      a.onfinish=()=>{ bl.style.opacity='0'; };
+    }catch(e){}
+  }
+  /* —— 弹壳 —— */
   try{
     const sh=document.createElement('div');
     sh.className='zShell';
@@ -6681,10 +6748,10 @@ function cfbShotFx(hit){
     sh.style.zIndex='9';
     st.appendChild(sh);
     sh.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
-                {transform:'translate('+(16+Math.random()*22)+'px,'+(-18-Math.random()*14)+'px) rotate(400deg)',opacity:0}],
-               {duration:500,easing:'ease-out'}).onfinish=()=>sh.remove();
+                {transform:'translate('+(20+Math.random()*26)+'px,'+(-22-Math.random()*16)+'px) rotate(520deg)',opacity:0}],
+               {duration:560,easing:'ease-out'}).onfinish=()=>sh.remove();
   }catch(e){}
-  if(hit) setTimeout(()=>cfbImpact(ax, ay), 55);
+  if(hit) setTimeout(()=>cfbImpact(ax, ay), 70);
 }
 
 /* ============ 命中：火星 + 弹孔 + 命中标记 + 伤害数字 ============ */
