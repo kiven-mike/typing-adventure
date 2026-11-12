@@ -997,8 +997,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* —— BOSS —— */
 .bBossWrap{position:absolute;right:10%;bottom:94px;height:258px;z-index:4;
   transform-origin:50% 88%;animation:bBreathe 2.7s ease-in-out infinite}
-#bBoss{height:100%;width:auto;display:block;
+/* BOSS 立绘：常态也在"张牙舞爪"地小幅挥爪 */
+#bBoss{height:100%;width:auto;display:block;transform-origin:50% 88%;
+  animation:bClawIdle 3.4s ease-in-out infinite;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.8)) drop-shadow(0 0 16px rgba(255,60,30,.3))}
+@keyframes bClawIdle{
+  0%,48%{transform:rotate(0) translateY(0) scale(1)}
+  54%{transform:rotate(-3.6deg) translate(-7px,-8px) scale(1.035)}
+  60%{transform:rotate(3deg) translate(5px,2px) scale(1.015)}
+  66%{transform:rotate(-2.8deg) translate(-5px,-5px) scale(1.03)}
+  72%{transform:rotate(2.2deg) translate(4px,1px) scale(1.012)}
+  80%,100%{transform:rotate(0) translateY(0) scale(1)}}
 @keyframes bBreathe{0%,100%{transform:translate(0,0) scale(1)}
   33%{transform:translate(-5px,-5px) scale(1.016)}
   70%{transform:translate(5px,-1px) scale(1.008)}}
@@ -1095,16 +1104,46 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   background:rgba(0,0,0,.5)}
 .bPhaseTip{font-size:10px;color:#8FA6BA;margin-top:3px;letter-spacing:1px;
   text-shadow:0 2px 5px #000}
-.bPlayerHud{position:absolute;left:14px;top:12px;z-index:10;width:150px}
-.bPvName{font-size:10px;font-weight:800;color:#CFE3F5;letter-spacing:1px;
-  margin-bottom:3px;text-shadow:0 2px 5px #000}
-.bPvName b{font-family:Consolas,monospace;color:#8FE0FF}
-.bPvBar{height:10px;border:2px solid rgba(255,255,255,.65);border-radius:999px;
-  background:rgba(6,10,16,.88);overflow:hidden}
+/* —— 玩家生命：放左下角，蓝色血条跟顶部 BOSS 红条形成强烈对比 —— */
+.bPlayerHud{position:absolute;left:16px;bottom:86px;z-index:12;width:262px;
+  display:flex;align-items:center;gap:9px;padding:9px 12px 10px 10px;
+  border-radius:12px;border:2px solid rgba(96,200,255,.55);
+  background:linear-gradient(135deg,rgba(8,20,32,.94),rgba(4,10,18,.97));
+  box-shadow:0 6px 18px rgba(0,0,0,.75),inset 0 0 22px rgba(40,140,220,.18),
+    0 0 16px rgba(50,170,255,.22)}
+.bPvAva{flex:0 0 auto;width:38px;height:38px;border-radius:9px;display:flex;
+  align-items:center;justify-content:center;font-size:19px;
+  background:radial-gradient(circle at 50% 35%,rgba(90,190,255,.5),rgba(8,30,50,.95));
+  border:1.5px solid rgba(120,210,255,.6);
+  box-shadow:0 0 12px rgba(60,170,255,.55),inset 0 0 10px rgba(0,0,0,.6)}
+.bPvBody{flex:1 1 auto;min-width:0}
+.bPvName{font-size:10.5px;font-weight:900;color:#BFE6FF;letter-spacing:1.2px;
+  margin-bottom:4px;text-shadow:0 2px 5px #000;display:flex;align-items:baseline;gap:4px}
+.bPvName b{font-family:Consolas,monospace;font-size:23px;line-height:1;color:#7BE0FF;
+  letter-spacing:0;text-shadow:0 0 10px rgba(60,190,255,.95),0 2px 0 #06263c}
+.bPvName em{font-style:normal;font-family:Consolas,monospace;font-size:10px;
+  color:#5E8AA6;letter-spacing:0}
+.bPvBar{position:relative;height:15px;border:1.5px solid rgba(150,225,255,.75);
+  border-radius:999px;background:rgba(3,9,15,.92);overflow:hidden;
+  box-shadow:inset 0 0 8px rgba(0,0,0,.9),0 0 10px rgba(50,170,255,.35)}
 .bPvBar i{display:block;height:100%;width:100%;border-radius:999px;
-  background:linear-gradient(90deg,#4FD0FF,#2D7BFF);transition:width .2s}
-.bPlayerHud.low .bPvBar i{background:linear-gradient(90deg,#FF9A3D,#FF3D3D);
-  animation:bLowPulse .7s ease-in-out infinite}
+  background:linear-gradient(90deg,#2B78C8,#38B6FF 52%,#8DF3FF);
+  box-shadow:0 0 12px rgba(90,210,255,.95);transition:width .22s ease}
+.bPvBar::after{content:'';position:absolute;left:0;right:0;top:0;height:45%;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),transparent);pointer-events:none}
+.bPvDanger{position:absolute;right:8px;top:-9px;font-size:9px;font-weight:900;
+  letter-spacing:1px;color:#1B0500;background:linear-gradient(180deg,#FFC24A,#FF3D1F);
+  padding:1.5px 7px;border-radius:999px;opacity:0;
+  box-shadow:0 0 12px rgba(255,60,20,.95);transform:rotate(-6deg)}
+.bPlayerHud.low{border-color:rgba(255,90,60,.85);
+  box-shadow:0 6px 18px rgba(0,0,0,.75),inset 0 0 24px rgba(200,30,10,.3),0 0 20px rgba(255,60,20,.5)}
+.bPlayerHud.low .bPvBar i{background:linear-gradient(90deg,#FF3D1F,#FF9A3D);
+  animation:bLowPulse .68s ease-in-out infinite}
+.bPlayerHud.low .bPvName b{color:#FF8B6E;text-shadow:0 0 12px rgba(255,70,30,.95),0 2px 0 #3A0800}
+.bPlayerHud.low .bPvAva{border-color:rgba(255,110,70,.8);
+  box-shadow:0 0 14px rgba(255,60,20,.7),inset 0 0 10px rgba(0,0,0,.6)}
+.bPlayerHud.low .bPvDanger{opacity:1;animation:bDangerBlink .8s ease-in-out infinite}
+@keyframes bDangerBlink{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes bLowPulse{0%,100%{opacity:1}50%{opacity:.4}}
 
 /* —— 受伤 / 提示 —— */
@@ -1155,13 +1194,30 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bRageBar.hot b{animation:bRageHot .3s ease-in-out infinite}
 @keyframes bRageHot{0%,100%{filter:brightness(1)}50%{filter:brightness(1.85)}}
 
-/* —— 扑击：暴君冲到镜头前 + 三道爪痕 —— */
-.bBossWrap.lunge{animation:bLunge2 .62s cubic-bezier(.3,.05,.2,1)}
-@keyframes bLunge2{0%{transform:scale(1) translate(0,0)}
-  22%{transform:scale(1.1) translate(8px,-8px);filter:brightness(1.55) saturate(1.3)}
-  42%{transform:scale(1.52) translate(-68px,38px);filter:brightness(1.95) saturate(1.55)}
-  64%{transform:scale(1.32) translate(-28px,14px);filter:brightness(1.4)}
-  100%{transform:scale(1) translate(0,0);filter:brightness(1)}}
+/* —— 扑击：挥爪后仰 → 甩爪前扑（带旋转，像真的在抓人）—— */
+.bBossWrap.lunge{animation:bLunge2 .66s cubic-bezier(.25,.05,.2,1)}
+@keyframes bLunge2{0%{transform:scale(1) rotate(0)}
+  12%{transform:scale(1.12) rotate(-8deg) translate(16px,-16px);filter:brightness(1.7)}
+  30%{transform:scale(1.44) rotate(9deg) translate(-44px,10px);filter:brightness(1.95)}
+  46%{transform:scale(1.6) rotate(-6deg) translate(-76px,36px);filter:brightness(2.05)}
+  64%{transform:scale(1.34) rotate(5deg) translate(-28px,14px);filter:brightness(1.5)}
+  100%{transform:scale(1) rotate(0) translate(0,0);filter:brightness(1)}}
+/* —— 挥爪残影：三道弧形爪风从它身上扫向屏幕左侧 —— */
+.bTrail{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;overflow:hidden}
+.bTrail.on{animation:bTrailFade .5s ease-out}
+@keyframes bTrailFade{0%{opacity:0}12%{opacity:1}72%{opacity:.85}100%{opacity:0}}
+.bTrail i{position:absolute;right:-8%;top:33%;width:66%;height:9px;border-radius:50%;
+  background:linear-gradient(270deg,rgba(255,255,255,0),rgba(255,246,226,.95) 30%,
+    rgba(255,86,32,.9) 66%,rgba(255,26,10,0));
+  filter:blur(1.6px) drop-shadow(0 0 16px rgba(255,64,20,.95));
+  transform-origin:100% 50%;opacity:0}
+.bTrail.on i{animation:bTrailSweep .48s cubic-bezier(.2,.8,.2,1) forwards}
+.bTrail i:nth-child(1){--r:-11deg}
+.bTrail i:nth-child(2){top:44%;height:7px;animation-delay:.05s;--r:2deg}
+.bTrail i:nth-child(3){top:54%;height:6px;animation-delay:.1s;--r:12deg}
+@keyframes bTrailSweep{0%{opacity:0;transform:translateX(16%) rotate(calc(var(--r) - 12deg)) scaleX(.3)}
+  20%{opacity:1}68%{opacity:.92;transform:translateX(-7%) rotate(var(--r)) scaleX(1)}
+  100%{opacity:0;transform:translateX(-18%) rotate(calc(var(--r) + 9deg)) scaleX(1.06)}}
 .bClaw{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;overflow:hidden}
 .bClaw.on{animation:bClawFade .66s ease-out}
 @keyframes bClawFade{0%{opacity:0}10%{opacity:1}72%{opacity:.9}100%{opacity:0}}
@@ -1188,10 +1244,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 @keyframes bOrbPulse{0%,100%{filter:brightness(1.05) blur(.4px)}
   50%{filter:brightness(1.9) blur(.6px)}}
 .bOrb.fly{transition:left .24s linear, top .24s cubic-bezier(.45,.05,.55,1), opacity .1s}
-/* 憋大招时 BOSS 抬爪蓄力 */
-.bBossWrap.chargeup{animation:bBossCharge .62s ease-in-out infinite}
-@keyframes bBossCharge{0%,100%{transform:translateY(0) scale(1)}
-  50%{transform:translateY(-9px) scale(1.045)}}
+/* 憋大招时 BOSS 抬爪蓄力（带颤抖，像忍不住要扑） */
+.bBossWrap.chargeup{animation:bBossCharge .52s ease-in-out infinite}
+@keyframes bBossCharge{0%,100%{transform:translateY(-4px) rotate(-2deg) scale(1.03)}
+  25%{transform:translateY(-10px) rotate(-4.5deg) scale(1.055)}
+  50%{transform:translateY(-5px) rotate(1.5deg) scale(1.04)}
+  75%{transform:translateY(-9px) rotate(-3deg) scale(1.05)}}
 .bBossWrap.chargeup #bBoss{filter:drop-shadow(0 10px 18px rgba(0,0,0,.8))
   drop-shadow(0 0 26px rgba(255,70,20,.95)) brightness(1.12)}
 
@@ -1237,6 +1295,19 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .sfGhLink{color:#7C5CBF;font-weight:700;text-decoration:underline;
   text-underline-offset:3px;cursor:pointer}
 .sfGhLink:hover{color:#9B7FE0}
+
+/* 手机/平板竖屏：血条缩一号，避免压住 BOSS 和拼音 */
+@media (max-width:560px){
+  .bPlayerHud{width:196px;padding:7px 9px 8px 8px;gap:7px;bottom:112px;left:10px}
+  .bPvAva{width:30px;height:30px;font-size:15px;border-radius:8px}
+  .bPvName{font-size:9px;letter-spacing:.5px;margin-bottom:3px}
+  .bPvName b{font-size:19px}
+  .bPvName em{font-size:9px}
+  .bPvBar{height:12px}
+  .bPvDanger{font-size:8px;padding:1px 5px}
+  #bStage .bDmg.hurtDmg{font-size:30px!important}
+  .bBossHud{width:88%}
+}
 
 /* ===== 第 1 关 · 生化来袭（真实游戏图 + 枪 + 掉血）===== */
 .prompt.zMode{background:#0d1218;padding:0;height:352px;box-shadow:0 10px 30px rgba(10,20,30,.32);border:2px solid #2a3644}
@@ -3025,7 +3096,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-12 15:45</div>
+  padding:2px 8px;border-radius:8px">v11-12 17:12</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3201,8 +3272,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <div class="bPhaseTip" id="bPhaseTip">敲对拼音开枪 · 它会蓄力扑击：打完词＝打断 或 空格＝闪避</div>
         </div>
         <div class="bPlayerHud" id="bPlayerHud">
-          <div class="bPvName">🛡 生命 <b id="bPvNum">100</b></div>
-          <div class="bPvBar"><i id="bPvFill"></i></div>
+          <div class="bPvAva">🛡</div>
+          <div class="bPvBody">
+            <div class="bPvName">你的生命 <b id="bPvNum">100</b><em>/100</em></div>
+            <div class="bPvBar"><i id="bPvFill"></i></div>
+          </div>
+          <div class="bPvDanger">危险</div>
         </div>
 
         <div class="bCross" id="bCross"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i><span></span></div>
@@ -3217,6 +3292,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="bVignette" id="bVignette"></div>
         <div class="bClaw" id="bClaw"><i></i><i></i><i></i></div>
         <div class="bOrb" id="bOrb"></div>
+        <div class="bTrail" id="bTrail"><i></i><i></i><i></i></div>
         <div class="bDodge" id="bDodge"></div>
         <div class="bHurtFlash" id="bHurtFlash"></div>
         <div class="bStunTag" id="bStunTag">硬 直</div>
@@ -6430,6 +6506,7 @@ function startCfboss(lv){
   const em = cfbEl('bEmbers'); if(em) em.innerHTML='';
   const cw = cfbEl('bClaw'); if(cw) cw.classList.remove('on');
   const fl = cfbEl('bHurtFlash'); if(fl) fl.classList.remove('on');
+  const trl = cfbEl('bTrail'); if(trl) trl.classList.remove('on');
   const tg = cfbEl('bStunTag'); if(tg) tg.classList.remove('on');
   const pw = cfbEl('bPlayerHud'); if(pw) pw.classList.remove('hurt','low');
 
@@ -6775,8 +6852,21 @@ function cfbStrike(){
     bw.classList.remove('lunge'); void bw.offsetWidth; bw.classList.add('lunge');
     /* 每扑一次就逼近一点，压迫感累积 */
     bw.style.right = (10 - CFB.pressing*1.6)+'%';
-    setTimeout(()=>{ if(bw) bw.classList.remove('lunge'); }, 640);
+    setTimeout(()=>{ if(bw) bw.classList.remove('lunge'); }, 680);
   }
+  /* 挥爪残影 + 从它身上炸开的冲击环 */
+  const tl=cfbEl('bTrail');
+  if(tl){ tl.classList.remove('on'); void tl.offsetWidth; tl.classList.add('on'); }
+  try{
+    if(stg && bw){
+      const sr=stg.getBoundingClientRect(), br=bw.getBoundingClientRect();
+      const bx=sr.left+br.left-sr.left+br.width*0.35, by=sr.top+br.height*0.45;
+      FX.ring(bx, by, {r0:14,r1:170,life:.5,color:'rgba(255,120,60,.75)',width:5});
+      FX.burst(bx, by, 12,
+        {speed:260,speed2:50,arc:Math.PI*2,g:260,drag:.9,life:.45,size:3.4,
+         colors:['#FFD9A0','#FF7A2E','#FF2A10']});
+    }
+  }catch(e){}
 
   /* 能量球砸到脸上的那一瞬间才结算（闪避会把窗口关掉） */
   CFB.strikeT = setTimeout(()=>{
@@ -6804,7 +6894,7 @@ function cfbStrike(){
         const d=document.createElement('div');
         d.className='bDmg hurtDmg';
         d.textContent='-'+dmg+' HP';
-        d.style.left='20%'; d.style.top='42%';
+        d.style.left='34px'; d.style.top='auto'; d.style.bottom='164px';
         d.style.color='#FFFFFF'; d.style.fontSize='44px';
         d.style.textShadow='0 0 5px #000, 3px 3px 0 #8B0000, -3px -3px 0 #8B0000, 3px -3px 0 #8B0000, -3px 3px 0 #8B0000, 0 0 30px rgba(255,40,10,.95)';
         d.style.zIndex='13';
@@ -6890,6 +6980,7 @@ function cfbWin(){
   const bw=cfbEl('bBossWrap');
   if(bw){ bw.classList.remove('hit','enrage','chargeup','stun'); bw.classList.add('dead'); }
   const orbW=cfbEl('bOrb'); if(orbW){ orbW.classList.remove('charging','fly'); orbW.style.opacity='0'; }
+  const trlW=cfbEl('bTrail'); if(trlW) trlW.classList.remove('on');
   const wmW=cfbEl('bWarn'); if(wmW) wmW.classList.remove('hold','on');
   const bn=cfbEl('bBanner');
   if(bn){ bn.textContent='击 倒'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
@@ -6913,6 +7004,7 @@ function cfbLose(){
   PY.alive = false;
   if(CFB.raf){ cancelAnimationFrame(CFB.raf); CFB.raf=0; }
   const orbL=cfbEl('bOrb'); if(orbL){ orbL.classList.remove('charging','fly'); orbL.style.opacity='0'; }
+  const trlL=cfbEl('bTrail'); if(trlL) trlL.classList.remove('on');
   const wmL=cfbEl('bWarn'); if(wmL) wmL.classList.remove('hold','on');
   const bwL=cfbEl('bBossWrap'); if(bwL) bwL.classList.remove('chargeup');
   G.perfect = false;
