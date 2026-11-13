@@ -2,8 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>小猫打字屋 · 8岁打字练习</title>
+<script>
+/* 手机端识别：UA / 触屏+小屏 / ?mobile=1 手动预览。尽早打标记，避免首屏闪动 */
+(function(){
+  var ua = navigator.userAgent || '';
+  var m = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|HarmonyOS/i.test(ua)
+       || location.search.indexOf('mobile=1') >= 0
+       || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820);
+  if(m) document.documentElement.className += (document.documentElement.className ? ' ' : '') + 'm';
+})();
+</script>
 <style>
 /* ============ 配色（浅色主题，柔和不刺眼） ============ */
 :root{
@@ -3219,12 +3229,117 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .sky.kFlash{animation:skyFlash .3s ease-out}
 @keyframes skyFlash{0%{filter:brightness(1.9) saturate(1.5)}100%{filter:none}}
 /* ---- 环境火星 / 浮尘（canvas 粒子，自下而上飘） ---- */
+/* ============ 手机端适配（html.m，由头部脚本按 UA/触摸识别） ============ */
+.m .wrap{padding:10px 8px 22px}
+.m .chips{gap:5px}
+.m .chip{padding:5px 10px;font-size:12px}
+.m .brand .tx{font-size:13px}
+.m .card{padding:14px}
+.m .hero{min-height:330px;margin-bottom:12px}
+.m .hero h1{font-size:clamp(18px,5.2vw,23px)}
+.m .hero p{font-size:12px;line-height:1.5}
+.m .rules{gap:5px}
+.m .levels{grid-template-columns:1fr;gap:10px}
+.m .hud{gap:6px;margin-bottom:10px}
+.m .statusBar{gap:6px;margin-bottom:10px}
+.m .ctaRow{margin-bottom:12px}
+.m .prompt{padding:16px 8px}
+.m .prompt.bMode{height:352px}
+.m .prompt.zMode{height:340px}
+.m .hands{display:none}                 /* 手指分区图在手机上占地方，省掉 */
+.m .hint{font-size:12.5px}
+/* 关卡舞台内部 HUD 缩一号，避免小屏互相压 */
+.m .bBossHud{width:92%}
+.m .bBossRow{font-size:10px;letter-spacing:1px}
+.m .bPhaseTip{font-size:9px}
+.m .bPlayerHud{width:196px;padding:7px 9px 8px;gap:7px;bottom:104px;left:10px}
+.m .bPvAva{width:30px;height:30px;font-size:15px}
+.m .bPvName{font-size:9px;margin-bottom:3px}
+.m .bPvName b{font-size:19px}
+.m .bPvBar{height:12px}
+.m .zTop{font-size:10px}
+.m .zHpWrap{width:190px;top:34px}
+.m .zClawWarn{width:262px;top:98px}
+.m .zClawWarn span{font-size:12px}
+.m .zKey{width:48px;height:48px;font-size:29px;top:186px}
+.m .zWarn{font-size:12.5px;top:142px}
+.m .zArmorWrap{width:176px;bottom:38px;padding:6px 9px}
+.m .zArmorName{font-size:9px}
+.m .zArmorName b{font-size:17px}
+.m .zArmorBar{height:12px}
+.m .zBreak,.m .zKill{font-size:27px}
+/* —— 手机虚拟键盘：紧凑全键盘 —— */
+.m .kb{padding:8px 6px;margin-bottom:8px;border-radius:16px}
+/* 手机键盘贴底：拇指不用抬到屏幕中间，舞台在上、键盘在下同屏可见 */
+.m #play .kb,.m #game .kb{position:fixed;left:8px;right:8px;bottom:8px;z-index:30;margin:0;
+  box-shadow:0 -6px 26px rgba(90,70,130,.24),var(--shadow)}
+.m #play,.m #game{padding-bottom:120px}
+.m .krow{gap:3px;margin-bottom:4px;flex-wrap:nowrap}
+.m .key{height:42px;max-width:none;flex:1 1 0;min-width:0;font-size:13px;
+  border-radius:9px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.m .key.next{transform:translateY(-2px) scale(1.06);
+  box-shadow:0 4px 0 #E8B93F,0 0 0 4px rgba(255,211,110,.5)}
+.m .key.next::after{top:-8px;border-left-width:5px;border-right-width:5px;border-top-width:7px}
+.m .key .fdot{height:2px}
+/* —— 精简大键盘：只放本关要用的键，双拇指好按 —— */
+.m .kb.mCompact{padding:10px 8px}
+.m .kb.mCompact .krow{justify-content:center;gap:8px;margin-bottom:8px}
+.m .kb.mCompact .krow:last-child{margin-bottom:0}
+.m .kb.mCompact .key{flex:0 1 74px;max-width:98px;height:58px;
+  font-size:21px;border-radius:14px}
+.m .kb.mCompact .key.next{transform:translateY(-3px) scale(1.09)}
+.m .kb.mCompact .key.actKey{font-size:14px;flex-basis:88px}
+/* 弹窗别顶出屏 */
+.m .mask{padding:12px}
+.m .modal{max-height:86vh;overflow-y:auto;padding:18px}
+/* 实时战况 HUD：手机上改顶部横条，别压舞台 */
+.m .hudChip{left:50%;top:5px;transform:translateX(-50%) scale(.78);
+  transform-origin:top center;flex-direction:row;gap:9px;padding:4px 10px;
+  border-radius:999px;font-size:8.5px}
+.m .hudChip.on{transform:translateX(-50%) scale(.78)}
+.m .hudChip span{flex-direction:row;gap:3px}
+.m .hudChip .hBest{display:none}
+.m .hudChip b{font-size:12px}
+.m .comboChip{right:6px;top:4px;transform:scale(.78);transform-origin:top right}
+/* 提示单行，不换行压拼音 */
+.m .prompt.bMode .hint,.m .prompt.zMode .hint{font-size:11.5px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+/* 手机模式提示条 */
+.mMobileTip{display:none}
+.m .mMobileTip{display:block;margin:0 0 10px;padding:7px 12px;border-radius:999px;
+  text-align:center;font-size:11.5px;font-weight:800;letter-spacing:.5px;
+  color:#5A3E7A;background:linear-gradient(90deg,rgba(255,232,246,.95),rgba(232,244,255,.95));
+  border:1.5px solid rgba(180,150,220,.45);box-shadow:0 3px 10px rgba(140,110,180,.15)}
+/* 横屏矮屏：再压一压，保证舞台+键盘同屏 */
+@media (max-height:540px) and (orientation:landscape){
+  .m .wrap{padding:6px 8px 10px}
+  .m .hero{min-height:190px}
+  .m #play,.m #game{padding-bottom:8px}
+  .m #play .kb,.m #game .kb{position:static;left:auto;right:auto;bottom:auto;
+    margin:6px 0 0;box-shadow:var(--shadow)}
+  .m .prompt.bMode,.m .prompt.zMode{height:206px}
+  .m .krow{gap:2px;margin-bottom:2px}
+  .m .key{height:30px;font-size:12px}
+  .m .kb.mCompact .key{height:38px;font-size:16px}
+  .m .kb.mCompact .krow{margin-bottom:4px}
+  .m .hud,.m .statusBar,.m .ctaRow{margin-bottom:5px}
+  /* 舞台内 HUD 贴边缩小，避免 206px 高的舞台里互相叠 */
+  .m .bBossHud{top:2px;width:70%}
+  .m .bPhaseTip{display:none}
+  .m .bPlayerHud{bottom:8px;transform:scale(.78);transform-origin:left bottom}
+  .m .zHpWrap{top:22px}
+  .m .zClawWarn{top:50px}
+  .m .zKey{top:88px;width:42px;height:42px;font-size:25px}
+  .m .zWarn{top:78px}
+  .m .zArmorWrap{bottom:6px;transform:scale(.8);transform-origin:left bottom}
+  .m .zClawHand{transform:translate(26%,-10%) rotate(22deg) scale(.4)}
+}
 </style>
 </head>
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-13 11:38</div>
+  padding:2px 8px;border-radius:8px">v11-13 11:56</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3235,6 +3350,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
   <!-- ========== 首页 ========== -->
   <section id="home">
+    <div class="mMobileTip">📱 手机模式已开启 · 点屏幕上的大按键就能玩，不用外接键盘</div>
     <div class="top">
       <div class="brand"><span class="cat">🦋</span><span class="tx">小猫打字屋 · 精灵魔法打字</span></div>
       <div class="chips">
@@ -5132,6 +5248,27 @@ function centerView(el){
 /* =========================================================
    4. 键盘布局（画虚拟键盘）
    ========================================================= */
+/* ============ 手机端：精简大键盘 ============ */
+/* 头部脚本已在 <html> 上打过 .m 标记；?mobile=1 可强制预览 */
+const IS_MOBILE = document.documentElement.classList.contains('m');
+let MOB_KEYS = null;          /* 当前关卡需要用到的键，startLevel 时设置 */
+/* 手机端把全键盘折成每行 6 个（竖屏）/ 10 个（横屏），键帽才不会小到按不准 */
+function mobRowsFrom(rows, per){
+  per = per || 7;
+  const flat = [];
+  rows.forEach(r=>r.forEach(v=>flat.push(v)));
+  const out=[];
+  for(let i=0;i<flat.length;i+=per) out.push(flat.slice(i,i+per));
+  return out;
+}
+function isLandscape(){
+  return !!(window.matchMedia && window.matchMedia('(orientation:landscape)').matches);
+}
+function zoneOf(ch){
+  for(const r of KB_ROWS){ for(const v of r){ if(v[0]===ch) return v[1]; } }
+  return 'z-none';
+}
+
 /* 键帽底部色条 = 手指分区，与上方手指图颜色一致 */
 const KB_ROWS = [
   [['q','z-lb'],['w','z-lr'],['e','z-lm'],['r','z-li'],['t','z-li'],
@@ -5144,19 +5281,40 @@ const KB_ROWS = [
 
 function buildKeyboard(){ buildKeyboardInto('kb'); }
 /* 键盘可渲染到指定容器：打字关用 kb，游戏关用 kb2 */
-function buildKeyboardInto(id){
+function buildKeyboardInto(id, keys){
   const kb = document.getElementById(id);
   if(!kb) return;
   kb.innerHTML = '';
-  KB_ROWS.forEach(row=>{
+  let rows = KB_ROWS;
+  let compact = false;
+  if(IS_MOBILE){
+    const set = keys || MOB_KEYS;
+    if(set && set.length && set.length <= 10){
+      /* 精简大键盘：本关字母 + 空格（闪避/必杀） */
+      const arr = set.slice().map(String);
+      if(arr.indexOf(' ') < 0) arr.push(' ');
+      const per = arr.length <= 3 ? 3 : (arr.length <= 5 ? arr.length : 4);
+      rows = [];
+      for(let i=0;i<arr.length;i+=per){
+        rows.push(arr.slice(i,i+per).map(ch=>[ch, zoneOf(ch)]));
+      }
+      compact = true;
+    } else {
+      /* 拼音/全键盘关：折成每行 7 键，键帽不至于太小 */
+      rows = mobRowsFrom(KB_ROWS, isLandscape() ? 10 : 6);
+    }
+  }
+  kb.classList.toggle('mCompact', compact);
+  const dodgeLv = (typeof G !== 'undefined' && G.lvl &&
+                   (G.lvl.mode === 'zombie' || G.lvl.mode === 'cfboss'));
+  rows.forEach(row=>{
     const r = document.createElement('div');
     r.className = 'krow';
     row.forEach(([ch, z])=>{
       const k = document.createElement('div');
-      k.className = 'key' + (ch===' '?' wide':'');
-      /* 空格用 SP 哨兵值：data-k=" " 会被 HTML 属性截断，导致点击传空值 */
+      k.className = 'key' + (ch===' ' ? (compact && dodgeLv ? ' wide actKey' : ' wide') : '');
       k.dataset.k = (ch===' ') ? 'SP' : ch;
-      k.textContent = ch===' ' ? '空格' : ch;
+      k.textContent = ch===' ' ? (compact && dodgeLv ? '闪避' : '空格') : ch;
       const d = document.createElement('span');
       d.className = 'fdot ' + z; k.appendChild(d);
       r.appendChild(k);
@@ -5758,7 +5916,9 @@ function zClawWindup(){
   const w=zEl('zClawWarn'); if(w) w.classList.add('on');
   const h=zEl('zClawHand'); if(h) h.className='zClawHand peek';
   const en=zEl('zEnemy'); if(en) en.classList.add('windup');
-  const hint=zEl('hint'); if(hint) hint.innerHTML='<b>快按 '+k+'</b> 打断它，或按 <b>空格</b> 闪开';
+  const hint=zEl('hint'); if(hint) hint.innerHTML = IS_MOBILE
+      ? '<b>按 '+k+'</b> 打断 / <b>空格</b> 闪开'
+      : '<b>快按 '+k+'</b> 打断它，或按 <b>空格</b> 闪开';
   try{ sfx.charge(); }catch(e){}
 }
 
@@ -5796,7 +5956,9 @@ function zClawStrike(){
   }catch(e){}
   zClawToast('被抓到了！护甲 -12');
   const hint=zEl('hint');
-  if(hint) hint.innerHTML='<b>被抓到了！</b> 下次抬爪时按对字母打断它';
+  if(hint) hint.innerHTML = IS_MOBILE
+    ? '<b>被抓了！</b> 抬爪时按字母或空格'
+    : '<b>被抓到了！</b> 下次抬爪时按对字母打断它';
   try{ sfx.bad(); }catch(e){}
   try{ bumpCombo(false); }catch(e){}
   if(Z.armor<=0) zPlayerDown();
@@ -6099,6 +6261,9 @@ function startLevel(id){
     if(typeof Z!=='undefined'){ Z.phase='idle'; if(Z.raf){ cancelAnimationFrame(Z.raf); Z.raf=0; } Z.alive=false; }
   })();
   G.lvl = lv; G.taskIdx = 0; G.stars = 0; G.perfect = true; G.fastest = 0;
+  /* 手机端按本关卡重建精简大键盘 */
+  MOB_KEYS = lv.keys ? lv.keys.slice() : (lv.keyset ? String(lv.keyset).split('') : null);
+  if(IS_MOBILE){ buildKeyboardInto('kb'); buildKeyboardInto('kb2'); }
   G.combo = 0; G.maxCombo = 0; G.hudShots = 0; G.hudHits = 0; G.ult = 0; G.feverUntil = 0;
   (function(){ const a = document.getElementById('feverAura'); if(a) a.classList.remove('on'); })();
   hudChipShow();                      /* 实时战况 HUD：进关即亮 */
@@ -6817,7 +6982,9 @@ function startCfboss(lv){
   CFB.raf = requestAnimationFrame(cfbLoop);
   requestAnimationFrame(()=>{ cfbAim(); });
   const h = cfbEl('hint');
-  if(h) h.innerHTML = '敲对拼音开枪！怒气红了：<b>打完这个词＝打断</b>，或按 <b>空格</b> 闪避';
+  if(h) h.innerHTML = IS_MOBILE
+    ? '怒气红了：<b>打完词＝打断</b> · <b>空格＝闪避</b>'
+    : '敲对拼音开枪！怒气红了：<b>打完这个词＝打断</b>，或按 <b>空格</b> 闪避';
 }
 
 /* 准星对准 BOSS 胸口 */
@@ -10813,11 +10980,19 @@ document.addEventListener('click', e=>{
   const key = k.dataset.k;
   const real = (key === 'SP') ? ' ' : key;   /* SP 哨兵还原成真空格 */
   if(document.getElementById('play').style.display==='block'){
-    if(G.lvl && (G.lvl.mode==='pyword' || G.lvl.mode==='pysent' || G.lvl.mode==='cfboss' || G.lvl.mode==='kart')) pyPress(real);
+    const m = G.lvl && G.lvl.mode;
+    if(m === 'zombie'){
+      if(real === ' ') zDodge();          /* 手机「闪避」键 */
+      else zombiePress(real);
+    }
+    else if(m === 'legend'){ if(real !== ' ') legendPress(real); }
+    else if(m === 'cfboss' && real === ' '){ cfbDodge(); }
+    else if(m==='pyword' || m==='pysent' || m==='cfboss' || m==='kart') pyPress(real);
     else onPress(real);
   }
   else if(document.getElementById('game').style.display==='block'){
-    if(G.lvl && G.lvl.mode === 'swim') swimPress(real);
+    if(real === ' '){ try{ castUlt(); }catch(e){} }
+    else if(G.lvl && G.lvl.mode === 'swim') swimPress(real);
     else if(G.lvl && G.lvl.mode === 'balloon') balloonPop(real);
     else if(G.lvl && G.lvl.mode === 'mole') moleHit(real);
     else tankFire(real);
@@ -11296,6 +11471,21 @@ setTimeout(cloudBoot, 400);
 cloudPaint();
 
 load(); buildKeyboard(); buildHands(); bubbles(); petals(); magicDust(); magicCircleInit(); applyHeroArt(); renderHome(); show('home');
+/* 手机横竖屏切换：按方向重排键盘行数和键帽高度 */
+if(IS_MOBILE){
+  let _kbT = 0;
+  const rebuildKb = ()=>{
+    clearTimeout(_kbT);
+    _kbT = setTimeout(()=>{ buildKeyboardInto('kb'); buildKeyboardInto('kb2'); }, 220);
+  };
+  window.addEventListener('orientationchange', rebuildKb);
+  window.addEventListener('resize', rebuildKb);
+  /* 首页规则文案：手机没有外接键盘，别再让孩子去敲"真实键盘" */
+  const hp = document.querySelector('.hero p');
+  if(hp) hp.innerHTML = '看着屏幕上<b>发光的大按键</b>，用小手点它就能玩。<br>点错了不要紧，魔法小猫会帮你点亮正确的键 💛';
+  const rules = document.querySelectorAll('.rule');
+  if(rules[1]) rules[1].innerHTML = '<span class="n">2</span><span class="em">👆</span>点屏幕上发光的大按键';
+}
 
 /* 音频引擎预热：浏览器要求"用户交互后"才能出声。
    第一次点击/按键时先把 AudioContext 唤醒，否则第一个音会被丢弃（听起来像没声音）。 */
