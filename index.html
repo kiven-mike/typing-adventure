@@ -1256,7 +1256,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   100%{opacity:0;transform:translateX(-18%) rotate(calc(var(--r) + 9deg)) scaleX(1.06)}}
 .bClaw{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;overflow:hidden}
 .bClaw.on{animation:bClawFade .66s ease-out}
-@keyframes bClawFade{0%{opacity:0}10%{opacity:1}72%{opacity:.9}100%{opacity:0}}
+@keyframes bClawFade{0%{opacity:0}10%{opacity:.82}72%{opacity:.7}100%{opacity:0}}
 .bClaw i{position:absolute;top:-30%;height:165%;width:26px;border-radius:50%;
   background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,250,245,.98) 16%,
     rgba(255,70,30,.98) 50%,rgba(255,20,10,.75) 78%,rgba(120,0,0,0) 100%);
@@ -1302,6 +1302,69 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   background:radial-gradient(circle at 32% 52%,rgba(255,20,10,.55),rgba(150,0,0,.15) 45%,transparent 72%)}
 .bHurtFlash.on{animation:bHurtFlashFx .5s ease-out}
 @keyframes bHurtFlashFx{0%{opacity:0}12%{opacity:1}38%{opacity:.55}100%{opacity:0}}
+
+/* —— 暴君实体巨爪：抬爪探出 / 扑到镜头前抓 / 缩回 —— */
+.bgHand{position:absolute;right:-130px;top:-56px;width:310px;height:326px;z-index:12;
+  pointer-events:none;opacity:0;transform-origin:70% 12%;
+  transform:translate(24%,-10%) rotate(20deg) scale(.6);
+  filter:drop-shadow(0 20px 26px rgba(0,0,0,.9))}
+.bgPalm{position:absolute;left:76px;top:94px;width:152px;height:132px;
+  border-radius:46% 40% 52% 44% / 38% 46% 56% 62%;
+  transform:rotate(-8deg);
+  background:repeating-linear-gradient(112deg,rgba(255,195,165,.16) 0 2px,transparent 2px 15px),
+    radial-gradient(circle at 32% 24%,#B84A3E,#6B2028 52%,#210B12 100%);
+  border:2.5px solid rgba(255,190,150,.8);
+  box-shadow:inset 0 0 32px rgba(0,0,0,.72),0 16px 28px rgba(0,0,0,.8),
+             0 0 26px rgba(255,70,30,.7)}
+.bgPalm::after{content:'';position:absolute;left:20%;top:26%;width:60%;height:48%;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,60,20,.5),transparent 70%);
+  filter:blur(7px)}
+.bgFinger{position:absolute;top:196px;width:33px;height:130px;
+  border-radius:46% 46% 48% 48% / 16% 16% 76% 76%;
+  background:linear-gradient(180deg,#A63C38 0%,#5A1D26 52%,#2A0D14 70%,
+    #FFF3E2 86%,#D89A82 100%);
+  border:1.5px solid rgba(255,190,150,.7);
+  box-shadow:inset -6px 0 12px rgba(0,0,0,.6),0 9px 14px rgba(0,0,0,.6)}
+.bgFinger::after{content:'';position:absolute;left:3px;right:3px;bottom:0;height:38px;
+  background:linear-gradient(180deg,#FFFFFF,#FFD9C0 60%,#C98A72);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  filter:drop-shadow(0 0 9px rgba(255,210,180,.95))}
+.bgFinger.g1{left:80px;transform:rotate(-13deg)}
+.bgFinger.g2{left:116px;height:144px;transform:rotate(-4deg)}
+.bgFinger.g3{left:154px;height:138px;transform:rotate(5deg)}
+.bgFinger.g4{left:190px;transform:rotate(14deg)}
+/* 蓄力：爪子在边缘抖，看得见威胁 */
+.bgHand.peek{opacity:1;animation:bgPeek .42s ease-in-out infinite alternate}
+@keyframes bgPeek{0%{transform:translate(10%,-6%) rotate(17deg) scale(.68)}
+  100%{transform:translate(-4%,1%) rotate(25deg) scale(.82)}}
+/* 抓下来：整只爪子扑到镜头前，停半拍让玩家看清 */
+.bgHand.grab{opacity:1;animation:bgGrab .84s cubic-bezier(.18,.72,.2,1) forwards}
+@keyframes bgGrab{0%{opacity:1;transform:translate(-4%,1%) rotate(23deg) scale(.82)}
+  22%{opacity:1;transform:translate(-78%,-6%) rotate(-28deg) scale(1.44);
+      filter:brightness(1.6) drop-shadow(0 26px 32px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,70,20,.85))}
+  74%{opacity:1;transform:translate(-68%,-8%) rotate(-20deg) scale(1.38);filter:brightness(1.4)}
+  100%{opacity:0;transform:translate(24%,-10%) rotate(20deg) scale(.6)}}
+/* 打断/闪避：爪子猛缩回去 */
+.bgHand.recoil{animation:bgRecoil .34s ease-in forwards}
+@keyframes bgRecoil{0%{opacity:1;transform:translate(-4%,1%) rotate(25deg) scale(.82)}
+  100%{opacity:0;transform:translate(64%,-32%) rotate(42deg) scale(.4)}}
+.m .bgHand{width:250px;height:270px;right:-130px;top:-52px}
+.m .bgPalm{left:62px;top:80px;width:128px;height:112px}
+.m .bgFinger{top:164px;width:27px;height:108px}
+.m .bgFinger.g1{left:66px}.m .bgFinger.g2{left:96px;height:120px}
+.m .bgFinger.g3{left:126px;height:116px}.m .bgFinger.g4{left:156px}
+/* 被抓到：玩家血条强闪 */
+.bPlayerHud.gotHit{animation:bGotHit .62s ease-out}
+@keyframes bGotHit{0%{transform:scale(1);filter:none}
+  14%{transform:scale(1.1) translateX(-6px);filter:brightness(2.2) saturate(2)}
+  36%{transform:scale(1.04) translateX(5px)}60%{transform:scale(1.02)}
+  100%{transform:scale(1);filter:none}}
+.bPvLoss{position:absolute;right:8px;top:-16px;z-index:14;pointer-events:none;
+  color:#FFF;font:900 22px/1 Consolas,monospace;
+  text-shadow:0 3px 0 #8B0000,0 0 12px #FF2A00;animation:bPvLossFx .9s ease-out forwards}
+@keyframes bPvLossFx{0%{opacity:0;transform:translateY(6px) scale(.6)}
+  18%{opacity:1;transform:translateY(-4px) scale(1.2)}
+  100%{opacity:0;transform:translateY(-38px) scale(1)}}
 
 /* —— 硬直标记 —— */
 .bStunTag{position:absolute;right:12%;top:36%;z-index:11;opacity:0;pointer-events:none;
@@ -3339,7 +3402,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-13 11:56</div>
+  padding:2px 8px;border-radius:8px">v11-13 12:11</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3539,6 +3602,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="bClaw" id="bClaw"><i></i><i></i><i></i></div>
         <div class="bOrb" id="bOrb"></div>
         <div class="bTrail" id="bTrail"><i></i><i></i><i></i></div>
+        <!-- 暴君实体巨爪：蓄力探出 → 扑到镜头前抓人 → 被打断/闪避时缩回 -->
+        <div class="bgHand" id="bGrabHand">
+          <div class="bgPalm"></div>
+          <i class="bgFinger g1"></i><i class="bgFinger g2"></i>
+          <i class="bgFinger g3"></i><i class="bgFinger g4"></i>
+        </div>
         <div class="bDodge" id="bDodge"></div>
         <div class="bHurtFlash" id="bHurtFlash"></div>
         <div class="bStunTag" id="bStunTag">硬 直</div>
@@ -3779,7 +3848,7 @@ const LEVELS = [
   { id:3, mode:'swim', em:'🐟', name:'第 3 关 · 字母游泳', desc:'每按对字母，叶罗丽就往前游一格。一路游到沙滩终点就赢啦！', stars:2,
     keyset:'fjdk', how:['🏁','按对字母，叶罗丽就往前游一格'], keys:['f','j','d','k'], seq:14, lives:3, misses:3 },
   { id:4, mode:'cfboss', em:'☣️', name:'第 4 关 · 生化暴君', desc:'挑战模式！打对拼音开枪。它会抬爪蓄力扑你：打完当前词＝打断它，或按空格闪避！', stars:2,
-    how:['☣️','打对拼音开枪；它蓄力扑击时：打完词＝打断，空格＝闪避'], skill:'汉字 → 拼音', pool:'WORDS_EASY' },
+    how:['☣️','打对拼音开枪；它抬爪时：打完词＝打断，空格＝闪避，不然掉血'], skill:'汉字 → 拼音', pool:'WORDS_EASY' },
   { id:5, mode:'kart', em:'🏎️', name:'第 5 关 · 卡丁车冲刺', desc:'打字加速赛车！每完成一句就冲一段，别让对手先到终点。', stars:3,
     how:['🏎️','一句一句打完，你的赛车就往前冲；对手也在跑'], skill:'整句拼音', pool:'SENTS_EASY' },
   { id:6, mode:'balloon', em:'🎈', name:'第 6 关 · 字母气球（上排）', desc:'上排 q w e r t 五个键！气球带着字母飞上来，按对字母就戳爆它。', stars:2,
@@ -6930,7 +6999,7 @@ function kartLose(){
    ========================================================== */
 const CFB = {
   on:false, hp:1000, hpMax:1000, perLetter:18, wordCrit:18, pv:100,
-  raf:0, last:0, rage:18, stun:0, pressing:0, enraged:false, warned:false, flying:false, dodged:false, strikeT:0,
+  raf:0, last:0, rage:18, stun:0, pressing:0, enraged:false, warned:false, flying:false, dodged:false, strikeT:0, noBreakUntil:0,
   shots:0, hits:0, words:0, interrupts:0, aim:{x:0,y:0}, emberAt:0, frame:0
 };
 
@@ -6968,6 +7037,7 @@ function startCfboss(lv){
   CFB.pv = 100;
   CFB.on = true; CFB.enraged = false;
   CFB.rage = 18; CFB.stun = 0; CFB.pressing = 0; CFB.warned = false; CFB.flying = false; CFB.dodged = false;
+  CFB.noBreakUntil = 0; cfbClaw('');
   const orb = cfbEl('bOrb');
   if(orb){ orb.className='bOrb'; orb.style.opacity='0'; }
   CFB.last = performance.now();
@@ -6976,15 +7046,15 @@ function startCfboss(lv){
   G.perfect = true;
   cfbRefresh();
   cfbRagePaint();
-  cfbLabel('敲对拼音开枪 · 怒气条一满它就扑过来');
+  cfbLabel('敲对拼音开枪 · 它抬爪时打断或闪避，不然会掉血');
   pyLoadWord();
   if(CFB.raf) cancelAnimationFrame(CFB.raf);
   CFB.raf = requestAnimationFrame(cfbLoop);
   requestAnimationFrame(()=>{ cfbAim(); });
   const h = cfbEl('hint');
   if(h) h.innerHTML = IS_MOBILE
-    ? '怒气红了：<b>打完词＝打断</b> · <b>空格＝闪避</b>'
-    : '敲对拼音开枪！怒气红了：<b>打完这个词＝打断</b>，或按 <b>空格</b> 闪避';
+    ? '抬爪了：<b>打完词打断</b> / <b>空格闪避</b>'
+    : '敲对拼音开枪！它<b>抬爪</b>时：打完词＝打断，或按 <b>空格</b> 闪避';
 }
 
 /* 准星对准 BOSS 胸口 */
@@ -7001,6 +7071,15 @@ function cfbAim(){
 
 function cfbLabel(text){
   const tip=cfbEl('bPhaseTip'); if(tip) tip.textContent=text;
+}
+
+/* 暴君巨爪：peek=抬爪探出 / grab=扑到镜头前 / recoil=缩回 / 空=收起 */
+function cfbClaw(mode){
+  const h = cfbEl('bGrabHand');
+  if(!h) return;
+  h.className = 'bgHand' + (mode ? ' ' + mode : '');
+  if(mode === 'grab')  setTimeout(()=>{ if(h.classList.contains('grab'))   h.classList.remove('grab'); }, 900);
+  if(mode === 'recoil')setTimeout(()=>{ if(h.classList.contains('recoil')) h.classList.remove('recoil'); }, 380);
 }
 
 /* 怒气条：涨满就扑击；敲对字母能把怒气打下去 */
@@ -7055,16 +7134,21 @@ function cfbLoop(now){
       cfbLabel('它缓过来了，继续打！');
     }
   } else {
-    /* 怒气 < 65 涨得快；一过 65 就是"憋大招"，涨得慢，给玩家时间打完这个词打断它 */
+    /* 未蓄力时怒气涨得快（爪子来得勤），一过 65 就放慢，让玩家看清它抬爪 */
     const charging = CFB.rage >= 65;
-    const rate = CFB.enraged ? 32 : 26;
+    const rate = charging ? (CFB.enraged ? 22 : 18) : (CFB.enraged ? 38 : 32);
     CFB.rage += rate * dt/1000;
     if(CFB.rage >= 100){ CFB.rage = 100; cfbRagePaint(); cfbStrike(); }
     else if(charging && !CFB.warned){
       CFB.warned = true;
+      cfbClaw('peek');                       /* 爪子从右上探出来 */
+      const locked = performance.now() < CFB.noBreakUntil;
       const wm=cfbEl('bWarn');
-      if(wm){ wm.textContent='⚠ 憋大招！打完这个词＝打断它';
+      if(wm){ wm.textContent = locked
+                ? '⚠ 它怒了！打断没用，按空格闪避'
+                : '⚠ 它抬爪了！打完词＝打断 / 空格闪避';
               wm.classList.remove('on'); wm.classList.add('hold'); }
+      cfbLabel(locked ? '爪子抓过来了！按 空格 闪避' : '抬爪了：打完词打断，或按空格闪避');
       const au=cfbEl('bAura'); if(au){ au.classList.remove('charging'); void au.offsetWidth; au.classList.add('charging'); }
       try{ sfx.charge(); }catch(e){}
     }
@@ -7232,7 +7316,7 @@ function cfbLetterHit(){
   CFB.hp = Math.max(1, CFB.hp - dmg);   /* 留 1 点，由整词暴击补刀 */
   /* 平时子弹能压怒气；一旦它开始憋大招（怒气≥65）就不吃了 —— 只能打完这个词打断 */
   if(CFB.stun <= 0 && CFB.rage < 65){
-    CFB.rage = Math.max(0, CFB.rage - 4.4);
+    CFB.rage = Math.max(0, CFB.rage - 3.4);
   }
   cfbRefresh();
   cfbShotFx(true);
@@ -7247,6 +7331,8 @@ function cfbLetterHit(){
 function cfbInterrupt(){
   if(!CFB.on) return;
   CFB.interrupts++;
+  CFB.noBreakUntil = performance.now() + 5200;
+  cfbClaw('recoil');
   CFB.stun = 1300;
   CFB.rage = 12;
   CFB.warned = false;
@@ -7303,8 +7389,17 @@ function bossTakeHit(){
   }
   try{ sfx.metalBoom(); }catch(e){}
   if(CFB.hp<=0){ cfbWin(); return; }
-  /* 它正在憋大招 → 这个词打完就是打断 */
-  if(CFB.rage >= 65 && CFB.stun<=0) setTimeout(()=>{ if(CFB.on) cfbInterrupt(); }, 70);
+  /* 它正在憋大招 → 打完这个词＝打断；但刚打断过就进入冷却，只能闪避 */
+  if(CFB.rage >= 65 && CFB.stun<=0){
+    if(performance.now() < CFB.noBreakUntil){
+      cfbLabel('打断没用！快按 空格 闪避');
+      const wm=cfbEl('bWarn');
+      if(wm){ wm.textContent='⚠ 打不断！按空格闪避'; wm.classList.remove('hold','on');
+              void wm.offsetWidth; wm.classList.add('on'); }
+    } else {
+      setTimeout(()=>{ if(CFB.on) cfbInterrupt(); }, 70);
+    }
+  }
 }
 
 /* ============ 暴君扑击：能量球飞到镜头前 → 三道爪痕 → 真扣血 ============ */
@@ -7315,13 +7410,14 @@ function cfbStrike(){
   CFB.warned = false;
   CFB.dodged = false;
   cfbRagePaint();
+  cfbClaw('grab');
   CFB.pressing = Math.min(4, CFB.pressing+1);
   const bw=cfbEl('bBossWrap'), stg=cfbEl('bStage'), vg=cfbEl('bVignette'), cw=cfbEl('bClaw');
   const au=cfbEl('bAura'), wm=cfbEl('bWarn'), orb=cfbEl('bOrb');
-  cfbLabel('它扑过来了！快打它压住怒气');
+  cfbLabel('它伸出巨爪抓过来了！按 空格 闪避');
   if(bw) bw.classList.remove('chargeup');
   if(au){ au.classList.remove('charging'); void au.offsetWidth; au.classList.add('charging'); }
-  if(wm){ wm.textContent = CFB.enraged ? '⚠ 狂暴扑击！' : '⚠ 暴君扑击！';
+  if(wm){ wm.textContent = CFB.enraged ? '⚠ 狂暴爪击！' : '⚠ 暴君爪击！';
           wm.classList.remove('hold','on'); void wm.offsetWidth; wm.classList.add('on'); }
   try{ sfx.whizz(); }catch(e){}
   /* 能量球脱手：从爪子飞向镜头 */
@@ -7373,8 +7469,18 @@ function cfbStrike(){
     CFB.pv = Math.max(0, CFB.pv - dmg);
     cfbRefresh();
     const pw=cfbEl('bPlayerHud');
-    if(pw){ pw.classList.remove('hurt'); void pw.offsetWidth; pw.classList.add('hurt');
-            setTimeout(()=>pw.classList.remove('hurt'), 560); }
+    if(pw){
+      pw.classList.remove('hurt','gotHit'); void pw.offsetWidth;
+      pw.classList.add('hurt','gotHit');
+      setTimeout(()=>pw.classList.remove('hurt','gotHit'), 680);
+      /* 血条右上角再飘一个 -11，掉血看得见 */
+      const loss=document.createElement('div');
+      loss.className='bPvLoss'; loss.textContent='-'+dmg;
+      pw.appendChild(loss); setTimeout(()=>loss.remove(), 950);
+    }
+    const wm2=cfbEl('bWarn');
+    if(wm2){ wm2.textContent='被抓到了！生命 -'+dmg;
+             wm2.classList.remove('hold','on'); void wm2.offsetWidth; wm2.classList.add('on'); }
     /* 屏幕左侧大红字掉血 */
     try{
       if(st){
@@ -7382,7 +7488,7 @@ function cfbStrike(){
         d.className='bDmg hurtDmg';
         d.textContent='-'+dmg+' HP';
         d.style.left='34px'; d.style.top='auto'; d.style.bottom='164px';
-        d.style.color='#FFFFFF'; d.style.fontSize='44px';
+        d.style.color='#FFFFFF'; d.style.fontSize='50px';
         d.style.textShadow='0 0 5px #000, 3px 3px 0 #8B0000, -3px -3px 0 #8B0000, 3px -3px 0 #8B0000, -3px 3px 0 #8B0000, 0 0 30px rgba(255,40,10,.95)';
         d.style.zIndex='13';
         st.appendChild(d); setTimeout(()=>d.remove(), 900);
@@ -7405,6 +7511,7 @@ function cfbDodge(){
   if(!(CFB.rage >= 65 || CFB.flying) || CFB.dodged) return;
   /* 能量球已经脱手：最后 0.1 秒闪避窗口，过了就挨打 */
   CFB.dodged = true;
+  cfbClaw('recoil');
   if(CFB.strikeT){ clearTimeout(CFB.strikeT); CFB.strikeT = 0; }
   CFB.rage = 26;
   CFB.stun = 800;
@@ -7467,6 +7574,7 @@ function cfbWin(){
   const bw=cfbEl('bBossWrap');
   if(bw){ bw.classList.remove('hit','enrage','chargeup','stun'); bw.classList.add('dead'); }
   const orbW=cfbEl('bOrb'); if(orbW){ orbW.classList.remove('charging','fly'); orbW.style.opacity='0'; }
+  cfbClaw('');
   const trlW=cfbEl('bTrail'); if(trlW) trlW.classList.remove('on');
   const wmW=cfbEl('bWarn'); if(wmW) wmW.classList.remove('hold','on');
   const bn=cfbEl('bBanner');
@@ -7491,6 +7599,7 @@ function cfbLose(){
   PY.alive = false;
   if(CFB.raf){ cancelAnimationFrame(CFB.raf); CFB.raf=0; }
   const orbL=cfbEl('bOrb'); if(orbL){ orbL.classList.remove('charging','fly'); orbL.style.opacity='0'; }
+  cfbClaw('');
   const trlL=cfbEl('bTrail'); if(trlL) trlL.classList.remove('on');
   const wmL=cfbEl('bWarn'); if(wmL) wmL.classList.remove('hold','on');
   const bwL=cfbEl('bBossWrap'); if(bwL) bwL.classList.remove('chargeup');
@@ -7501,8 +7610,8 @@ function cfbLose(){
       <div class="em">☣️</div>
       <h2>你被暴君打倒了</h2>
       <p style="color:var(--ink-soft);font-size:15px;line-height:1.8">
-        它不是站着挨打的：<b>怒气涨满就扑过来抓你</b>。<br>
-        看它<b>抬爪蓄力球</b>时：打完当前词＝打断，或按 <b>空格</b> 后跳闪避。
+        它不是站着挨打的：会<b>伸出巨爪抓你</b>，抓到就掉血。<br>
+        看到它<b>抬爪</b>：打完当前词＝打断，或按 <b>空格</b> 后跳闪避；刚打断过有冷却，只能闪。
       </p>
       <div class="row"><div>已打掉暴君 ${Math.round(100-CFB.hp/CFB.hpMax*100)}% 的血　·　成功压制 ${CFB.interrupts||0} 次</div></div>
       <div class="btns">
