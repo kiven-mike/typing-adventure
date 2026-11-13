@@ -635,11 +635,61 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   filter:drop-shadow(0 8px 16px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(255,180,60,.22))}
 @keyframes lHeroIdle{0%,100%{transform:translateY(0) rotate(-1deg)}
   50%{transform:translateY(-4px) rotate(1deg)}}
-.lHeroWrap.atk{animation:lHeroAtk .28s ease-out}
-@keyframes lHeroAtk{0%{transform:translateX(0) rotate(0)}
-  30%{transform:translateX(26px) rotate(-9deg) scale(1.05)}
-  60%{transform:translateX(16px) rotate(4deg)}
-  100%{transform:translateX(0) rotate(0)}}
+/* —— 真实三段挥刀：抬刀蓄力 → 前冲挥砍 → 收刀回位 —— */
+/* 攻杀：快速斜劈 */
+.lHeroWrap.atk{animation:lHeroAtk .36s cubic-bezier(.25,.7,.25,1)}
+@keyframes lHeroAtk{0%{transform:translateX(0) rotate(0) scale(1)}
+  18%{transform:translateX(-12px) rotate(-11deg) scale(.98)}
+  48%{transform:translateX(34px) rotate(9deg) scale(1.06);filter:brightness(1.35)}
+  74%{transform:translateX(14px) rotate(-2deg) scale(1)}
+  100%{transform:translateX(0) rotate(0) scale(1)}}
+/* 半月弯刀：沉身 → 大转身横扫 */
+.lHeroWrap.atkMoon{animation:lHeroMoon .56s cubic-bezier(.2,.75,.25,1)}
+@keyframes lHeroMoon{0%{transform:translateX(0) rotate(0) scale(1)}
+  22%{transform:translateX(-18px) rotate(-22deg) scale(.96)}
+  52%{transform:translateX(42px) rotate(20deg) scale(1.1);filter:brightness(1.5)}
+  78%{transform:translateX(18px) rotate(-6deg) scale(1.02)}
+  100%{transform:translateX(0) rotate(0) scale(1)}}
+/* 烈火剑法：高举屠龙刀蓄火 → 全力下劈 → 震地 */
+.lHeroWrap.atkFire{animation:lHeroFire .82s cubic-bezier(.18,.72,.2,1)}
+@keyframes lHeroFire{0%{transform:translateX(0) rotate(0) scale(1)}
+  28%{transform:translateX(-22px) rotate(-26deg) scale(.95);filter:brightness(1.5) sepia(.3)}
+  46%{transform:translateX(-16px) rotate(-30deg) scale(.98)}
+  62%{transform:translateX(52px) rotate(16deg) scale(1.14);filter:brightness(2) sepia(.5)}
+  76%{transform:translateX(30px) rotate(8deg) scale(1.06)}
+  100%{transform:translateX(0) rotate(0) scale(1)}}
+/* 刀身燃烧的火焰（跟着人物一起挥） */
+.lBladeFire{position:absolute;left:58%;top:2%;width:78px;height:168px;z-index:2;
+  pointer-events:none;opacity:0;transform-origin:50% 100%;
+  background:radial-gradient(ellipse at 50% 82%,#FFFFFF 0%,#FFF0A0 18%,#FFB03A 42%,
+    rgba(230,60,0,.7) 64%,transparent 80%);
+  filter:blur(4px) drop-shadow(0 0 22px #FF6A1E);
+  clip-path:polygon(50% 0,72% 24%,88% 56%,100% 100%,0 100%,14% 56%,28% 24%)}
+.lBladeFire.on{animation:lBladeBurn .82s ease-out}
+@keyframes lBladeBurn{0%{opacity:0;transform:rotate(-40deg) scaleY(.5)}
+  30%{opacity:1;transform:rotate(-32deg) scaleY(1.12)}
+  62%{opacity:1;transform:rotate(46deg) scaleY(1.3)}
+  100%{opacity:0;transform:rotate(62deg) scaleY(.85)}}
+/* 烈火剑法：从教主脚下炸起的火柱 */
+.lFireBurst{position:absolute;right:11%;bottom:8%;width:190px;height:300px;z-index:8;
+  opacity:0;pointer-events:none;border-radius:50% 50% 32% 32%;
+  background:radial-gradient(ellipse at 50% 84%,#FFFFFF 0%,#FFF0A0 15%,#FF9A2B 38%,
+    #E4380C 58%,rgba(120,10,0,0) 78%);
+  filter:blur(3px) drop-shadow(0 0 36px rgba(255,90,20,.95))}
+.lFireBurst.on{animation:lFireBurstFx .76s ease-out}
+@keyframes lFireBurstFx{0%{opacity:0;transform:scale(.2,.32) translateY(64px)}
+  18%{opacity:1;transform:scale(1.08,1.24) translateY(-8px)}
+  56%{opacity:.92;transform:scale(.92,1.42) translateY(-28px)}
+  100%{opacity:0;transform:scale(1.5,1.6) translateY(-52px)}}
+/* 火焰爆闪 */
+.lFlashFire{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 68% 60%,rgba(255,190,90,.62),
+    rgba(210,50,0,.28) 46%,transparent 76%)}
+.lFlashFire.on{animation:lFlashFireFx .58s ease-out}
+@keyframes lFlashFireFx{0%{opacity:0}14%{opacity:1}42%{opacity:.5}100%{opacity:0}}
+/* 三格能量蓄满 */
+.lSkills.charged{filter:drop-shadow(0 0 14px rgba(255,140,30,.95))}
+.lSkills.charged .lSk{border-color:#FFB03A;color:#FFE9A8}
 .lHeroWrap.hurt{animation:lHeroHurt .3s ease}
 @keyframes lHeroHurt{0%,100%{transform:translateX(0);filter:none}
   30%{transform:translateX(-10px);filter:brightness(2) sepia(.6) hue-rotate(-30deg)}}
@@ -3449,7 +3499,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-13 12:19</div>
+  padding:2px 8px;border-radius:8px">v11-13 12:26</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3544,11 +3594,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         </div>
         <div class="lHeroWrap" id="lHeroWrap">
           <img id="lHero" src="assets/legend_warrior.png" alt="战士">
+          <div class="lBladeFire" id="lBladeFire"></div>
         </div>
 
         <div class="lSlash" id="lSlash"></div>
         <div class="lCrescent" id="lCrescent"></div>
         <div class="lFire" id="lFire"></div>
+        <div class="lFireBurst" id="lFireBurst"></div>
+        <div class="lFlashFire" id="lFlashFire"></div>
         <div class="lSpark" id="lSpark"></div>
         <div class="lClaw" id="lClaw"><i></i><i></i><i></i></div>
         <div class="lKey" id="lKey">Y</div>
@@ -3564,9 +3617,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <div class="lPvBar lMpBar"><i id="lMpFill"></i></div>
         </div>
         <div class="lSkills">
-          <div class="lSk ready" id="lSk1"><em>⚔</em>攻杀</div>
-          <div class="lSk" id="lSk2"><em>🌙</em>半月</div>
-          <div class="lSk fire" id="lSk3"><em>🔥</em>烈火</div>
+          <div class="lSk ready" id="lSk1"><em>⚔</em>1 攻杀</div>
+          <div class="lSk" id="lSk2"><em>🌙</em>2 半月</div>
+          <div class="lSk fire" id="lSk3"><em>🔥</em>3 烈火</div>
         </div>
         <div class="lVignette" id="lVignette"></div>
         <div class="lBanner" id="lBanner">半 月 弯 刀</div>
@@ -3907,8 +3960,8 @@ const LEVELS = [
     how:['🏎️','打对＝加速+尾焰，打错＝撞护栏，3 次退赛'], skill:'整句拼音', pool:'SENTS_EASY' },
   { id:6, mode:'balloon', em:'🎈', name:'第 6 关 · 字母气球（上排）', desc:'上排 q w e r t 五个键！气球带着字母飞上来，按对字母就戳爆它。', stars:2,
     keyset:'qwert', how:['🎈','按对气球上的字母 → 戳爆它（飞走也没关系）'], keys:['q','w','e','r','t'], perSky:5, skies:3, misses:3 },
-  { id:7, mode:'legend', em:'⚔️', name:'第 7 关 · 传奇沙巴克', desc:'圣战套装 + 屠龙刀，砍祖玛教主！打对字母出刀，连击触发半月弯刀和烈火剑法。', stars:2,
-    keyset:'yuiop', how:['⚔️','打对字母出刀砍 BOSS；连击越高技能越猛'], keys:['y','u','i','o','p'], need:24 },
+  { id:7, mode:'legend', em:'⚔️', name:'第 7 关 · 传奇沙巴克', desc:'圣战套装 + 屠龙刀！连对 3 刀蓄满能量：攻杀 → 半月弯刀 → 烈火剑法，刀身起火一刀劈下。', stars:2,
+    keyset:'yuiop', how:['⚔️','连对 3 刀：攻杀 → 半月横扫 → 烈火劈砍，打错连击清零'], keys:['y','u','i','o','p'], need:24 },
   { id:8, mode:'mole', em:'⛏️', name:'第 8 关 · 字母打地鼠（下排）', desc:'下排 z x c v b n m！地鼠从洞里探头，按对它的字母就一锤敲回去 🔨', stars:2,
     keyset:'zxcvbnm', how:['🔨','地鼠探头就按它的字母 → 一锤敲下去'], keys:['z','x','c','v','b','n','m'], need:12, misses:3 },
   { id:9, mode:'pyword', em:'⭐', name:'第 9 关 · 词语进阶', desc:'三字词和双字词混打，拼音更长更复杂，敢不敢挑战？', stars:3,
@@ -6512,7 +6565,7 @@ function pyStartPool(lv){
 const LG = {
   on:false, seq:[], idx:0, need:24, raf:0, last:0, t:0,
   hp:0, hpMax:0, pv:100, mp:100, combo:0, busy:false, enraged:false,
-  ND:30, SD:70, kills:0
+  ND:30, SD:70, kills:0, energy:0
 };
 
 function lEl(id){ return document.getElementById(id); }
@@ -6533,12 +6586,18 @@ function startLegend(lv){
 
   /* 伤害：普通刀 ND，技能刀 SD，Boss 血量按总刀数算准，
      保证最后一刀正好砍空（不会提前结束，也不会砍不完） */
-  const skillCount = Math.floor(LG.need/5);
-  const normalCount = LG.need - skillCount;
-  LG.hpMax = normalCount*LG.ND + skillCount*LG.SD;
+  /* 每连对 3 刀一轮：1 攻杀 → 2 半月弯刀 → 3 烈火剑法 */
+  let total = 0;
+  for(let i=1;i<=LG.need;i++){
+    const g = ((i-1)%3)+1;
+    total += g===1 ? LG.ND : (g===2 ? LG.SD : Math.round(LG.SD*1.6));
+  }
+  LG.hpMax = total;
   LG.hp = LG.hpMax;
 
-  LG.on=true; LG.idx=0; LG.pv=100; LG.mp=100; LG.combo=0; LG.busy=false;
+  LG.on=true; LG.idx=0; LG.pv=100; LG.mp=100; LG.combo=0; LG.energy=0; LG.busy=false;
+  ['lBladeFire','lFireBurst','lFlashFire'].forEach(id=>{ const e=lEl(id); if(e) e.classList.remove('on'); });
+  const skBox=document.querySelector('.lSkills'); if(skBox) skBox.classList.remove('charged');
   LG.enraged=false; LG.t=0; LG.last=performance.now(); LG.kills=0;
   G.perfect=true;
   lRefresh();
@@ -6547,7 +6606,9 @@ function startLegend(lv){
   LG.raf = requestAnimationFrame(lLoop);
   const bar=document.getElementById('bar'); if(bar) bar.style.width='0%';
   const hs=document.getElementById('hudStars'); if(hs) hs.textContent='⭐ 0';
-  const h=lEl('hint'); if(h) h.innerHTML='按对字母就出刀，连击越高技能越猛';
+  const h=lEl('hint'); if(h) h.innerHTML = IS_MOBILE
+    ? '连对 3 刀：<b>攻杀→半月→烈火</b>'
+    : '连对 3 刀蓄满能量：<b>攻杀 → 半月弯刀 → 烈火剑法</b>';
 }
 
 function lRefresh(){
@@ -6564,9 +6625,11 @@ function lRefresh(){
   const bar=document.getElementById('bar');
   if(bar) bar.style.width=Math.round(LG.idx/LG.need*100)+'%';
   /* 技能条：连击到 5 亮半月，到 10 亮烈火 */
-  const s2=lEl('lSk2'), s3=lEl('lSk3');
-  if(s2) s2.classList.toggle('ready', LG.combo>=4 && LG.combo<=5);
-  if(s3) s3.classList.toggle('ready', LG.combo>=8 && LG.combo<=10);
+  const seg = LG.combo>0 ? ((LG.combo-1)%3)+1 : 0;
+  LG.energy = seg;
+  [lEl('lSk1'),lEl('lSk2'),lEl('lSk3')].forEach((e,i)=>{
+    if(e) e.classList.toggle('ready', seg>0 && i<seg);
+  });
   missionProg(`已出刀 ${LG.idx} / ${LG.need}`);
 }
 
@@ -6640,36 +6703,51 @@ function legendPress(raw){
 }
 
 function lStrike(hit){
-  /* 挥砍动作（每次都重放） */
+  /* 连对 3 刀一轮：1 攻杀 / 2 半月 / 3 烈火（能量满） */
+  const seg = LG.combo>0 ? ((LG.combo-1)%3)+1 : 1;
+  const isFire = hit && seg===3;
+  const isCrescent = hit && seg===2;
+  const cls = isFire ? 'atkFire' : (isCrescent ? 'atkMoon' : 'atk');
+  const dur = isFire ? 860 : (isCrescent ? 600 : 400);
+
+  /* 真实挥刀动作：抬刀 → 前冲挥砍 → 收刀 */
   const hw=lEl('lHeroWrap');
-  if(hw){ hw.classList.remove('atk'); void hw.offsetWidth; hw.classList.add('atk');
-          setTimeout(()=>hw.classList.remove('atk'),300); }
+  if(hw){
+    hw.classList.remove('atk','atkMoon','atkFire'); void hw.offsetWidth; hw.classList.add(cls);
+    setTimeout(()=>hw.classList.remove(cls), dur);
+  }
+  /* 烈火：屠龙刀先烧起来 */
+  const bf=lEl('lBladeFire');
+  if(isFire && bf){ bf.classList.remove('on'); void bf.offsetWidth; bf.classList.add('on');
+                    setTimeout(()=>bf.classList.remove('on'), 860); }
   try{ sfx.shoot(); }catch(e){}
 
   if(!hit){
     const h=lEl('hint');
-    if(h) h.innerHTML='<b>砍空了！</b> 按 <b>'+LG.seq[LG.idx].toUpperCase()+'</b> 再来一刀';
+    if(h) h.innerHTML='<b>砍空了！</b> 连击断了，按 <b>'+LG.seq[LG.idx].toUpperCase()+'</b> 重新蓄能量';
     return;
   }
 
   /* 伤害立即结算 —— 输入永不被动画吞掉 */
-  const isFire = (LG.combo % 10 === 0);
-  const isCrescent = !isFire && (LG.combo % 5 === 0);
-  const dmg = (isFire || isCrescent) ? LG.SD : LG.ND;
-
+  const dmg = isFire ? Math.round(LG.SD*1.6) : (isCrescent ? LG.SD : LG.ND);
   LG.idx++;
   LG.hp = Math.max(0, LG.hp - dmg);
   LG.mp = Math.max(0, LG.mp - (isFire?8:(isCrescent?4:1)));
+  if(LG.idx >= LG.need) LG.hp = 0;      /* 打满刀数保底收尾 */
   lRefresh();
   lNextKey();
+  if(seg>=3){
+    const box=document.querySelector('.lSkills');
+    if(box){ box.classList.add('charged'); setTimeout(()=>box.classList.remove('charged'), 720); }
+  }
 
-  /* 视觉稍晚 90ms 出现，和挥刀动作对上 */
+  /* 烈火要让抬刀蓄力先走一段再爆，动作和特效对得上 */
   setTimeout(()=>{
     if(isFire) lCastFire(dmg);
     else if(isCrescent) lCastCrescent(dmg);
     else lNormalHit(dmg);
     if(LG.hp<=0) lWin();
-  }, 90);
+  }, isFire ? 250 : 90);
 }
 
 /* 普通命中 */
@@ -6682,32 +6760,47 @@ function lNormalHit(dmg){
 
 /* 半月弯刀 */
 function lCastCrescent(dmg){
-  const c=lEl('lCrescent');
+  /* 双道弧光：大弧横扫 + 小弧补刀 */
+  const c=lEl('lCrescent'), sl=lEl('lSlash');
   if(c){ c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
+  if(sl){ sl.classList.remove('on'); void sl.offsetWidth; sl.classList.add('on'); }
   lBanner('半 月 弯 刀','#BFE8FF');
   lImpact(dmg,true);
   try{ sfx.boom(); }catch(e){}
   try{
     const st=lEl('lStage'), sr=st.getBoundingClientRect();
-    FX.ring(sr.left+sr.width*0.66, sr.top+sr.height*0.46,
-      {r0:20,r1:230,life:.6,color:'rgba(190,240,255,.95)',width:8});
+    const bx=sr.left+sr.width*0.66, by=sr.top+sr.height*0.46;
+    FX.ring(bx,by,{r0:20,r1:230,life:.6,color:'rgba(190,240,255,.95)',width:8});
+    FX.ring(bx,sr.top+sr.height*0.78,{r0:14,r1:190,life:.5,color:'rgba(140,210,255,.7)',width:5});
+    FX.burst(bx,by,20,{speed:340,speed2:70,arc:Math.PI*2,g:280,drag:.92,life:.6,size:3.6,
+      colors:['#FFFFFF','#DFF4FF','#8FD8FF']});
   }catch(e){}
 }
 
 /* 烈火剑法 */
 function lCastFire(dmg){
-  const f=lEl('lFire');
+  /* 火柱从脚下炸起 + 全屏橙闪 + 震屏，像传奇烈火那一刀 */
+  const f=lEl('lFire'), fb=lEl('lFireBurst'), ff=lEl('lFlashFire');
+  const st=lEl('lStage');
   if(f){ f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+  if(fb){ fb.classList.remove('on'); void fb.offsetWidth; fb.classList.add('on'); }
+  if(ff){ ff.classList.remove('on'); void ff.offsetWidth; ff.classList.add('on'); }
+  if(st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+          setTimeout(()=>st.classList.remove('shake'), 480); }
   lBanner('烈 火 剑 法','#FFC24A');
   lImpact(dmg,true);
-  try{ sfx.boom(); }catch(e){}
+  try{ sfx.ult(); }catch(e){ try{ sfx.boom(); }catch(e2){} }
   try{
-    const st=lEl('lStage'), sr=st.getBoundingClientRect();
+    const sr=st.getBoundingClientRect();
     const bx=sr.left+sr.width*0.70, by=sr.top+sr.height*0.52;
-    FX.burst(bx,by,34,{speed:340,speed2:80,arc:Math.PI*2,g:300,drag:.92,life:.8,size:4.4,
-      colors:['#FFF9D0','#FFC24A','#FF6A1E','#D8380F']});
-    FX.burst(bx,by-30,18,{speed:120,speed2:40,dir:-Math.PI/2,arc:.7,g:-60,drag:.98,life:.9,size:3.4,
-      colors:['#FFE9A8','#FF9A3C','#FF5A1E']});
+    const by0=sr.top+sr.height*0.74;
+    FX.ring(bx,by0,{r0:24,r1:280,life:.72,color:'rgba(255,150,50,.95)',width:10});
+    FX.ring(bx,by0,{r0:10,r1:180,life:.5,color:'rgba(255,240,180,.9)',width:6});
+    FX.burst(bx,by,42,{speed:400,speed2:90,arc:Math.PI*2,g:300,drag:.92,life:.85,size:5,
+      colors:['#FFF9D0','#FFC24A','#FF6A1E','#D8380F','#FFFFFF']});
+    /* 向上窜的火舌 */
+    FX.burst(bx,by+20,26,{speed:220,speed2:60,dir:-Math.PI/2,arc:.75,g:-120,drag:.98,life:.95,size:4,
+      colors:['#FFF3C0','#FFB03A','#FF5A1E']});
   }catch(e){}
 }
 
