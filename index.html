@@ -1560,6 +1560,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 @keyframes zWindup{0%{transform:translateY(-6px) rotate(-4deg) scale(1.03);filter:brightness(1.15)}
   100%{transform:translateY(-15px) rotate(4deg) scale(1.07);
     filter:brightness(1.4) drop-shadow(0 0 14px rgba(255,70,20,.85))}}
+#zStage.dodgecam{animation:zDodgeCam .34s ease-out}
+@keyframes zDodgeCam{0%{transform:scale(1)}42%{transform:scale(.965) translateX(9px)}100%{transform:scale(1)}}
 
 /* ============ 练习界面 ============ */
 #play{display:none}
@@ -3222,7 +3224,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-13 11:32</div>
+  padding:2px 8px;border-radius:8px">v11-13 11:38</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3654,7 +3656,7 @@ Object.keys(FINGERTIP).forEach(c=>{
    ========================================================= */
 const LEVELS = [
   { id:1, mode:'zombie', em:'🔫', name:'第 1 关 · 生化来袭', desc:'生化幽灵会抬爪扑过来抓你！按对字母开枪打断它的爪子，打光血条就击倒。', stars:1,
-    keyset:'fj', how:['🔫','按字母开枪；它抬爪时打中＝打断，不然护甲会被抓掉'], keys:['f','j'],
+    keyset:'fj', how:['🔫','按字母开枪；它抬爪时按对＝打断，按空格＝闪避，不然护甲被抓掉'], keys:['f','j'],
     tasks:[['f','f','f'],['j','j','j'],['f','j','j','f'],['j','f','f','j'],['fjfjfj']] },
   { id:2, mode:'tank', em:'🛡️', name:'第 2 关 · 字母坦克大战', desc:'字母坦克开下来了！按对车身上的字母就开火击毁它。漏掉不扣命，大胆打！', stars:2,
     keyset:'fjdk', how:['🎯','按对坦克上的字母 → 开炮击毁它'], keys:['f','j','d','k'], waves:3, perWave:4, lives:3 },
@@ -5752,11 +5754,11 @@ function zClawWindup(){
   Z.clawLeft=Z.clawMax;
   zClawBar();
   const k=(Z.seq[Z.pos]||'F').toUpperCase();
-  const t=zEl('zClawTxt'); if(t) t.textContent='⚠ 它抬爪了！按 '+k+' 开枪打断';
+  const t=zEl('zClawTxt'); if(t) t.textContent='⚠ 抬爪！按 '+k+' 打断 / 空格 闪开';
   const w=zEl('zClawWarn'); if(w) w.classList.add('on');
   const h=zEl('zClawHand'); if(h) h.className='zClawHand peek';
   const en=zEl('zEnemy'); if(en) en.classList.add('windup');
-  const hint=zEl('hint'); if(hint) hint.innerHTML='<b>快按 '+k+'</b> 打断它的爪子！';
+  const hint=zEl('hint'); if(hint) hint.innerHTML='<b>快按 '+k+'</b> 打断它，或按 <b>空格</b> 闪开';
   try{ sfx.charge(); }catch(e){}
 }
 
@@ -5827,6 +5829,36 @@ function zClawInterrupt(){
   setTimeout(()=>{ if(Z.alive && Z.phase==='stagger') Z.phase='idle'; }, 720);
 }
 
+/* 空格闪避：侧身让爪子扑空（不掉护甲，但也没有额外伤害） */
+function zDodge(){
+  if(!Z.alive || Z.phase!=='windup') return;
+  Z.phase='stagger';
+  Z.clawLeft=0;
+  Z.nextClaw=performance.now()+2200;
+  zClawClear();
+  const h=zEl('zClawHand');
+  if(h){ void h.offsetWidth; h.classList.add('recoil');
+         setTimeout(()=>h.classList.remove('recoil'), 360); }
+  const b=zEl('zBreak');
+  if(b){ b.textContent='闪 避'; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+  zClawToast('✔ 闪开了！');
+  const st=zEl('zStage');
+  if(st){ st.classList.remove('dodgecam'); void st.offsetWidth; st.classList.add('dodgecam');
+          setTimeout(()=>st.classList.remove('dodgecam'), 360); }
+  try{ sfx.whizz(); }catch(e){}
+  try{
+    const sr=st.getBoundingClientRect();
+    FX.ring(sr.left+sr.width*.6, sr.top+sr.height*.5,
+      {r0:20,r1:190,life:.45,color:'rgba(215,240,255,.9)',width:5});
+    FX.burst(sr.left+sr.width*.6, sr.top+sr.height*.5, 14,
+      {speed:250,speed2:50,arc:Math.PI*2,g:240,drag:.9,life:.5,size:3,
+       colors:['#FFFFFF','#DCEFFF','#9BC8FF']});
+  }catch(e){}
+  const hint=zEl('hint');
+  if(hint) hint.innerHTML='<b>闪开了！</b> 接着按字母开枪打它';
+  setTimeout(()=>{ if(Z.alive && Z.phase==='stagger') Z.phase='idle'; }, 680);
+}
+
 function zArmorRefresh(){
   const n = zEl('zArmorNum'), f = zEl('zArmorFill'), w = zEl('zArmorWrap');
   if(!n) return;
@@ -5850,7 +5882,7 @@ function zPlayerDown(){
       <h2>护甲被打穿了</h2>
       <p style="color:var(--ink-soft);font-size:15px;line-height:1.8">
         它会<b>抬爪扑过来抓你</b>，护甲就是这样被打穿的。<br>
-        看到<b>「按 X 打断」</b>和红条倒计时，立刻按对字母开枪，就能把爪子打回去。
+        看到<b>「按 X 打断」</b>和红条倒计时：按对字母开枪打断它，或按<b>空格</b>侧身闪开。
       </p>
       <div class="row"><div>已击倒 ${Z.kills} / ${G.lvl.tasks.length} 只　·　成功打断 ${Z.interrupts||0} 次</div></div>
       <div class="btns">
@@ -10747,9 +10779,13 @@ document.addEventListener('keydown', e=>{
     return;
   }
 
-  /* 第 1 关 · 生化来袭：单键即开枪 */
+  /* 第 1 关 · 生化来袭：单键即开枪；空格 = 侧身闪避爪子 */
   if(G.lvl && (G.lvl.mode === 'zombie' || G.lvl.mode === 'legend')){
-    if(e.key===' '){ e.preventDefault(); return; }
+    if(e.key===' '){
+      e.preventDefault();
+      if(G.lvl.mode==='zombie') zDodge();
+      return;
+    }
     if(e.key.length!==1) return;
     e.preventDefault();
     if(G.lvl.mode==='legend') legendPress(e.key); else zombiePress(e.key);
