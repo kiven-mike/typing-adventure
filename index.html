@@ -905,7 +905,54 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   width:2px;height:42px;background:#9FB4C8}
 .kFinish .kFlag::after{content:'🏁';position:absolute;left:2px;top:-4px;font-size:20px}
 .kFinish.show{opacity:1}
-/* 底部压暗带：打字区不压在赛车上 */
+/* ============ 卡丁车互动：撞护栏 / 氮气连击 ============ */
+/* 右侧护栏：平时淡淡的一条，撞上去整条亮起来 */
+.kBarrier{position:absolute;right:0;top:57%;bottom:0;width:17px;z-index:7;pointer-events:none;
+  opacity:.42;background:repeating-linear-gradient(180deg,#FF6152 0 15px,#FFF1DE 15px 30px);
+  box-shadow:-5px 0 16px rgba(255,90,50,.3)}
+.kBarrier.hit{animation:kBarrierHit .55s ease-out}
+@keyframes kBarrierHit{0%{opacity:.42;box-shadow:-5px 0 16px rgba(255,90,50,.3)}
+  16%{opacity:1;box-shadow:-18px 0 46px rgba(255,120,50,.95),0 0 24px #FFF0C0}
+  100%{opacity:.42;box-shadow:-5px 0 16px rgba(255,90,50,.3)}}
+/* 车身撞歪 + 回弹 */
+.kCar.crash{animation:kCrash .62s cubic-bezier(.2,.78,.24,1)}
+@keyframes kCrash{0%{transform:translateX(0) rotate(0)}
+  16%{transform:translateX(52px) rotate(14deg) scale(.93);filter:brightness(2)}
+  30%{transform:translateX(34px) rotate(-8deg) scale(.96)}
+  48%{transform:translateX(-12px) rotate(4deg)}
+  70%{transform:translateX(5px) rotate(-2deg)}
+  100%{transform:translateX(0) rotate(0)}}
+.kCar.nudge{animation:kNudge .2s ease-out}
+@keyframes kNudge{0%{transform:translateX(0)}45%{transform:translateX(13px) scale(1.03)}
+  100%{transform:translateX(0)}}
+/* 撞击闪光 */
+.kCrashFlash{position:absolute;inset:0;z-index:11;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 82% 70%,rgba(255,235,170,.9),rgba(255,90,20,.42) 38%,transparent 70%)}
+.kCrashFlash.on{animation:kCrashFlashFx .46s ease-out}
+@keyframes kCrashFlashFx{0%{opacity:0}12%{opacity:1}40%{opacity:.5}100%{opacity:0}}
+/* 火花颗粒 */
+.kCrashFx{position:absolute;inset:0;z-index:12;pointer-events:none}
+.kSpark{position:absolute;width:6px;height:6px;border-radius:50%;
+  background:#FFE8A0;box-shadow:0 0 10px #FF8A2B,0 0 20px rgba(255,120,30,.8);
+  animation:kSparkFly .62s ease-out forwards}
+@keyframes kSparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.3)}}
+/* 3 次机会 / 连击 HUD */
+.kChances{position:absolute;left:12px;top:50px;z-index:11;display:flex;align-items:center;gap:4px;
+  padding:5px 10px;border-radius:999px;background:rgba(6,12,22,.86);
+  border:1.5px solid rgba(120,200,255,.5);box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.kChances b{font-size:9px;color:#BFE6FF;letter-spacing:1px;margin-right:3px}
+.kChances i{font-style:normal;font-size:15px;transition:all .25s}
+.kChances i.lost{opacity:.18;filter:grayscale(1);transform:scale(.75)}
+.kChances.danger{border-color:rgba(255,90,60,.9);box-shadow:0 0 16px rgba(255,60,20,.6)}
+.kComboTag{position:absolute;right:12px;top:50px;z-index:11;padding:5px 11px;border-radius:999px;
+  font-size:10px;font-weight:900;letter-spacing:1px;color:#0E2436;
+  background:linear-gradient(180deg,#FFF0A8,#FFC24A);
+  box-shadow:0 0 14px rgba(255,190,60,.7);opacity:0;transition:opacity .2s,transform .2s;
+  transform:scale(.8);pointer-events:none}
+.kComboTag.on{opacity:1;transform:scale(1)}
+.kComboTag.hot{background:linear-gradient(180deg,#FFD0A0,#FF6A2E);color:#3A0E00}
+/* —— 底部压暗带：打字区不压在赛车上 —— */
 .kHudScrim{position:absolute;left:0;right:0;bottom:0;height:118px;z-index:8;pointer-events:none;
   background:linear-gradient(180deg,rgba(4,8,16,0) 0%,rgba(4,8,16,.6) 30%,rgba(4,8,16,.92) 70%,rgba(4,8,16,.97) 100%)}
 .kHudScrim::before{content:'';position:absolute;left:8%;right:8%;top:0;height:1px;
@@ -3402,7 +3449,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-13 12:11</div>
+  padding:2px 8px;border-radius:8px">v11-13 12:19</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3540,6 +3587,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
         <div class="kCar" id="kFoe"><img src="assets/kart_foe.png" alt=""><div class="kFlame"></div></div>
         <div class="kCar" id="kMe"><img src="assets/kart_me.png" alt=""><div class="kFlame"></div></div>
+
+        <!-- 撞护栏：护栏高亮 + 火花 + 闪光 + 3 次机会 HUD -->
+        <div class="kBarrier" id="kBarrier"></div>
+        <div class="kCrashFx" id="kCrashFx"></div>
+        <div class="kCrashFlash" id="kCrashFlash"></div>
+        <div class="kChances" id="kChances"><b>轮胎</b><i>🛞</i><i>🛞</i><i>🛞</i></div>
+        <div class="kComboTag" id="kComboTag">⚡ 连击 0</div>
 
         <div class="kHud">
           <div class="kHudRow">
@@ -3849,8 +3903,8 @@ const LEVELS = [
     keyset:'fjdk', how:['🏁','按对字母，叶罗丽就往前游一格'], keys:['f','j','d','k'], seq:14, lives:3, misses:3 },
   { id:4, mode:'cfboss', em:'☣️', name:'第 4 关 · 生化暴君', desc:'挑战模式！打对拼音开枪。它会抬爪蓄力扑你：打完当前词＝打断它，或按空格闪避！', stars:2,
     how:['☣️','打对拼音开枪；它抬爪时：打完词＝打断，空格＝闪避，不然掉血'], skill:'汉字 → 拼音', pool:'WORDS_EASY' },
-  { id:5, mode:'kart', em:'🏎️', name:'第 5 关 · 卡丁车冲刺', desc:'打字加速赛车！每完成一句就冲一段，别让对手先到终点。', stars:3,
-    how:['🏎️','一句一句打完，你的赛车就往前冲；对手也在跑'], skill:'整句拼音', pool:'SENTS_EASY' },
+  { id:5, mode:'kart', em:'🏎️', name:'第 5 关 · 卡丁车冲刺', desc:'打字加速赛车！打对氮气冲刺，打错会撞护栏，撞 3 次就退赛。', stars:3,
+    how:['🏎️','打对＝加速+尾焰，打错＝撞护栏，3 次退赛'], skill:'整句拼音', pool:'SENTS_EASY' },
   { id:6, mode:'balloon', em:'🎈', name:'第 6 关 · 字母气球（上排）', desc:'上排 q w e r t 五个键！气球带着字母飞上来，按对字母就戳爆它。', stars:2,
     keyset:'qwert', how:['🎈','按对气球上的字母 → 戳爆它（飞走也没关系）'], keys:['q','w','e','r','t'], perSky:5, skies:3, misses:3 },
   { id:7, mode:'legend', em:'⚔️', name:'第 7 关 · 传奇沙巴克', desc:'圣战套装 + 屠龙刀，砍祖玛教主！打对字母出刀，连击触发半月弯刀和烈火剑法。', stars:2,
@@ -6745,7 +6799,8 @@ function lLose(){
    ========================================================== */
 const KART = {
   on:false, me:0, foe:6, raf:0, last:0, foeT:0, foeEvery:13000,
-  scroll:0, spd:1, boostUntil:0, done:0, total:1, shakeUntil:0, segIdx:0
+  scroll:0, spd:1, boostUntil:0, done:0, total:1, shakeUntil:0, segIdx:0,
+  crashes:0, combo:0, maxCombo:0, slowUntil:0
 };
 
 function kEl(id){ return document.getElementById(id); }
@@ -6763,7 +6818,12 @@ function startKart(lv){
   KART.total = Math.max(1, (PY.list||[]).length);
   KART.foeT=0; KART.foeEvery=13000;
   KART.scroll=0; KART.spd=1; KART.boostUntil=0; KART.shakeUntil=0; KART.segIdx=0;
+  KART.crashes=0; KART.combo=0; KART.maxCombo=0; KART.slowUntil=0;
   KART.last=performance.now();
+  const fx0=kEl('kCrashFx'); if(fx0) fx0.innerHTML='';
+  ['kCrashFlash','kBarrier','kComboTag'].forEach(id=>{ const e=kEl(id); if(e) e.className=id; });
+  const me0=kEl('kMe'); if(me0) me0.classList.remove('crash','nudge','boost');
+  kartChancesRefresh(); kartComboRefresh();
 
   /* 建城市剪影（高低错落的楼） */
   const city = kEl('kCity');
@@ -6805,7 +6865,9 @@ function startKart(lv){
   if(KART.raf) cancelAnimationFrame(KART.raf);
   KART.raf = requestAnimationFrame(kartLoop);
   const h = kEl('hint');
-  if(h) h.innerHTML='敲对拼音，赛车就往前冲！别让对手先到终点';
+  if(h) h.innerHTML=IS_MOBILE
+    ? '打对＝<b>加速</b> · 打错＝<b>撞护栏</b>（3 次退赛）'
+    : '敲对拼音＝<b>氮气加速</b>；打错就<b>撞护栏</b>，撞 3 次退赛！';
 }
 
 function kartRefresh(){
@@ -6842,7 +6904,8 @@ function kartLoop(now){
 
   /* 车速：基础 1，冲刺时 2.1，然后回落 */
   const boosting = now < KART.boostUntil;
-  const target = boosting ? 2.1 : 1;
+  const slowing  = now < KART.slowUntil;      /* 撞护栏后明显掉速 */
+  const target = slowing ? 0.35 : (boosting ? 2.1 : 1);
   KART.spd += (target - KART.spd) * Math.min(1, dt/220);
 
   KART.scroll += 300 * KART.spd * dt/1000;
@@ -6900,24 +6963,127 @@ function kartLoop(now){
   }
 }
 
-/* 每敲对一个字母：一串速度线 + 尾焰喷一下 */
+/* ============ 打对：连击 + 提速 + 车身前冲 + 尾焰 ============ */
+function kartComboRefresh(){
+  const t=kEl('kComboTag'); if(!t) return;
+  t.textContent='⚡ 连击 '+KART.combo;
+  t.classList.toggle('on', KART.combo>=2);
+  t.classList.toggle('hot', KART.combo>=8);
+}
+function kartChancesRefresh(){
+  const box=kEl('kChances'); if(!box) return;
+  box.querySelectorAll('i').forEach((ic,i)=>ic.classList.toggle('lost', i < KART.crashes));
+  box.classList.toggle('danger', KART.crashes>=2);
+}
 function kartLetterPulse(){
   if(!KART.on) return;
   const st=kEl('kStage');
   if(!st) return;
-  for(let i=0;i<3;i++){
+  KART.combo++;
+  if(KART.combo>KART.maxCombo) KART.maxCombo=KART.combo;
+  kartComboRefresh();
+  /* 速度线：连击越高越多 */
+  const n = 4 + Math.min(5, Math.floor(KART.combo/4));
+  for(let i=0;i<n;i++){
     const L=document.createElement('div');
-    L.className='kStream';
-    L.style.left=(48+Math.random()*48)+'%';
-    L.style.top=(38+Math.random()*46)+'%';
-    L.style.width=(44+Math.random()*60)+'px';
-    L.style.opacity='.9';
+    L.className='kStream'+(KART.combo>=8?' big':'');
+    L.style.left=(42+Math.random()*54)+'%';
+    L.style.top=(28+Math.random()*58)+'%';
+    L.style.width=(52+Math.random()*74)+'px';
+    L.style.opacity='.95';
     st.appendChild(L);
     setTimeout(()=>L.remove(),520);
   }
-  /* 尾焰闪一下 */
+  /* 车身往前一顶 + 尾焰 */
   const me=kEl('kMe');
-  if(me){ me.classList.add('puff'); setTimeout(()=>me.classList.remove('puff'),110); }
+  if(me){
+    me.classList.remove('nudge'); void me.offsetWidth; me.classList.add('nudge');
+    setTimeout(()=>me.classList.remove('nudge'), 230);
+    me.classList.add('puff'); setTimeout(()=>me.classList.remove('puff'), 120);
+  }
+  KART.spd = Math.min(2.5, KART.spd + 0.22);
+  /* 连满 8 发：小氮气 */
+  if(KART.combo>0 && KART.combo%8===0){
+    KART.boostUntil = performance.now()+650;
+    const bn=kEl('kBanner');
+    if(bn){ bn.textContent='连 击 氮 气'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
+    try{ sfx.pop(); }catch(e){}
+  }
+}
+
+/* ============ 打错：撞向右侧护栏（火花+震屏+减速），3 次退赛 ============ */
+function kartCrash(){
+  if(!KART.on) return;
+  KART.combo=0; kartComboRefresh();
+  KART.crashes++;
+  KART.spd=0.25; KART.boostUntil=0;
+  KART.slowUntil=performance.now()+950;
+  kartChancesRefresh();
+  const st=kEl('kStage'), me=kEl('kMe'), bm=kEl('kBarrier'),
+        fl=kEl('kCrashFlash'), fx=kEl('kCrashFx');
+  if(st){
+    st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+    setTimeout(()=>st.classList.remove('shake'), 430);
+  }
+  if(me){
+    me.classList.remove('crash','boost','nudge'); void me.offsetWidth; me.classList.add('crash');
+    setTimeout(()=>me.classList.remove('crash'), 660);
+  }
+  if(bm){ bm.classList.remove('hit'); void bm.offsetWidth; bm.classList.add('hit'); }
+  if(fl){ fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+  if(fx && st){
+    const w=st.clientWidth, h=st.clientHeight;
+    for(let i=0;i<18;i++){
+      const s=document.createElement('div'); s.className='kSpark';
+      s.style.left=(w*0.79+Math.random()*26)+'px';
+      s.style.top=(h*0.64+Math.random()*34)+'px';
+      s.style.setProperty('--dx', (-(30+Math.random()*160))+'px');
+      s.style.setProperty('--dy', (-(18+Math.random()*120))+'px');
+      fx.appendChild(s); setTimeout(()=>s.remove(), 660);
+    }
+  }
+  try{
+    const sr=st.getBoundingClientRect();
+    FX.burst(sr.left+sr.width*.8, sr.top+sr.height*.68, 20,
+      {speed:320,speed2:70,arc:Math.PI*2,g:640,drag:.9,life:.55,size:3.6,
+       colors:['#FFF6C0','#FFD24A','#FF7A2E','#FFFFFF']});
+  }catch(e){}
+  try{ sfx.boom(); }catch(e){}
+  const bn=kEl('kBanner');
+  if(bn){ bn.textContent = KART.crashes>=3 ? '退 赛' : '撞 护 栏 ！';
+          bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
+  const left = 3-KART.crashes;
+  setTimeout(()=>{
+    const h=kEl('hint'); if(!h || !KART.on && KART.crashes>=3) return;
+    h.innerHTML = KART.crashes>=3
+      ? '<b style="color:#FF7A5A">撞了 3 次，退赛了！</b>'
+      : '<b style="color:#FF8A6A">打错了！撞护栏</b> · 还剩 '+left+' 次机会';
+  }, 0);
+  if(KART.crashes>=3) setTimeout(kartCrashOut, 800);
+}
+
+function kartCrashOut(){
+  if(!KART.on) return;
+  KART.on=false;
+  PY.alive=false;
+  if(KART.raf){ cancelAnimationFrame(KART.raf); KART.raf=0; }
+  G.perfect=false;
+  try{ sfx.bad(); }catch(e){}
+  setTimeout(()=>{
+    showModal(`
+      <div class="em">🛞</div>
+      <h2>撞护栏 3 次，退赛了</h2>
+      <p style="color:var(--ink-soft);font-size:15px;line-height:1.8">
+        打错一个字母，赛车就会<b>撞向护栏</b>并慢下来。<br>
+        看准屏幕上的拼音再按，<b>连击还能触发氮气加速</b>。
+      </p>
+      <div class="row"><div>跑到 ${Math.round(KART.me)}%　·　最高连击 ${KART.maxCombo}</div></div>
+      <div class="btns">
+        <button class="btn" onclick="closeModal();startLevel(5)">再跑一次 🏎️</button>
+        <button class="btn ghost" onclick="backHome()">回首页</button>
+      </div>
+    `);
+  }, 600);
 }
 
 /* 跑完一句：氮气冲刺 */
@@ -7807,6 +7973,8 @@ function pyPress(raw){
     G.perfect = false;
     sfx.bad();
     bumpCombo(false, want);
+    /* 第 5 关：打错 = 撞护栏 */
+    if(G.lvl && G.lvl.mode === 'kart' && KART.on) kartCrash();
     /* 第 4 关：打偏一发，暴君就多攒一点怒气 */
     if(G.lvl && G.lvl.mode === 'cfboss' && CFB.on && CFB.stun<=0){
       CFB.rage = Math.min(99, CFB.rage + 6);
