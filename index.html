@@ -693,6 +693,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .lHeroWrap.hurt{animation:lHeroHurt .3s ease}
 @keyframes lHeroHurt{0%,100%{transform:translateX(0);filter:none}
   30%{transform:translateX(-10px);filter:brightness(2) sepia(.6) hue-rotate(-30deg)}}
+/* 空格翻滚躲爪子 */
+.lHeroWrap.dodge{animation:lHeroDodge .42s ease-out}
+@keyframes lHeroDodge{0%{transform:translateX(0) translateY(0) scale(1)}
+  42%{transform:translateX(-40px) translateY(-16px) rotate(-20deg) scale(.93);
+      filter:brightness(1.5) drop-shadow(0 0 14px rgba(160,220,255,.8))}
+  100%{transform:translateX(0) translateY(0) scale(1)}}
 /* 战士脚下的阴影 */
 .lHeroWrap::after{content:'';position:absolute;left:10%;right:10%;bottom:-6px;height:14px;
   border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),rgba(0,0,0,0) 72%)}
@@ -782,6 +788,44 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 @keyframes lClawFx{0%{opacity:0;transform:scale(.6) rotate(-10deg)}
   20%{opacity:1;transform:scale(1) rotate(0)}
   100%{opacity:0;transform:scale(1.25) rotate(6deg)}}
+/* —— 教主实体巨爪：扑到战士面前来回挠 3 下 —— */
+.lgHand{position:absolute;right:8%;top:-40px;width:300px;height:320px;z-index:11;
+  pointer-events:none;opacity:0;transform-origin:60% 12%;
+  transform:translate(20%,-8%) rotate(-20deg) scale(.7);
+  filter:drop-shadow(0 18px 26px rgba(0,0,0,.9))}
+.lgPalm{position:absolute;left:76px;top:90px;width:152px;height:134px;
+  border-radius:44% 40% 50% 46% / 38% 44% 56% 62%;transform:rotate(-8deg);
+  background:repeating-linear-gradient(112deg,rgba(230,180,255,.15) 0 2px,transparent 2px 15px),
+    radial-gradient(circle at 32% 24%,#A65CC4,#5A2470 54%,#1D0A28 100%);
+  border:2.5px solid rgba(230,180,255,.8);
+  box-shadow:inset 0 0 32px rgba(0,0,0,.75),0 16px 28px rgba(0,0,0,.8),0 0 26px rgba(180,70,255,.7)}
+.lgFinger{position:absolute;top:192px;width:33px;height:132px;
+  border-radius:46% 46% 48% 48% / 16% 16% 76% 76%;
+  background:linear-gradient(180deg,#9C55B8 0%,#54216A 52%,#1C0A26 70%,#FFF3E2 88%,#D89AC0 100%);
+  border:1.5px solid rgba(230,180,255,.7);
+  box-shadow:inset -6px 0 12px rgba(0,0,0,.6),0 9px 14px rgba(0,0,0,.6)}
+.lgFinger.f1{left:78px;transform:rotate(-14deg)}
+.lgFinger.f2{left:116px;height:146px;transform:rotate(-4deg)}
+.lgFinger.f3{left:154px;height:140px;transform:rotate(5deg)}
+.lgFinger.f4{left:190px;transform:rotate(14deg)}
+.lgHand.peek{opacity:1;animation:lgPeek .42s ease-in-out infinite alternate}
+@keyframes lgPeek{0%{transform:translate(10%,-6%) rotate(-16deg) scale(.7)}
+  100%{transform:translate(-4%,0%) rotate(-25deg) scale(.82)}}
+.lgHand.rampage{opacity:1;animation:lgRampage 1.5s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes lgRampage{
+  0%{opacity:0;transform:translate(-4%,0%) rotate(-20deg) scale(.7)}
+  10%{opacity:1;transform:translate(-38%,18%) rotate(24deg) scale(1.4)}
+  20%{transform:translate(-58%,24%) rotate(-6deg) scale(1.5);filter:brightness(1.6)}
+  30%{transform:translate(-32%,14%) rotate(32deg) scale(1.42)}
+  45%{transform:translate(-60%,26%) rotate(-8deg) scale(1.5);filter:brightness(1.6)}
+  55%{transform:translate(-30%,13%) rotate(34deg) scale(1.42)}
+  70%{transform:translate(-58%,24%) rotate(-6deg) scale(1.5);filter:brightness(1.6)}
+  80%{transform:translate(-32%,14%) rotate(32deg) scale(1.42)}
+  92%{opacity:1;transform:translate(-38%,18%) rotate(22deg) scale(1.38)}
+  100%{opacity:0;transform:translate(20%,-8%) rotate(-20deg) scale(.7)}}
+.lgHand.recoil{animation:lgRecoil .34s ease-in forwards}
+@keyframes lgRecoil{0%{opacity:1;transform:translate(-4%,0%) rotate(-25deg) scale(.82)}
+  100%{opacity:0;transform:translate(64%,-32%) rotate(-46deg) scale(.4)}}
 /* 命中火花 */
 .lSpark{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;z-index:8;opacity:0;
   border-radius:50%;pointer-events:none;
@@ -3617,7 +3661,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-16 20:58</div>
+  padding:2px 8px;border-radius:8px">v11-16 21:02</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3728,6 +3772,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="lFlashFire" id="lFlashFire"></div>
         <div class="lSpark" id="lSpark"></div>
         <div class="lClaw" id="lClaw"><i></i><i></i><i></i></div>
+        <!-- 教主实体巨爪：抬爪 → 扑到战士面前连挠 3 下 -->
+        <div class="lgHand" id="lgHand">
+          <div class="lgPalm"></div>
+          <i class="lgFinger f1"></i><i class="lgFinger f2"></i>
+          <i class="lgFinger f3"></i><i class="lgFinger f4"></i>
+        </div>
         <div class="lKey" id="lKey">Y</div>
 
         <div class="lBossTop">
@@ -6734,7 +6784,7 @@ function pyStartPool(lv){
 const LG = {
   on:false, seq:[], idx:0, need:24, raf:0, last:0, t:0,
   hp:0, hpMax:0, pv:100, mp:100, combo:0, busy:false, enraged:false,
-  ND:30, SD:70, kills:0, energy:0
+  ND:30, SD:70, kills:0, energy:0, scratching:false, scratchTimers:[], noBreakUntil:0
 };
 
 function lEl(id){ return document.getElementById(id); }
@@ -6765,9 +6815,12 @@ function startLegend(lv){
   LG.hp = LG.hpMax;
 
   LG.on=true; LG.idx=0; LG.pv=100; LG.mp=100; LG.combo=0; LG.energy=0; LG.busy=false;
+  LG.dodged=false; LG.atkAnim=false;
   ['lBladeFire','lFireBurst','lFlashFire'].forEach(id=>{ const e=lEl(id); if(e) e.classList.remove('on'); });
   const skBox=document.querySelector('.lSkills'); if(skBox) skBox.classList.remove('charged');
   LG.enraged=false; LG.t=0; LG.last=performance.now(); LG.kills=0;
+  LG.noBreakUntil=0; lgStopScratch();
+  const hg=lEl('lgHand'); if(hg) hg.className='lgHand';
   G.perfect=true;
   lRefresh();
   lNextKey();
@@ -6819,7 +6872,7 @@ function lLoop(now){
   LG.raf=requestAnimationFrame(lLoop);
   const dt=Math.min(120, now-(LG.last||now)); LG.last=now;
   LG.t += dt;
-  if(LG.t > 5500){ LG.t=0; lBossAttack(); }
+  if(LG.t > (LG.enraged ? 3000 : 4200)){ LG.t=0; lBossAttack(); }
   /* 生命偏低时教主"狂暴"，攻击更快 */
   if(!LG.enraged && LG.hp <= LG.hpMax*0.5){
     LG.enraged=true;
@@ -6829,38 +6882,107 @@ function lLoop(now){
   }
 }
 
-/* 教主蓄力 → 扑击 */
+/* ============ 教主主动三连爪：抬爪预警 → 挠 3 下 → 玩家反制 ============ */
+function lgHandCls(cls){
+  const h=lEl('lgHand');
+  if(h) h.className = 'lgHand' + (cls ? ' '+cls : '');
+}
+function lgStopScratch(){
+  LG.scratching=false;
+  (LG.scratchTimers||[]).forEach(t=>clearTimeout(t));
+  LG.scratchTimers=[];
+}
 function lBossAttack(){
-  if(!LG.on || LG.atkAnim) return;
+  if(!LG.on || LG.scratching || LG.atkAnim) return;
   LG.atkAnim=true;
-  const au=lEl('lBossAura');
+  const au=lEl('lBossAura'), h=lEl('hint');
   if(au){ au.classList.remove('charging'); void au.offsetWidth; au.classList.add('charging'); }
-  try{ sfx.bad(); }catch(e){}
+  lgHandCls('peek');
+  if(h) h.innerHTML='<b style="color:#C46BFF">教主抬爪了！</b> 按对字母挥刀打断 / <b>空格</b>翻滚躲开';
+  try{ sfx.charge(); }catch(e){}
+  /* 抬爪 0.8 秒后真的扑上来挠 */
   setTimeout(()=>{
     if(!LG.on) return;
-    const bw=lEl('lBossWrap'), st=lEl('lStage'), vg=lEl('lVignette'), hw=lEl('lHeroWrap');
+    lgHandCls('rampage');
+    LG.scratching=true;
+    LG.dodged=false;
+    const bw=lEl('lBossWrap'), st=lEl('lStage'), tl=lEl('lClaw');
     if(bw){ bw.classList.remove('lunge'); void bw.offsetWidth; bw.classList.add('lunge'); }
-    if(hw){ hw.classList.remove('hurt'); void hw.offsetWidth; hw.classList.add('hurt'); }
+    if(tl){ tl.classList.remove('on'); void tl.offsetWidth; tl.classList.add('on'); }
     if(st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
-            setTimeout(()=>st.classList.remove('shake'),440); }
-    if(vg){ vg.classList.remove('hurt'); void vg.offsetWidth; vg.classList.add('hurt'); }
-    const cw=lEl('lClaw');
-    if(cw){ cw.classList.remove('on'); void cw.offsetWidth; cw.classList.add('on'); }
-    LG.pv=Math.max(0, LG.pv-8);
-    LG.combo=0;
-    lRefresh();
-    /* 战士头上飘失血 */
-    try{
-      const r=st.getBoundingClientRect();
-      const d=document.createElement('div');
-      d.className='lDmg'; d.style.color='#FF5C5C'; d.style.fontSize='18px';
-      d.textContent='-8';
-      d.style.left='36px'; d.style.top=Math.round(r.height*0.30)+'px';
-      st.appendChild(d); setTimeout(()=>d.remove(),820);
-    }catch(e){}
-    setTimeout(()=>{ if(bw) bw.classList.remove('lunge'); LG.atkAnim=false; }, 520);
-    if(LG.pv<=0) lLose();
-  }, 730);
+            setTimeout(()=>st.classList.remove('shake'), 460); }
+    const dmg = LG.enraged ? 14 : 10;
+    [0, 380, 760].forEach((ms, i)=>{
+      LG.scratchTimers.push(setTimeout(()=>{
+        if(!LG.on || !LG.scratching || LG.dodged) return;
+        lgScratchHit(dmg, i+1);
+      }, ms));
+    });
+    LG.scratchTimers.push(setTimeout(()=>{
+      if(!LG.on) return;
+      if(LG.scratching && !LG.dodged) lgHandCls('');
+      LG.scratching=false;
+      LG.atkAnim=false;
+      if(bw) bw.classList.remove('lunge');
+    }, 1560));
+  }, 800);
+}
+
+/* 每挠一下：战士掉血 + 爪痕 + 震屏 + 飘字 */
+function lgScratchHit(dmg, n){
+  if(!LG.on) return;
+  const st=lEl('lStage'), hw=lEl('lHeroWrap'), cw=lEl('lClaw'), vg=lEl('lVignette');
+  if(cw){ cw.classList.remove('on'); void cw.offsetWidth; cw.classList.add('on'); }
+  if(hw){ hw.classList.remove('hurt'); void hw.offsetWidth; hw.classList.add('hurt'); }
+  if(vg){ vg.classList.remove('hurt'); void vg.offsetWidth; vg.classList.add('hurt'); }
+  if(st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+          setTimeout(()=>st.classList.remove('shake'), 400); }
+  LG.pv=Math.max(0, LG.pv-dmg);
+  LG.combo=0;
+  lRefresh();
+  try{
+    const r=st.getBoundingClientRect();
+    const d=document.createElement('div');
+    d.className='lDmg'; d.textContent='第'+n+'爪 -'+dmg;
+    d.style.color='#FF6B6B'; d.style.fontSize='22px';
+    d.style.left='36px'; d.style.top=Math.round(r.height*0.28)+'px';
+    st.appendChild(d); setTimeout(()=>d.remove(), 850);
+    FX.burst(r.left+70, r.top+r.height*.42, 16,
+      {speed:280,speed2:60,arc:Math.PI*2,g:600,drag:.9,life:.5,size:3.6,
+       colors:['#FF6B6B','#E040C0','#8B0000','#FFFFFF']});
+  }catch(e){}
+  try{ sfx.bad(); }catch(e){}
+  if(LG.pv<=0) lLose();
+}
+
+/* 打断：爪子缩回，教主硬直 */
+function lgInterrupt(){
+  lgStopScratch();
+  lgHandCls('recoil');
+  LG.noBreakUntil = performance.now()+5000;
+  LG.atkAnim=false;
+  LG.hp=Math.max(0, LG.hp-LG.SD*0.8);
+  const bw=lEl('lBossWrap');
+  if(bw){ bw.classList.add('stun'); bw.classList.remove('lunge'); }
+  const bn=lEl('lBanner');
+  if(bn){ bn.textContent='挥 刀 打 断'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
+  try{ sfx.metalBoom(); }catch(e){}
+  lRefresh();
+  if(LG.hp<=0) lWin();
+}
+/* 空格翻滚：爪子扑空 */
+function lgDodge(){
+  if(!LG.on || !LG.scratching || LG.dodged) return;
+  LG.dodged=true;
+  lgStopScratch();
+  lgHandCls('recoil');
+  LG.atkAnim=false;
+  const hw=lEl('lHeroWrap');
+  if(hw){ hw.classList.remove('dodge'); void hw.offsetWidth; hw.classList.add('dodge');
+          setTimeout(()=>hw.classList.remove('dodge'), 420); }
+  const bn=lEl('lBanner');
+  if(bn){ bn.textContent='翻 滚 闪 避'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
+  try{ sfx.whizz(); }catch(e){}
 }
 
 function legendPress(raw){
@@ -6868,7 +6990,11 @@ function legendPress(raw){
   const k=String(raw).toLowerCase();
   const want=LG.seq[LG.idx];
   if(!want) return;
-  if(k===want){ LG.combo++; lStrike(true); }
+  if(k===want){
+    LG.combo++;
+    if(LG.scratching && performance.now() >= LG.noBreakUntil) lgInterrupt();
+    lStrike(true);
+  }
   else { G.perfect=false; LG.combo=0; lRefresh(); lStrike(false); }
 }
 
@@ -7006,6 +7132,7 @@ function lBanner(txt,color){
 }
 
 function lWin(){
+  lgStopScratch(); lgHandCls('');
   LG.on=false;
   if(LG.raf){ cancelAnimationFrame(LG.raf); LG.raf=0; }
   PY.alive=false;
@@ -7026,6 +7153,7 @@ function lWin(){
 }
 
 function lLose(){
+  lgStopScratch(); lgHandCls('');
   LG.on=false;
   if(LG.raf){ cancelAnimationFrame(LG.raf); LG.raf=0; }
   PY.alive=false;
@@ -11654,6 +11782,7 @@ document.addEventListener('keydown', e=>{
     if(e.key===' '){
       e.preventDefault();
       if(G.lvl.mode==='zombie') zDodge();
+      else if(G.lvl.mode==='legend') lgDodge();
       return;
     }
     if(e.key.length!==1) return;
@@ -11688,7 +11817,7 @@ document.addEventListener('click', e=>{
       if(real === ' ') zDodge();          /* 手机「闪避」键 */
       else zombiePress(real);
     }
-    else if(m === 'legend'){ if(real !== ' ') legendPress(real); }
+    else if(m === 'legend'){ if(real === ' ') lgDodge(); else legendPress(real); }
     else if(m === 'cfboss' && real === ' '){ cfbDodge(); }
     else if(m==='pyword' || m==='pysent' || m==='cfboss' || m==='kart') pyPress(real);
     else onPress(real);
