@@ -3460,6 +3460,20 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .sky.kFlash{animation:skyFlash .3s ease-out}
 @keyframes skyFlash{0%{filter:brightness(1.9) saturate(1.5)}100%{filter:none}}
 /* ---- 环境火星 / 浮尘（canvas 粒子，自下而上飘） ---- */
+/* ============ 低血警报：红边脉冲 + 闪烁提示 + 循环警报音 ============ */
+.dangerOverlay{position:fixed;inset:0;z-index:115;pointer-events:none;display:none}
+.dangerOverlay.on{display:block}
+.dgFrame{position:absolute;inset:0;
+  box-shadow:inset 0 0 0 7px rgba(255,35,20,.9),inset 0 0 90px rgba(255,20,10,.5);
+  animation:dgPulse .82s ease-in-out infinite}
+@keyframes dgPulse{0%,100%{opacity:.42}50%{opacity:1}}
+.dgText{position:absolute;left:50%;top:14px;transform:translateX(-50%);white-space:nowrap;
+  padding:7px 20px;border-radius:999px;background:rgba(120,0,0,.92);
+  border:2px solid #FF7352;color:#FFF3D0;font-size:14px;font-weight:900;letter-spacing:2px;
+  box-shadow:0 0 26px rgba(255,40,10,.95);animation:dgBlink .58s ease-in-out infinite alternate}
+@keyframes dgBlink{0%{opacity:.62;transform:translateX(-50%) scale(.96)}
+  100%{opacity:1;transform:translateX(-50%) scale(1.05)}}
+
 /* ============ 手机端适配（html.m，由头部脚本按 UA/触摸识别） ============ */
 .m .wrap{padding:10px 8px 22px}
 .m .chips{gap:5px}
@@ -3570,7 +3584,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-16 20:52</div>
+  padding:2px 8px;border-radius:8px">v11-16 21:02</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3940,6 +3954,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 </div>
 
 <!-- 结算弹窗 -->
+<div class="dangerOverlay" id="dangerOverlay"><div class="dgFrame"></div><div class="dgText" id="dgText">⚠ 危险！生命快没了 ⚠</div></div>
 <div class="mask" id="mask">
   <div class="modal" id="modal"></div>
 </div>
@@ -4251,6 +4266,32 @@ function ac(){
   if(AC.state==='suspended') AC.resume();
   return AC;
 }
+/* ============ 低血警报：进入危险先响两声，之后每 0.9 秒滴——滴—— ============ */
+const DANGER = { on:false, timer:0 };
+function dangerBeep(){
+  try{
+    tone(880, .12, 'square', .16);
+    setTimeout(()=>tone(660, .12, 'square', .14), 135);
+  }catch(e){}
+}
+function dangerAlarm(on, label){
+  if(on && !DANGER.on){
+    DANGER.on=true;
+    const box=document.getElementById('dangerOverlay');
+    const txt=document.getElementById('dgText');
+    if(txt) txt.textContent='⚠ 危险！'+(label||'生命')+'快没了 ⚠';
+    if(box) box.classList.add('on');
+    dangerBeep();
+    clearInterval(DANGER.timer);
+    DANGER.timer=setInterval(()=>{ if(DANGER.on) dangerBeep(); }, 900);
+  } else if(!on && DANGER.on){
+    DANGER.on=false;
+    clearInterval(DANGER.timer); DANGER.timer=0;
+    const box=document.getElementById('dangerOverlay');
+    if(box) box.classList.remove('on');
+  }
+}
+
 /* 主音量总线：所有音效都接到这里，整体音量只在这里调一处。
    末端串一个软限幅器（DynamicsCompressor），防止「通关音乐 + 狗叫」同时发声时
    数字叠加超过 ±1.0 而发生硬削波 —— 削波产生的方波化互调失真，听感就是
@@ -6283,6 +6324,7 @@ function zArmorRefresh(){
   n.textContent = String(Math.round(Z.armor));
   f.style.width = Math.max(0, Z.armor) + '%';
   w.classList.toggle('low', Z.armor <= 35);
+  dangerAlarm(Z.alive && Z.armor <= 35, '护甲');
 }
 
 /* 护甲掉光：本关失败 */
@@ -6527,6 +6569,7 @@ function startLevel(id){
     const bs=document.getElementById('btnSkip'); if(bs) bs.textContent='跳过这一题 →';
     if(typeof Z!=='undefined'){ Z.phase='idle'; if(Z.raf){ cancelAnimationFrame(Z.raf); Z.raf=0; } Z.alive=false; }
     if(typeof PM!=='undefined') pyMagicHide();
+    dangerAlarm(false);
   })();
   G.lvl = lv; G.taskIdx = 0; G.stars = 0; G.perfect = true; G.fastest = 0;
   /* 手机端按本关卡重建精简大键盘 */
@@ -6722,6 +6765,7 @@ function lRefresh(){
   [lEl('lSk1'),lEl('lSk2'),lEl('lSk3')].forEach((e,i)=>{
     if(e) e.classList.toggle('ready', seg>0 && i<seg);
   });
+  dangerAlarm(LG.on && LG.pv>0 && LG.pv<=35, '生命');
   missionProg(`已出刀 ${LG.idx} / ${LG.need}`);
 }
 
@@ -7159,6 +7203,7 @@ function kartChancesRefresh(){
   const box=kEl('kChances'); if(!box) return;
   box.querySelectorAll('i').forEach((ic,i)=>ic.classList.toggle('lost', i < KART.crashes));
   box.classList.toggle('danger', KART.crashes>=2);
+  dangerAlarm(KART.on && KART.crashes>=2, '轮胎');
 }
 function kartLetterPulse(){
   if(!KART.on) return;
@@ -7469,6 +7514,7 @@ function cfbRefresh(){
   if(pw) pw.classList.toggle('low', CFB.pv<=35);
   const st=cfbEl('bStage');
   if(st) st.classList.toggle('critical', CFB.pv>0 && CFB.pv<=30);
+  dangerAlarm(CFB.on && CFB.pv>0 && CFB.pv<=35, '生命');
   cfbRagePaint();
 }
 
@@ -10392,6 +10438,7 @@ const DANCER_EM = { type:'🐱', tank:'🤖', swim:'🐠', pyword:'📖', pysent
 
 /* 关卡完成 */
 function levelDone(){
+  dangerAlarm(false);                /* 通关停警报 */
   hudChipHide();                     /* 收起实时 HUD */
   ultChipHide();                     /* 收起必杀槽 */
   const old = save.stars[G.lvl.id] || 0;
@@ -10816,6 +10863,7 @@ function renderHome(){
    8. 弹窗 / 撒花 / 泡泡
    ========================================================= */
 function showModal(html){
+  dangerAlarm(false);                 /* 结算/失败弹窗一开，警报立刻停 */
   const m = document.getElementById('modal');
   m.innerHTML = html;
   document.getElementById('mask').classList.add('on');
