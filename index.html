@@ -1559,20 +1559,48 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .zCross i{position:absolute;inset:26px;border:2px solid rgba(255,80,60,.9);border-radius:50%}
 .zGun{position:absolute;right:8px;bottom:16px;width:330px;z-index:9;pointer-events:none;
   transform:rotate(-21deg);transform-origin:85% 85%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75));
-  transition:transform .09s ease}
-.zGun.kick{transform:rotate(-15deg) translate(-9px,-11px)}
-/* 火光位置由 JS 按枪口实际坐标定位（不再写死） */
-.zFlash{position:absolute;left:0;top:0;width:88px;height:88px;z-index:10;
+  transition:transform .08s ease}
+/* 开枪：整支枪明显抬起、后坐、再回位 */
+.zGun.kick{transform:rotate(-4deg) translate(-20px,-28px) scale(1.04);
+  filter:brightness(1.25) drop-shadow(0 14px 18px rgba(0,0,0,.85))}
+/* 火光：大号星芒 + 光晕，0.26s 看得清 */
+.zFlash{position:absolute;left:0;top:0;width:128px;height:128px;margin:-64px 0 0 -64px;z-index:11;
   border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(circle,#FFF 0%,#FFE88A 26%,#FF8A2B 54%,rgba(255,80,0,0) 72%)}
-.zFlash.on{animation:zFlashFx .17s ease-out}
-@keyframes zFlashFx{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.5)}}
-.zTracer{position:absolute;height:3px;z-index:9;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,rgba(255,255,255,0),#FFF8D0,#FFB347);
-  box-shadow:0 0 10px #FFD37A;transform-origin:0 50%;transform:rotate(var(--ang,0deg)) scaleX(0)}
-.zTracer.on{animation:zTracerFx .14s linear}
-@keyframes zTracerFx{0%{opacity:1;transform:rotate(var(--ang,0deg)) scaleX(0)}
-                     100%{opacity:0;transform:rotate(var(--ang,0deg)) scaleX(1)}}
+  background:radial-gradient(circle,#FFF 0%,#FFF3B8 17%,#FFC24A 32%,#FF6A1E 52%,rgba(255,80,0,0) 73%)}
+.zFlash::before,.zFlash::after{content:'';position:absolute;left:50%;top:50%;
+  width:168px;height:7px;margin:-3.5px 0 0 -84px;border-radius:50%;
+  background:linear-gradient(90deg,rgba(255,190,90,0),#FFF6D0,#FFB43A,rgba(255,150,60,0))}
+.zFlash::after{transform:rotate(90deg);width:112px;height:5px;margin:-2.5px 0 0 -56px;opacity:.82}
+.zFlash.on{animation:zFlashFx .26s ease-out}
+@keyframes zFlashFx{0%{opacity:0;transform:scale(.32) rotate(-12deg)}
+  12%{opacity:1;transform:scale(.98) rotate(0)}
+  38%{opacity:1;transform:scale(1.12) rotate(10deg)}
+  100%{opacity:0;transform:scale(1.45) rotate(24deg)}}
+/* 枪口硝烟 */
+.zSmoke{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;z-index:9;
+  border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.5),rgba(200,200,200,.22) 45%,rgba(160,160,160,0) 72%)}
+.zSmoke.on{animation:zSmokeFx .64s ease-out forwards}
+@keyframes zSmokeFx{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(1.9) translate(-16px,-24px)}}
+/* 弹道：从枪口一路拉到幽灵身上 */
+.zTracer{position:absolute;height:4.5px;z-index:10;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(255,220,140,.1),#FFE9A8 18%,#FFFFFF 58%,#FFC24A);
+  box-shadow:0 0 14px rgba(255,230,160,1),0 0 30px rgba(255,150,50,.85),0 0 46px rgba(255,90,20,.5);
+  border-radius:2px;transform-origin:0 50%;transform:rotate(var(--ang,0deg))}
+.zTracer.on{animation:zTracerFx .3s cubic-bezier(.15,.7,.3,1)}
+@keyframes zTracerFx{0%{opacity:0;transform:rotate(var(--ang,0deg)) scaleX(.02)}
+  12%{opacity:1;transform:rotate(var(--ang,0deg)) scaleX(.55)}
+  26%{opacity:1;transform:rotate(var(--ang,0deg)) scaleX(1)}
+  70%{opacity:.9;transform:rotate(var(--ang,0deg)) scaleX(1)}
+  100%{opacity:0;transform:rotate(var(--ang,0deg)) scaleX(1)}}
+/* 飞行中的子弹头 */
+.zBullet{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;z-index:11;
+  border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#FFF 0%,#FFF0B0 40%,#FFB43A 70%,rgba(255,120,20,0) 100%);
+  box-shadow:0 0 14px rgba(255,220,140,1),0 0 30px rgba(255,150,40,.85)}
+/* 开枪瞬间镜头轻微后坐 */
+#zStage.shotRecoil{animation:zShotRecoil .22s ease-out}
+@keyframes zShotRecoil{0%{transform:translate(0,0)}38%{transform:translate(5px,4px)}100%{transform:translate(0,0)}}
 .zSpark{position:absolute;width:72px;height:72px;z-index:9;pointer-events:none;opacity:0;
   border-radius:50%;background:radial-gradient(circle,#FFF 0%,#FFD36E 25%,rgba(255,90,40,0) 70%)}
 .zSpark.on{animation:zSparkFx .32s ease-out}
@@ -2706,6 +2734,49 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .ptip{font-size:13px;color:var(--ink-soft);text-align:center;line-height:1.7}
 .ptip b{color:var(--pink)}
 /* 第4/5关：大号拼音提示（打字练习页内） */
+/* ============ 第 9 关 · 魔法宝石互动 ============ */
+.pyMagic{display:none;align-items:center;justify-content:center;gap:11px;
+  margin:0 auto 10px;padding:7px 13px;border-radius:14px;width:fit-content;max-width:100%;
+  background:linear-gradient(135deg,rgba(247,241,255,.97),rgba(231,245,255,.97));
+  border:2px solid rgba(184,152,232,.5);box-shadow:0 4px 14px rgba(150,120,200,.2)}
+.pyMagic.on{display:flex}
+.pmStars{display:flex;gap:3px;font-size:15px;line-height:1;flex-wrap:wrap;max-width:190px}
+.pmStars span{color:#D6CCE8;transition:all .28s var(--pop-ease)}
+.pmStars span.on{color:#FFC24A;text-shadow:0 0 9px #FF9A2B;transform:scale(1.22)}
+.pmGem{position:relative;width:46px;height:46px;flex:0 0 auto;
+  clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%);
+  background:linear-gradient(160deg,#CFC3EE,#9D8CD0);
+  filter:drop-shadow(0 3px 6px rgba(120,90,180,.45));transition:filter .2s}
+.pmGem i{position:absolute;inset:0;display:block;
+  background:conic-gradient(from -90deg,#FFD86E 0 var(--fill,0%),rgba(255,255,255,.12) var(--fill,0%) 100%)}
+.pmGem b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:#fff;text-shadow:0 0 10px #6B4CB8}
+.pmGem.pulse{animation:pmPulse .22s ease-out}
+@keyframes pmPulse{0%{transform:scale(1)}45%{transform:scale(1.16);filter:brightness(1.5)}100%{transform:scale(1)}}
+.pmGem.pop{animation:pmPop .5s var(--pop-ease)}
+@keyframes pmPop{0%{transform:scale(1) rotate(0);filter:brightness(1)}
+  35%{transform:scale(1.4) rotate(14deg);filter:brightness(2.2)}
+  100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+.pmGem.miss{animation:pmMiss .38s ease-out}
+@keyframes pmMiss{0%,100%{transform:translateX(0);filter:none}
+  22%{transform:translateX(-6px) rotate(-9deg);filter:brightness(1.7) hue-rotate(-40deg)}
+  55%{transform:translateX(6px) rotate(8deg)}80%{transform:translateX(-3px)}}
+.pmLabel{font-size:11px;font-weight:900;color:#7A63A8;white-space:nowrap;letter-spacing:.5px}
+.pmBanner{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:60;
+  font:900 27px/1 "Microsoft YaHei",sans-serif;letter-spacing:5px;color:#FFF6C0;
+  text-shadow:0 3px 0 #7A3BB0,0 0 24px #C48BFF;opacity:0;pointer-events:none;white-space:nowrap}
+.pmBanner.on{animation:pmBannerFx 1.05s ease-out}
+@keyframes pmBannerFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+  20%{opacity:1;transform:translate(-50%,-50%) scale(1.16)}
+  72%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.pmConfetti{position:fixed;top:-20px;width:9px;height:14px;z-index:59;
+  pointer-events:none;border-radius:2px;animation:pmFall linear forwards}
+@keyframes pmFall{0%{opacity:1;transform:translateY(0) rotate(0)}
+  100%{opacity:0;transform:translateY(105vh) rotate(720deg)}}
+.m .pyMagic{gap:7px;padding:5px 9px}
+.m .pmStars{font-size:12px;max-width:130px}
+.m .pmGem{width:36px;height:36px}
+.m .pmLabel{font-size:9px}
 .pyhint{margin:6px 0 2px;text-align:center;line-height:1.35}
 .pyhint .ph{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
   background:#FFF6DE;border:3px solid var(--yellow);border-radius:18px;
@@ -3499,7 +3570,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-13 12:26</div>
+  padding:2px 8px;border-radius:8px">v11-16 20:52</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3580,6 +3651,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     </div>
 
     <div class="prompt">
+      <!-- 第 9 关 · 魔法宝石：打字点亮 / 整词收集 / 连击爆发 -->
+      <div class="pyMagic" id="pyMagic">
+        <div class="pmStars" id="pmStars"></div>
+        <div class="pmGem" id="pmGem"><i></i><b>✦</b></div>
+        <div class="pmLabel" id="pmLabel">魔法宝石 0 / 8</div>
+      </div>
       <div class="magicCircle" id="magicCircle"></div>
       <div class="hint" id="hint"></div>
       <div class="target" id="target"></div>
@@ -3735,6 +3812,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="zCross"><i></i></div>
         <img class="zGun" id="zGun" src="assets/gun1.png" alt="">
         <div class="zFlash" id="zFlash"></div>
+        <div class="zSmoke" id="zSmoke"></div>
+        <div class="zBullet" id="zBullet"></div>
         <div class="zTracer" id="zTracer"></div>
         <div class="zSpark" id="zSpark"></div>
         <div class="zArmorWrap" id="zArmorWrap">
@@ -3758,6 +3837,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="zKill" id="zKill">击倒！</div>
       </div>
       <!-- 第 4/5 关：汉字词语/句子的大号拼音提示 -->
+      <div class="pmBanner" id="pmBanner">魔 法 连 击</div>
       <div class="pyhint" id="pyhint" style="display:none"></div>
       <!-- 第 5/9 关：句子随拼音输入逐步显现的"画面板" -->
       <div class="pyScene" id="pyScene" style="display:none"></div>
@@ -3964,8 +4044,8 @@ const LEVELS = [
     keyset:'yuiop', how:['⚔️','连对 3 刀：攻杀 → 半月横扫 → 烈火劈砍，打错连击清零'], keys:['y','u','i','o','p'], need:24 },
   { id:8, mode:'mole', em:'⛏️', name:'第 8 关 · 字母打地鼠（下排）', desc:'下排 z x c v b n m！地鼠从洞里探头，按对它的字母就一锤敲回去 🔨', stars:2,
     keyset:'zxcvbnm', how:['🔨','地鼠探头就按它的字母 → 一锤敲下去'], keys:['z','x','c','v','b','n','m'], need:12, misses:3 },
-  { id:9, mode:'pyword', em:'⭐', name:'第 9 关 · 词语进阶', desc:'三字词和双字词混打，拼音更长更复杂，敢不敢挑战？', stars:3,
-    how:['🈶','长一点的汉字词，拼音也变长了'], skill:'长词拼音', pool:'WORDS_MID' },
+  { id:9, mode:'pyword', em:'⭐', name:'第 9 关 · 词语进阶', desc:'打字点亮魔法宝石，整词收集成星星；连对 3 词触发魔法连击爆发！', stars:3,
+    how:['💎','打对点亮宝石，整词收星，连对 3 词魔法爆发'], skill:'长词拼音', pool:'WORDS_MID' },
   { id:10, mode:'swim', em:'🐬', name:'第 10 关 · 下排潜水艇', desc:'下排 z x c v b n m 排好队，小鱼带你把它们一一认全。', stars:2,
     keyset:'zxcvbn', how:['🏁','敲对一个字母，潜艇往前开一格'], keys:['z','x','c','v','b','n'], seq:14, lives:3, misses:3 },
   { id:11, mode:'tank', em:'💎', name:'第 11 关 · 全键盘大挑战', desc:'上排、中间、下排的键一起来！考验你是不是真的全能 ✅', stars:3,
@@ -6288,28 +6368,49 @@ function zombiePress(raw){
 /* 一次开枪：枪声 → 枪口火光 → 后坐力 → 弹道 → 命中/打偏 */
 function fireShot(hit){
   Z.busy = true;
-  const st = zEl('zStage'), gun = zEl('zGun'), fl = zEl('zFlash'), tr = zEl('zTracer');
+  const st = zEl('zStage'), gun = zEl('zGun'), fl = zEl('zFlash'),
+        tr = zEl('zTracer'), sm = zEl('zSmoke'), bl = zEl('zBullet');
   try{ sfx.shoot(); }catch(e){}
-  /* 枪口 = 旋转后枪图的左端，按实际包围盒算，火光永远贴着枪口 */
+  /* 枪口用变换矩阵换算（和第 4 关同一把枪），火光永远贴在枪管口 */
+  let mx = 180, my = 240;
+  try{ const mp = cfbMuzzlePoint(st, gun); mx = mp.x; my = mp.y; }catch(e){}
+  if(fl){ fl.style.left=mx+'px'; fl.style.top=my+'px';
+          fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+  if(sm){ sm.style.left=mx+'px'; sm.style.top=my+'px';
+          sm.classList.remove('on'); void sm.offsetWidth; sm.classList.add('on'); }
+  /* 整支枪抬起 + 镜头后坐 */
+  gun.classList.add('kick'); setTimeout(()=>gun.classList.remove('kick'), 135);
+  if(st){ st.classList.remove('shotRecoil'); void st.offsetWidth; st.classList.add('shotRecoil');
+          setTimeout(()=>st.classList.remove('shotRecoil'), 240); }
   try{
-    const sr0 = st.getBoundingClientRect(), gr = gun.getBoundingClientRect();
-    fl.style.left = (gr.left - sr0.left + gr.width*0.05 - 44) + 'px';
-    fl.style.top  = (gr.top  - sr0.top  + gr.height*0.30 - 44) + 'px';
+    const sr = st.getBoundingClientRect(), er = zEl('zEnemy').getBoundingClientRect();
+    const ax = er.left + er.width/2 - sr.left + (Math.random()-.5)*22;
+    const ay = er.top + er.height*.42 - sr.top + (Math.random()-.5)*24;
+    const dx = ax-mx, dy = ay-my, len = Math.hypot(dx,dy), ang = Math.atan2(dy,dx);
+    if(tr){ tr.style.left=mx+'px'; tr.style.top=my+'px'; tr.style.width=len+'px';
+            tr.style.setProperty('--ang', ang+'rad');
+            tr.classList.remove('on'); void tr.offsetWidth; tr.classList.add('on'); }
+    /* 子弹头沿弹道飞过去 */
+    if(bl){
+      bl.style.left=mx+'px'; bl.style.top=my+'px'; bl.style.opacity='1';
+      try{
+        const a=bl.animate([
+          {transform:'translate(0,0) scale(.55)',opacity:1},
+          {transform:'translate('+(dx*.7)+'px,'+(dy*.7)+'px) scale(1)',opacity:1,offset:.72},
+          {transform:'translate('+dx+'px,'+dy+'px) scale(1.25)',opacity:0}
+        ],{duration:105,easing:'cubic-bezier(.2,.9,.3,1)'});
+        a.onfinish=()=>{ bl.style.opacity='0'; };
+      }catch(e){}
+    }
+    /* 弹壳从真实枪口抛出 */
+    const sh=document.createElement('div');
+    sh.className='zShell'; sh.style.left=(mx+16)+'px'; sh.style.top=(my-4)+'px'; sh.style.zIndex='10';
+    st.appendChild(sh);
+    sh.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
+                {transform:'translate('+(20+Math.random()*24)+'px,'+(-22-Math.random()*18)+'px) rotate(520deg)',opacity:0}],
+               {duration:520,easing:'ease-out'}).onfinish=()=>sh.remove();
   }catch(e){}
-  fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
-  gun.classList.add('kick'); setTimeout(()=>gun.classList.remove('kick'), 110);
-  try{
-    const sr = st.getBoundingClientRect();
-    const fr = fl.getBoundingClientRect();
-    const er = zEl('zEnemy').getBoundingClientRect();
-    const x0 = fr.left + fr.width/2 - sr.left, y0 = fr.top + fr.height/2 - sr.top;
-    const x1 = er.left + er.width/2 - sr.left, y1 = er.top + er.height*.42 - sr.top;
-    const dx = x1-x0, dy = y1-y0, len = Math.hypot(dx,dy);
-    tr.style.left = x0+'px'; tr.style.top = y0+'px'; tr.style.width = len+'px';
-    tr.style.setProperty('--ang', Math.atan2(dy,dx)+'rad');
-    tr.classList.remove('on'); void tr.offsetWidth; tr.classList.add('on');
-  }catch(e){}
-  setTimeout(()=>{ hit ? zHit() : zMiss(); }, 140);
+  setTimeout(()=>{ hit ? zHit() : zMiss(); }, 180);
 }
 
 /* 命中：掉血 + 闪红 + 火花 + 飘伤害数字 */
@@ -6338,16 +6439,6 @@ function zHit(){
   try{ bumpCombo(true); }catch(e){}
   /* 打中 → 僵尸被击退一小步（互动反馈） */
   Z.dist = Math.max(0.12, Z.dist - 0.13);
-  try{
-    const sh = document.createElement('div');
-    sh.className = 'zShell';
-    sh.style.left = (200 + Math.random()*40) + 'px';
-    sh.style.top  = (250 + Math.random()*30) + 'px';
-    zEl('zStage').appendChild(sh);
-    sh.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
-                {transform:'translate('+(-26-Math.random()*18)+'px,'+(26+Math.random()*16)+'px) rotate(420deg)',opacity:0}],
-               {duration:420,easing:'ease-out'}).onfinish = ()=>sh.remove();
-  }catch(e){}
   Z.pos++;
   updateZUi();
   if(Z.hp <= 0){ zKill(); return; }
@@ -6435,6 +6526,7 @@ function startLevel(id){
     if(typeof CFB!=='undefined'){ CFB.on=false; if(CFB.raf){ cancelAnimationFrame(CFB.raf); CFB.raf=0; } }
     const bs=document.getElementById('btnSkip'); if(bs) bs.textContent='跳过这一题 →';
     if(typeof Z!=='undefined'){ Z.phase='idle'; if(Z.raf){ cancelAnimationFrame(Z.raf); Z.raf=0; } Z.alive=false; }
+    if(typeof PM!=='undefined') pyMagicHide();
   })();
   G.lvl = lv; G.taskIdx = 0; G.stars = 0; G.perfect = true; G.fastest = 0;
   /* 手机端按本关卡重建精简大键盘 */
@@ -7881,7 +7973,100 @@ function cfbLose(){
   }, 600);
 }
 
-function startPyWord(lv){ pyStartPool(lv); show('play'); pyLoadWord(); }
+/* ============ 第 9 关 · 魔法宝石互动 ============ */
+const PM = { on:false, total:0, done:0, combo:0, maxCombo:0 };
+function pmEl(id){ return document.getElementById(id); }
+function pmIsWord(){ return !!(G.lvl && G.lvl.mode==='pyword' && PM.on); }
+function pyMagicHide(){
+  PM.on=false; PM.done=0; PM.combo=0; PM.maxCombo=0;
+  const box=pmEl('pyMagic'); if(box) box.classList.remove('on');
+  const bn=pmEl('pmBanner'); if(bn) bn.classList.remove('on');
+  document.querySelectorAll('.pmConfetti').forEach(e=>e.remove());
+}
+function pyMagicStart(){
+  PM.on=true; PM.done=0; PM.combo=0; PM.maxCombo=0;
+  PM.total=Math.max(1,(PY.list||[]).length);
+  const box=pmEl('pyMagic'); if(box) box.classList.add('on');
+  const stars=pmEl('pmStars');
+  if(stars){
+    stars.innerHTML='';
+    for(let i=0;i<Math.min(PM.total,12);i++){
+      const s=document.createElement('span'); s.textContent='★'; stars.appendChild(s);
+    }
+  }
+  pyMagicLabel();
+  const gem=pmEl('pmGem'); if(gem) gem.style.setProperty('--fill','0%');
+}
+function pyMagicLabel(){
+  const t=pmEl('pmLabel');
+  if(t) t.textContent = (PM.combo>=2 ? '连击 '+PM.combo+' · ' : '')+'魔法宝石 '+PM.done+' / '+PM.total;
+}
+function pyMagicLetter(){
+  if(!pmIsWord()) return;
+  const gem=pmEl('pmGem');
+  const pct = PY.chars.length ? (PY.pos/PY.chars.length*100) : 0;
+  if(gem){
+    gem.style.setProperty('--fill', pct.toFixed(1)+'%');
+    gem.classList.remove('pulse'); void gem.offsetWidth; gem.classList.add('pulse');
+  }
+}
+function pyMagicMiss(){
+  if(!pmIsWord()) return;
+  PM.combo=0;
+  const gem=pmEl('pmGem');
+  if(gem){ gem.classList.remove('miss'); void gem.offsetWidth; gem.classList.add('miss');
+           setTimeout(()=>gem.classList.remove('miss'), 400); }
+  const h=pmEl('hint');
+  if(h) h.innerHTML='<b style="color:#FF6B6B">宝石裂了一下…</b> 重新连击攒能量';
+  pyMagicLabel();
+}
+function pyMagicWord(){
+  if(!pmIsWord()) return;
+  PM.done++; PM.combo++;
+  if(PM.combo>PM.maxCombo) PM.maxCombo=PM.combo;
+  const gem=pmEl('pmGem');
+  if(gem){ gem.style.setProperty('--fill','100%');
+           gem.classList.remove('pop'); void gem.offsetWidth; gem.classList.add('pop');
+           setTimeout(()=>gem.classList.remove('pop'), 520); }
+  const stars=pmEl('pmStars');
+  if(stars){
+    const all=stars.querySelectorAll('span');
+    const i=Math.min(PM.done-1, all.length-1);
+    if(all[i]) all[i].classList.add('on');
+  }
+  try{
+    const g=gem.getBoundingClientRect();
+    for(let i=0;i<12;i++){
+      FX.burst(g.left+g.width/2, g.top+g.height/2, 1,
+        {speed:120+Math.random()*140, speed2:20, arc:Math.PI*2, g:180, drag:.92,
+         life:.7, size:3.6, colors:['#FFD86E','#FFFFFF','#C4A9FF']});
+    }
+    FX.ring(g.left+g.width/2, g.top+g.height/2,
+      {r0:12,r1:120,life:.5,color:'rgba(190,150,255,.85)',width:5});
+  }catch(e){}
+  pyMagicLabel();
+  if(PM.combo>0 && PM.combo%3===0) pyMagicBurst();
+}
+function pyMagicBurst(){
+  const bn=pmEl('pmBanner');
+  if(bn){ bn.textContent='魔 法 连 击 ×'+PM.combo;
+          bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
+  const colors=['#FF8FB1','#6FB6FF','#FFD36E','#7ED9A0','#C4A9FF','#FFAE7B'];
+  for(let i=0;i<34;i++){
+    const c=document.createElement('div');
+    c.className='pmConfetti';
+    c.style.left=(Math.random()*100)+'vw';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    c.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 3600);
+  }
+  try{ sfx.win(); }catch(e){}
+  const h=pmEl('hint');
+  if(h) h.innerHTML='<b style="color:#8E5BD0">魔法连击！</b> 宝石能量爆发，继续保持';
+}
+function startPyWord(lv){ pyStartPool(lv); show('play'); pyMagicStart(); pyLoadWord(); }
 function startPySent(lv){ pyStartPool(lv); show('play'); pyLoadWord(); }
 
 /* 载入第 idx 个词/句 */
@@ -8066,6 +8251,7 @@ function pyPress(raw){
     G.perfect = false;
     sfx.bad();
     bumpCombo(false, want);
+    if(G.lvl && G.lvl.mode==='pyword') pyMagicMiss();
     /* 第 5 关：打错 = 撞护栏 */
     if(G.lvl && G.lvl.mode === 'kart' && KART.on) kartCrash();
     /* 第 4 关：打偏一发，暴君就多攒一点怒气 */
@@ -8079,6 +8265,7 @@ function pyPress(raw){
   }
   PY.hits++;
   PY.pos++;
+  if(G.lvl && G.lvl.mode==='pyword') pyMagicLetter();
   /* 第 4 关 · 生化暴君：每敲对一个字母就真的开一枪 */
   if(G.lvl && G.lvl.mode === 'cfboss'){ cfbLetterHit(); }
   else {
@@ -8123,6 +8310,7 @@ function pyPress(raw){
   /* 当前词打完 → 下一个 */
   if(PY.pos >= PY.chars.length){
     sfx.check();
+    if(G.lvl && G.lvl.mode==='pyword') pyMagicWord();
     if(!(G.lvl && (G.lvl.mode === 'cfboss' || G.lvl.mode === 'kart'))) pyStarBurst();
     /* 句子关：整句拼完的画面要"停一拍"让孩子看清成果，
        同时迷你跳舞也在跳，这段时间锁住输入，避免连打把画面冲掉 */
@@ -8203,6 +8391,7 @@ function miniDance(hz){
 }
 
 function pyFinish(){
+  pyMagicHide();
   PY.alive = false;
   PY.locked = false;
   /* 关卡完成统计 */
