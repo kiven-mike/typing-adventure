@@ -925,13 +925,33 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .kCar::after{content:'';position:absolute;left:12%;right:12%;bottom:-7px;height:12px;
   border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,0) 72%)}
 #kMe{left:24%;bottom:104px}
-#kMe img{transform:scaleX(-1);animation:kBob .42s ease-in-out infinite}
+#kMe img{transform:scaleX(-1);animation:kBob var(--bobDur,.42s) ease-in-out infinite}
 #kFoe{left:70%;bottom:118px;width:156px;z-index:5}
-#kFoe img{transform:scaleX(-1);animation:kBob .55s ease-in-out infinite -.2s}
-@keyframes kBob{0%,100%{transform:scaleX(-1) translateY(0) rotate(0)}
-  50%{transform:scaleX(-1) translateY(-3px) rotate(-1deg)}}
+#kFoe img{transform:scaleX(-1);animation:kBob var(--bobDur,.55s) ease-in-out infinite -.2s}
+/* 真实跑动：车身高频颠簸 + 左右过弯摇摆，节奏随车速变 */
+@keyframes kBob{0%,100%{transform:scaleX(-1) translateY(0) rotate(-2deg)}
+  28%{transform:scaleX(-1) translateY(-6px) rotate(2deg)}
+  58%{transform:scaleX(-1) translateY(2px) rotate(-3deg)}
+  82%{transform:scaleX(-1) translateY(-3px) rotate(1deg)}}
+/* 车轮飞转（转速由 JS 按车速设置 --wheelDur） */
+.kWheels{position:absolute;left:12%;right:10%;bottom:-8px;height:24px;z-index:3;pointer-events:none}
+.kWheels i{position:absolute;bottom:0;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle,#454B57 0 22%,#12151B 24% 50%,#2C313C 52% 100%);
+  border:2px solid #080A0E;box-shadow:0 0 8px rgba(0,0,0,.9),inset 0 0 6px #000;
+  animation:kWheelSpin var(--wheelDur,.32s) linear infinite}
+.kWheels i:first-child{left:6%}
+.kWheels i:last-child{right:8%}
+.kWheels i::after{content:'';position:absolute;inset:4px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#C6D2E0 0 8deg,transparent 8deg 60deg);opacity:.6}
+@keyframes kWheelSpin{to{transform:rotate(360deg)}}
+/* 轮胎卷起的尾流尘土 */
+.kDust{position:absolute;width:9px;height:9px;border-radius:50%;z-index:7;pointer-events:none;
+  background:radial-gradient(circle,rgba(215,232,248,.85),rgba(120,150,180,0) 72%);
+  animation:kDustFx .6s ease-out forwards}
+@keyframes kDustFx{0%{opacity:.85;transform:translate(0,0) scale(.5)}
+  100%{opacity:0;transform:translate(66px,-24px) scale(1.9)}}
 #kMe.puff img{filter:drop-shadow(0 7px 10px rgba(0,0,0,.65)) drop-shadow(0 0 10px rgba(130,235,255,.9))}
-#kMe.boost{transform:translateX(20px) scale(1.05)}
+#kMe.boost{transform:translateX(20px) translateY(-3px) rotate(-3deg) scale(1.05)}
 #kMe.boost img{animation:kBob .22s ease-in-out infinite}
 #kFoe.pass{opacity:.75}
 /* 尾焰 */
@@ -3597,7 +3617,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-16 20:56</div>
+  padding:2px 8px;border-radius:8px">v11-16 20:58</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3742,8 +3762,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         </div>
         <div class="kPolesLayer" id="kPoles"></div>
 
-        <div class="kCar" id="kFoe"><img src="assets/kart_foe.png" alt=""><div class="kFlame"></div></div>
-        <div class="kCar" id="kMe"><img src="assets/kart_me.png" alt=""><div class="kFlame"></div></div>
+        <div class="kCar" id="kFoe"><img src="assets/kart_foe.png" alt=""><div class="kWheels"><i></i><i></i></div><div class="kFlame"></div></div>
+        <div class="kCar" id="kMe"><img src="assets/kart_me.png" alt=""><div class="kWheels"><i></i><i></i></div><div class="kFlame"></div></div>
 
         <!-- 撞护栏：护栏高亮 + 火花 + 闪光 + 3 次机会 HUD -->
         <div class="kBarrier" id="kBarrier"></div>
@@ -7062,7 +7082,7 @@ function startKart(lv){
   KART.total = Math.max(1, (PY.list||[]).length);
   KART.foeT=0; KART.foeEvery=13000;
   KART.scroll=0; KART.spd=1; KART.boostUntil=0; KART.shakeUntil=0; KART.segIdx=0;
-  KART.crashes=0; KART.combo=0; KART.maxCombo=0; KART.slowUntil=0;
+  KART.crashes=0; KART.combo=0; KART.maxCombo=0; KART.slowUntil=0; KART.dustAt=0;
   KART.last=performance.now();
   const fx0=kEl('kCrashFx'); if(fx0) fx0.innerHTML='';
   ['kCrashFlash','kBarrier','kComboTag'].forEach(id=>{ const e=kEl(id); if(e) e.className=id; });
@@ -7153,6 +7173,32 @@ function kartLoop(now){
   KART.spd += (target - KART.spd) * Math.min(1, dt/220);
 
   KART.scroll += 300 * KART.spd * dt/1000;
+
+  /* 车真的在跑：轮速与颠簸跟车速联动，持续卷起尾流尘土 */
+  const meCar0=kEl('kMe'), foeCar0=kEl('kFoe');
+  if(meCar0){
+    meCar0.style.setProperty('--wheelDur', (0.40/Math.max(.25,KART.spd)).toFixed(2)+'s');
+    meCar0.style.setProperty('--bobDur',  (0.52/Math.max(.35,KART.spd)).toFixed(2)+'s');
+  }
+  if(foeCar0){
+    foeCar0.style.setProperty('--wheelDur','.30s');
+    foeCar0.style.setProperty('--bobDur','.52s');
+  }
+  if(now - (KART.dustAt||0) > (boosting ? 70 : 130)){
+    KART.dustAt = now;
+    const stg=kEl('kStage');
+    if(stg && meCar0){
+      const sr=stg.getBoundingClientRect(), cr=meCar0.getBoundingClientRect();
+      const cnt = boosting ? 3 : 1;
+      for(let i=0;i<cnt;i++){
+        const d=document.createElement('div');
+        d.className='kDust';
+        d.style.left=(cr.right-sr.left-10)+'px';
+        d.style.top=(cr.bottom-sr.top-16+Math.random()*14)+'px';
+        stg.appendChild(d); setTimeout(()=>d.remove(), 640);
+      }
+    }
+  }
 
   const d1=kEl('kDashes'), d2=kEl('kDashes2'), cb=kEl('kCurb');
   if(d1) d1.style.backgroundPositionX = (-KART.scroll*1.0)+'px';
@@ -7341,7 +7387,17 @@ function kartSentenceDone(){
   kartRefresh();
   const me=kEl('kMe'), st=kEl('kStage'), bn=kEl('kBanner');
   if(me){ me.classList.remove('boost'); void me.offsetWidth; me.classList.add('boost');
-          setTimeout(()=>me.classList.remove('boost'), 950); }
+          setTimeout(()=>me.classList.remove('boost'), 950);
+    /* 氮气从车尾炸出的蓝色冲击环 */
+    try{
+      const sr=st.getBoundingClientRect(), mr=me.getBoundingClientRect();
+      const bx=mr.right-sr.left, by=mr.top+mr.height*.62-sr.top;
+      FX.ring(sr.left+bx, sr.top+by,{r0:12,r1:170,life:.52,color:'rgba(130,225,255,.95)',width:6});
+      FX.burst(sr.left+bx, sr.top+by, 18,
+        {speed:300,speed2:60,arc:Math.PI*2,g:260,drag:.92,life:.6,size:3.8,
+         colors:['#FFFFFF','#9BE8FF','#4FC3FF']});
+    }catch(e){}
+  }
   if(st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
           setTimeout(()=>st.classList.remove('shake'), 380); }
   if(bn){ bn.textContent='氮 气 加 速'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
