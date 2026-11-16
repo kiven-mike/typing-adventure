@@ -1441,6 +1441,19 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       filter:brightness(1.6) drop-shadow(0 26px 32px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,70,20,.85))}
   74%{opacity:1;transform:translate(-68%,-8%) rotate(-20deg) scale(1.38);filter:brightness(1.4)}
   100%{opacity:0;transform:translate(24%,-10%) rotate(20deg) scale(.6)}}
+/* 三连爪：爪子扑到镜头前停住，左右来回挠 3 下（每一下都真掉血） */
+.bgHand.rampage{opacity:1;animation:bgRampage 1.5s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes bgRampage{
+  0%{opacity:0;transform:translate(-4%,1%) rotate(23deg) scale(.82)}
+  10%{opacity:1;transform:translate(-42%,18%) rotate(-28deg) scale(1.44)}
+  20%{transform:translate(-60%,22%) rotate(5deg) scale(1.5);filter:brightness(1.6) drop-shadow(0 0 30px rgba(255,60,20,.9))}
+  30%{transform:translate(-33%,14%) rotate(-36deg) scale(1.42)}
+  45%{transform:translate(-62%,24%) rotate(6deg) scale(1.5);filter:brightness(1.6)}
+  55%{transform:translate(-31%,13%) rotate(-37deg) scale(1.42)}
+  70%{transform:translate(-60%,22%) rotate(5deg) scale(1.5);filter:brightness(1.6)}
+  80%{transform:translate(-34%,14%) rotate(-34deg) scale(1.42)}
+  92%{opacity:1;transform:translate(-40%,18%) rotate(-25deg) scale(1.4)}
+  100%{opacity:0;transform:translate(-4%,1%) rotate(23deg) scale(.82)}}
 /* 打断/闪避：爪子猛缩回去 */
 .bgHand.recoil{animation:bgRecoil .34s ease-in forwards}
 @keyframes bgRecoil{0%{opacity:1;transform:translate(-4%,1%) rotate(25deg) scale(.82)}
@@ -3584,7 +3597,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-16 20:53</div>
+  padding:2px 8px;border-radius:8px">v11-16 20:56</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -7400,6 +7413,7 @@ function kartLose(){
 const CFB = {
   on:false, hp:1000, hpMax:1000, perLetter:18, wordCrit:18, pv:100,
   raf:0, last:0, rage:18, stun:0, pressing:0, enraged:false, warned:false, flying:false, dodged:false, strikeT:0, noBreakUntil:0,
+  scratching:false, scratchTimers:[],
   shots:0, hits:0, words:0, interrupts:0, aim:{x:0,y:0}, emberAt:0, frame:0
 };
 
@@ -7437,7 +7451,7 @@ function startCfboss(lv){
   CFB.pv = 100;
   CFB.on = true; CFB.enraged = false;
   CFB.rage = 18; CFB.stun = 0; CFB.pressing = 0; CFB.warned = false; CFB.flying = false; CFB.dodged = false;
-  CFB.noBreakUntil = 0; cfbClaw('');
+  CFB.noBreakUntil = 0; cfbStopScratch(); cfbClaw('');
   const orb = cfbEl('bOrb');
   if(orb){ orb.className='bOrb'; orb.style.opacity='0'; }
   CFB.last = performance.now();
@@ -7731,6 +7745,7 @@ function cfbLetterHit(){
 /* ============ 打断：它憋大招时把当前词打完 ============ */
 function cfbInterrupt(){
   if(!CFB.on) return;
+  cfbStopScratch();
   CFB.interrupts++;
   CFB.noBreakUntil = performance.now() + 5200;
   cfbClaw('recoil');
@@ -7791,7 +7806,9 @@ function bossTakeHit(){
   try{ sfx.metalBoom(); }catch(e){}
   if(CFB.hp<=0){ cfbWin(); return; }
   /* 它正在憋大招 → 打完这个词＝打断；但刚打断过就进入冷却，只能闪避 */
-  if(CFB.rage >= 65 && CFB.stun<=0){
+  if(CFB.scratching){
+    cfbInterrupt();                 /* 它正挠人：打完这个词立刻打断 */
+  } else if(CFB.rage >= 65 && CFB.stun<=0){
     if(performance.now() < CFB.noBreakUntil){
       cfbLabel('打断没用！快按 空格 闪避');
       const wm=cfbEl('bWarn');
@@ -7803,7 +7820,57 @@ function bossTakeHit(){
   }
 }
 
-/* ============ 暴君扑击：能量球飞到镜头前 → 三道爪痕 → 真扣血 ============ */
+/* 停止三连爪（打断/闪避时调用，剩余挠击全部取消） */
+function cfbStopScratch(){
+  CFB.scratching = false;
+  CFB.scratchTimers.forEach(t=>clearTimeout(t));
+  CFB.scratchTimers = [];
+}
+/* 每挠一下：爪痕重放 + 掉血 + 血条闪 + 屏幕震动 */
+function cfbScratchHit(dmg, n){
+  if(!CFB.on) return;
+  const st=cfbEl('bStage'), cw=cfbEl('bClaw'), vg=cfbEl('bVignette');
+  if(cw){ cw.classList.remove('on'); void cw.offsetWidth; cw.classList.add('on'); }
+  if(vg){ vg.classList.remove('hurt'); void vg.offsetWidth; vg.classList.add('hurt'); }
+  const fl=cfbEl('bHurtFlash');
+  if(fl){ fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+  if(st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+          setTimeout(()=>st.classList.remove('shake'), 420); }
+  CFB.pv = Math.max(0, CFB.pv - dmg);
+  cfbRefresh();
+  const pw=cfbEl('bPlayerHud');
+  if(pw){
+    pw.classList.remove('hurt','gotHit'); void pw.offsetWidth;
+    pw.classList.add('hurt','gotHit');
+    setTimeout(()=>pw.classList.remove('hurt','gotHit'), 620);
+    const loss=document.createElement('div');
+    loss.className='bPvLoss'; loss.textContent='-'+dmg;
+    pw.appendChild(loss); setTimeout(()=>loss.remove(), 900);
+  }
+  try{
+    if(st){
+      const d=document.createElement('div');
+      d.className='bDmg hurtDmg';
+      d.textContent='第 '+n+' 爪  -'+dmg+' HP';
+      d.style.left='34px'; d.style.top='auto'; d.style.bottom='164px';
+      d.style.color='#FFFFFF'; d.style.fontSize='38px'; d.style.zIndex='13';
+      d.style.textShadow='0 0 5px #000, 3px 3px 0 #8B0000, -3px -3px 0 #8B0000, 3px -3px 0 #8B0000, -3px 3px 0 #8B0000, 0 0 30px rgba(255,40,10,.95)';
+      st.appendChild(d); setTimeout(()=>d.remove(), 900);
+      const sr=st.getBoundingClientRect();
+      FX.burst(sr.left+80, sr.top+sr.height*0.55, 18,
+        {speed:300,speed2:60,arc:Math.PI*2,g:640,drag:.9,life:.55,size:4,
+         colors:['#FF4B4B','#FF9A9A','#8B0000','#FFE0E0']});
+    }
+  }catch(e){}
+  const wm=cfbEl('bWarn');
+  if(wm){ wm.textContent='被挠到第 '+n+' 爪！生命 -'+dmg;
+          wm.classList.remove('hold','on'); void wm.offsetWidth; wm.classList.add('on'); }
+  try{ sfx.bad(); }catch(e){}
+  try{ bumpCombo(false); }catch(e){}
+  if(CFB.pv<=0) cfbLose();
+}
+
+/* ============ 暴君扑击：巨爪伸到镜头前连续挠 3 下 ============ */
 function cfbStrike(){
   if(!CFB.on || CFB.stun>0) return;
   const dmg = CFB.enraged ? 14 : 11;
@@ -7811,14 +7878,17 @@ function cfbStrike(){
   CFB.warned = false;
   CFB.dodged = false;
   cfbRagePaint();
-  cfbClaw('grab');
+  cfbStopScratch();
+  CFB.scratching = true;
+  CFB.dodged = false;
+  cfbClaw('rampage');
   CFB.pressing = Math.min(4, CFB.pressing+1);
   const bw=cfbEl('bBossWrap'), stg=cfbEl('bStage'), vg=cfbEl('bVignette'), cw=cfbEl('bClaw');
   const au=cfbEl('bAura'), wm=cfbEl('bWarn'), orb=cfbEl('bOrb');
-  cfbLabel('它伸出巨爪抓过来了！按 空格 闪避');
+  cfbLabel('巨爪伸到脸上了！连挠 3 下，打完词或空格打断');
   if(bw) bw.classList.remove('chargeup');
   if(au){ au.classList.remove('charging'); void au.offsetWidth; au.classList.add('charging'); }
-  if(wm){ wm.textContent = CFB.enraged ? '⚠ 狂暴爪击！' : '⚠ 暴君爪击！';
+  if(wm){ wm.textContent = CFB.enraged ? '⚠ 狂暴连爪！' : '⚠ 暴君三连爪！';
           wm.classList.remove('hold','on'); void wm.offsetWidth; wm.classList.add('on'); }
   try{ sfx.whizz(); }catch(e){}
   /* 能量球脱手：从爪子飞向镜头 */
@@ -7852,57 +7922,20 @@ function cfbStrike(){
     }
   }catch(e){}
 
-  /* 能量球砸到脸上的那一瞬间才结算（闪避会把窗口关掉） */
-  CFB.strikeT = setTimeout(()=>{
-    if(!CFB.on || CFB.dodged) return;
-    const st=cfbEl('bStage');
+  /* —— 三连爪：0.3s / 0.68s / 1.05s 各挠一下，每下真掉血 —— */
+  [300, 680, 1050].forEach((ms, i)=>{
+    CFB.scratchTimers.push(setTimeout(()=>{
+      if(!CFB.on || !CFB.scratching || CFB.dodged) return;
+      cfbScratchHit(dmg, i+1);
+    }, ms));
+  });
+  CFB.scratchTimers.push(setTimeout(()=>{
+    if(!CFB.on) return;
+    if(CFB.scratching && !CFB.dodged) cfbClaw('');
+    CFB.scratching = false;
     CFB.flying = false;
     if(orb){ orb.style.opacity='0'; orb.classList.remove('fly'); }
-    /* 爪痕 + 全屏血红 + 震屏 */
-    if(cw){ cw.classList.remove('on'); void cw.offsetWidth; cw.classList.add('on'); }
-    if(vg){ vg.classList.remove('hurt'); void vg.offsetWidth; vg.classList.add('hurt'); }
-    const fl=cfbEl('bHurtFlash');
-    if(fl){ fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
-    if(st){
-      st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
-      setTimeout(()=>st.classList.remove('shake'), 560);
-    }
-    CFB.pv = Math.max(0, CFB.pv - dmg);
-    cfbRefresh();
-    const pw=cfbEl('bPlayerHud');
-    if(pw){
-      pw.classList.remove('hurt','gotHit'); void pw.offsetWidth;
-      pw.classList.add('hurt','gotHit');
-      setTimeout(()=>pw.classList.remove('hurt','gotHit'), 680);
-      /* 血条右上角再飘一个 -11，掉血看得见 */
-      const loss=document.createElement('div');
-      loss.className='bPvLoss'; loss.textContent='-'+dmg;
-      pw.appendChild(loss); setTimeout(()=>loss.remove(), 950);
-    }
-    const wm2=cfbEl('bWarn');
-    if(wm2){ wm2.textContent='被抓到了！生命 -'+dmg;
-             wm2.classList.remove('hold','on'); void wm2.offsetWidth; wm2.classList.add('on'); }
-    /* 屏幕左侧大红字掉血 */
-    try{
-      if(st){
-        const d=document.createElement('div');
-        d.className='bDmg hurtDmg';
-        d.textContent='-'+dmg+' HP';
-        d.style.left='34px'; d.style.top='auto'; d.style.bottom='164px';
-        d.style.color='#FFFFFF'; d.style.fontSize='50px';
-        d.style.textShadow='0 0 5px #000, 3px 3px 0 #8B0000, -3px -3px 0 #8B0000, 3px -3px 0 #8B0000, -3px 3px 0 #8B0000, 0 0 30px rgba(255,40,10,.95)';
-        d.style.zIndex='13';
-        st.appendChild(d); setTimeout(()=>d.remove(), 900);
-        const sr=st.getBoundingClientRect();
-        FX.burst(sr.left+80, sr.top+sr.height*0.55, 20,
-          {speed:300,speed2:60,arc:Math.PI*2,g:640,drag:.9,life:.55,size:4,
-           colors:['#FF4B4B','#FF9A9A','#8B0000','#FFE0E0']});
-      }
-    }catch(e){}
-    try{ sfx.bad(); }catch(e){}
-    try{ bumpCombo(false); }catch(e){}
-    if(CFB.pv<=0) cfbLose();
-  }, 250);
+  }, 1480));
 }
 
 /* ============ 空格闪避：它憋大招时后跳，扑空 ============ */
@@ -7912,6 +7945,7 @@ function cfbDodge(){
   if(!(CFB.rage >= 65 || CFB.flying) || CFB.dodged) return;
   /* 能量球已经脱手：最后 0.1 秒闪避窗口，过了就挨打 */
   CFB.dodged = true;
+  cfbStopScratch();
   cfbClaw('recoil');
   if(CFB.strikeT){ clearTimeout(CFB.strikeT); CFB.strikeT = 0; }
   CFB.rage = 26;
@@ -7975,7 +8009,7 @@ function cfbWin(){
   const bw=cfbEl('bBossWrap');
   if(bw){ bw.classList.remove('hit','enrage','chargeup','stun'); bw.classList.add('dead'); }
   const orbW=cfbEl('bOrb'); if(orbW){ orbW.classList.remove('charging','fly'); orbW.style.opacity='0'; }
-  cfbClaw('');
+  cfbStopScratch(); cfbClaw('');
   const trlW=cfbEl('bTrail'); if(trlW) trlW.classList.remove('on');
   const wmW=cfbEl('bWarn'); if(wmW) wmW.classList.remove('hold','on');
   const bn=cfbEl('bBanner');
@@ -8000,7 +8034,7 @@ function cfbLose(){
   PY.alive = false;
   if(CFB.raf){ cancelAnimationFrame(CFB.raf); CFB.raf=0; }
   const orbL=cfbEl('bOrb'); if(orbL){ orbL.classList.remove('charging','fly'); orbL.style.opacity='0'; }
-  cfbClaw('');
+  cfbStopScratch(); cfbClaw('');
   const trlL=cfbEl('bTrail'); if(trlL) trlL.classList.remove('on');
   const wmL=cfbEl('bWarn'); if(wmL) wmL.classList.remove('hold','on');
   const bwL=cfbEl('bBossWrap'); if(bwL) bwL.classList.remove('chargeup');
