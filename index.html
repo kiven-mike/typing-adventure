@@ -3584,7 +3584,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-16 21:02</div>
+  padding:2px 8px;border-radius:8px">v11-16 20:53</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -6347,6 +6347,7 @@ function zPlayerDown(){
       <div class="row"><div>已击倒 ${Z.kills} / ${G.lvl.tasks.length} 只　·　成功打断 ${Z.interrupts||0} 次</div></div>
       <div class="btns">
         <button class="btn" onclick="closeModal();startLevel(1)">再打一次 🔫</button>
+        <button class="btn ghost" onclick="nextLevel()">下一关 →</button>
         <button class="btn ghost" onclick="backHome()">回首页</button>
       </div>
     `);
@@ -7007,6 +7008,7 @@ function lLose(){
       <div class="row"><div>已砍掉教主 ${Math.round(100-LG.hp/LG.hpMax*100)}% 的血</div></div>
       <div class="btns">
         <button class="btn" onclick="closeModal();startLevel(7)">再战一次 ⚔️</button>
+        <button class="btn ghost" onclick="nextLevel()">下一关 →</button>
         <button class="btn ghost" onclick="backHome()">回首页</button>
       </div>
     `);
@@ -7310,6 +7312,7 @@ function kartCrashOut(){
       <div class="row"><div>跑到 ${Math.round(KART.me)}%　·　最高连击 ${KART.maxCombo}</div></div>
       <div class="btns">
         <button class="btn" onclick="closeModal();startLevel(5)">再跑一次 🏎️</button>
+        <button class="btn ghost" onclick="nextLevel()">下一关 →</button>
         <button class="btn ghost" onclick="backHome()">回首页</button>
       </div>
     `);
@@ -7378,6 +7381,7 @@ function kartLose(){
       <div class="row"><div>你跑到了 ${Math.round(KART.me)}%</div></div>
       <div class="btns">
         <button class="btn" onclick="closeModal();startLevel(5)">再跑一次 🏎️</button>
+        <button class="btn ghost" onclick="nextLevel()">下一关 →</button>
         <button class="btn ghost" onclick="backHome()">回首页</button>
       </div>
     `);
@@ -8013,6 +8017,7 @@ function cfbLose(){
       <div class="row"><div>已打掉暴君 ${Math.round(100-CFB.hp/CFB.hpMax*100)}% 的血　·　成功压制 ${CFB.interrupts||0} 次</div></div>
       <div class="btns">
         <button class="btn" onclick="closeModal();startLevel(4)">再打一次 🔫</button>
+        <button class="btn ghost" onclick="nextLevel()">下一关 →</button>
         <button class="btn ghost" onclick="backHome()">回首页</button>
       </div>
     `);
@@ -10312,6 +10317,7 @@ function swimLose(){
       <div class="row"><div>已游 ${W.step} / ${W.total} 格</div></div>
       <div class="btns">
         <button class="btn" onclick="closeModal();startLevel(3)">再游一次 🏊</button>
+        <button class="btn ghost" onclick="nextLevel()">下一关 →</button>
         <button class="btn ghost" onclick="backHome()">回首页</button>
       </div>
     `);
