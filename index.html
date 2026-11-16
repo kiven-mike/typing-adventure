@@ -643,20 +643,30 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   48%{transform:translateX(34px) rotate(9deg) scale(1.06);filter:brightness(1.35)}
   74%{transform:translateX(14px) rotate(-2deg) scale(1)}
   100%{transform:translateX(0) rotate(0) scale(1)}}
-/* 半月弯刀：沉身 → 大转身横扫 */
-.lHeroWrap.atkMoon{animation:lHeroMoon .56s cubic-bezier(.2,.75,.25,1)}
-@keyframes lHeroMoon{0%{transform:translateX(0) rotate(0) scale(1)}
-  22%{transform:translateX(-18px) rotate(-22deg) scale(.96)}
-  52%{transform:translateX(42px) rotate(20deg) scale(1.1);filter:brightness(1.5)}
-  78%{transform:translateX(18px) rotate(-6deg) scale(1.02)}
+/* 半月弯刀：冲到教主面前 → 原地转身横扫一圈 → 退回 */
+.lHeroWrap.atkMoon{animation:lHeroMoon .82s cubic-bezier(.2,.75,.25,1)}
+@keyframes lHeroMoon{
+  0%{transform:translateX(0) rotate(0) scale(1)}
+  20%{transform:translateX(calc(var(--dashX,240px) * .55)) translateY(-6px) rotate(-8deg) scale(1.02)}
+  34%{transform:translateX(var(--dashX,320px)) rotate(-38deg) scale(1.04);filter:brightness(1.4)}
+  46%{transform:translateX(var(--dashX,320px)) rotate(34deg) scale(1.12);filter:brightness(1.8)}
+  58%{transform:translateX(var(--dashX,320px)) rotate(-30deg) scale(1.08);filter:brightness(1.7)}
+  70%{transform:translateX(var(--dashX,320px)) rotate(18deg) scale(1.04)}
+  88%{transform:translateX(18px) rotate(0) scale(1)}
   100%{transform:translateX(0) rotate(0) scale(1)}}
-/* 烈火剑法：高举屠龙刀蓄火 → 全力下劈 → 震地 */
-.lHeroWrap.atkFire{animation:lHeroFire .82s cubic-bezier(.18,.72,.2,1)}
-@keyframes lHeroFire{0%{transform:translateX(0) rotate(0) scale(1)}
-  28%{transform:translateX(-22px) rotate(-26deg) scale(.95);filter:brightness(1.5) sepia(.3)}
-  46%{transform:translateX(-16px) rotate(-30deg) scale(.98)}
-  62%{transform:translateX(52px) rotate(16deg) scale(1.14);filter:brightness(2) sepia(.5)}
-  76%{transform:translateX(30px) rotate(8deg) scale(1.06)}
+/* 烈火剑法：冲到教主面前 → 高举屠龙刀蓄火 → 近身猛劈 → 退回 */
+.lHeroWrap.atkFire{animation:lHeroFire 1.1s cubic-bezier(.18,.72,.2,1)}
+@keyframes lHeroFire{
+  0%{transform:translateX(0) rotate(0) scale(1)}
+  18%{transform:translateX(calc(var(--dashX,240px) * .6)) translateY(-8px) rotate(-12deg) scale(1.02)}
+  30%{transform:translateX(var(--dashX,320px)) translateY(-26px) rotate(-40deg) scale(1.04);
+      filter:brightness(1.5) sepia(.35)}
+  42%{transform:translateX(var(--dashX,320px)) translateY(-30px) rotate(-46deg) scale(1.06);
+      filter:brightness(1.9) sepia(.5)}
+  55%{transform:translateX(var(--dashX,320px)) translateY(6px) rotate(26deg) scale(1.18);
+      filter:brightness(2.3) sepia(.6)}
+  66%{transform:translateX(var(--dashX,320px)) translateY(0) rotate(14deg) scale(1.12);filter:brightness(1.7)}
+  86%{transform:translateX(22px) rotate(0) scale(1)}
   100%{transform:translateX(0) rotate(0) scale(1)}}
 /* 刀身燃烧的火焰（跟着人物一起挥） */
 .lBladeFire{position:absolute;left:58%;top:2%;width:78px;height:168px;z-index:2;
@@ -3661,7 +3671,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v11-16 21:02</div>
+  padding:2px 8px;border-radius:8px">v11-16 21:05</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4889,6 +4899,29 @@ const sfx = {
   metalBoom(){ metalBoom(.34, .22); },
   /* 炮台后坐（视觉反馈同时的轻微撞击） */
   recoil(){ tone(62, .14, 'square', .307); },
+  /* 烈火劈砍时的短喝「哈！」：带通噪声气声 + 低沉声带基频 */
+  shout(){
+    const a=ac(); if(!a) return;
+    try{
+      const len=Math.floor(a.sampleRate*.32);
+      const buf=a.createBuffer(1,len,a.sampleRate);
+      const d=buf.getChannelData(0);
+      for(let i=0;i<len;i++){
+        const t=i/len;
+        d[i]=(Math.random()*2-1)*Math.pow(1-t,2.4);
+      }
+      const src=a.createBufferSource(); src.buffer=buf;
+      const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.1;
+      bp.frequency.setValueAtTime(1500,a.currentTime);
+      bp.frequency.exponentialRampToValueAtTime(700,a.currentTime+.28);
+      const g=a.createGain();
+      g.gain.setValueAtTime(.30,a.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.3);
+      src.connect(bp); bp.connect(g); g.connect(master());
+      src.start();
+      tone(190,.2,'sawtooth',.10);
+    }catch(e){}
+  },
   /* 水花：小鱼前进的落水声 */
   splash(){ noise(.15, .165, 1100); slide(520, 880, .12, 'sine', .15); },
   /* 气泡：上浮的咕噜声 */
@@ -7004,11 +7037,16 @@ function lStrike(hit){
   const isFire = hit && seg===3;
   const isCrescent = hit && seg===2;
   const cls = isFire ? 'atkFire' : (isCrescent ? 'atkMoon' : 'atk');
-  const dur = isFire ? 860 : (isCrescent ? 600 : 400);
+  const dur = isFire ? 1120 : (isCrescent ? 820 : 400);
 
-  /* 真实挥刀动作：抬刀 → 前冲挥砍 → 收刀 */
+  /* 技能要冲到教主面前贴身砍：按真实位置算出冲刺距离 */
   const hw=lEl('lHeroWrap');
   if(hw){
+    try{
+      const hr=hw.getBoundingClientRect(), br=lEl('lBossWrap').getBoundingClientRect();
+      const dash=Math.max(120, br.left-hr.left-hr.width*0.45);
+      hw.style.setProperty('--dashX', Math.round(dash)+'px');
+    }catch(e){ hw.style.setProperty('--dashX','320px'); }
     hw.classList.remove('atk','atkMoon','atkFire'); void hw.offsetWidth; hw.classList.add(cls);
     setTimeout(()=>hw.classList.remove(cls), dur);
   }
@@ -7043,7 +7081,7 @@ function lStrike(hit){
     else if(isCrescent) lCastCrescent(dmg);
     else lNormalHit(dmg);
     if(LG.hp<=0) lWin();
-  }, isFire ? 250 : 90);
+  }, isFire ? 480 : (isCrescent ? 320 : 90));
 }
 
 /* 普通命中 */
@@ -7085,6 +7123,7 @@ function lCastFire(dmg){
           setTimeout(()=>st.classList.remove('shake'), 480); }
   lBanner('烈 火 剑 法','#FFC24A');
   lImpact(dmg,true);
+  try{ sfx.shout(); }catch(e){}          /* 近身劈砍短喝「哈！」 */
   try{ sfx.ult(); }catch(e){ try{ sfx.boom(); }catch(e2){} }
   try{
     const sr=st.getBoundingClientRect();
