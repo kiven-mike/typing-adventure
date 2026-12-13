@@ -1741,6 +1741,51 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   color:#FF6B6B;font-size:15px;font-weight:900;letter-spacing:2px;opacity:0;
   text-shadow:0 2px 8px #000;pointer-events:none}
 .zWarn.on{animation:zWarnFx .8s ease-out}
+/* ============ 第1关 3A 升级：连击 / 暴击慢动作 / 血溅 / 暗角雾气 ============ */
+/* 连击 HUD */
+.zComboH{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:10;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(20,6,4,.86);border:1.5px solid rgba(255,140,60,.7);
+  font:900 14px/1 sans-serif;color:#FFE0A8;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.zComboH.on{opacity:1}
+.zComboH b{color:#FF8A2E;font-size:16px;
+  text-shadow:0 0 10px rgba(255,120,40,.95)}
+.zComboH.hot{border-color:rgba(255,80,30,.95);
+  box-shadow:0 0 22px rgba(255,90,30,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+@keyframes zComboPulse{0%{transform:translateX(-50%) scale(1)}
+  40%{transform:translateX(-50%) scale(1.18)}
+  100%{transform:translateX(-50%) scale(1)}}
+/* 暴击慢动作：全屏红暗角 + 冲击波 + 时间冻结感 */
+.zCritVig{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0}
+.zCritVig.on{animation:zCritFx .8s ease-out}
+@keyframes zCritFx{0%{opacity:0}
+  10%{opacity:1;box-shadow:inset 0 0 140px rgba(255,40,10,.85),inset 0 0 0 3px rgba(255,200,120,.9)}
+  30%{opacity:.7;box-shadow:inset 0 0 100px rgba(255,40,10,.6)}
+  100%{opacity:0;box-shadow:inset 0 0 0 rgba(255,40,10,0)}}
+.zCritBanner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:14;
+  font:900 40px/1 sans-serif;letter-spacing:8px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B81800,0 0 30px rgba(255,80,20,1),0 0 60px rgba(255,120,40,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.zCritBanner.on{animation:zCritBannerFx .7s ease-out}
+@keyframes zCritBannerFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-12deg)}
+  25%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(6deg)}
+  100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+/* 血溅层 */
+.zBloodLayer{position:absolute;inset:0;z-index:8;pointer-events:none}
+.zBlood{position:absolute;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,#FF2A10 0%,#B81800 50%,transparent 80%);
+  animation:zBloodFx .7s ease-out forwards}
+@keyframes zBloodFx{0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.2)}}
+/* 场景电影感暗角与雾气增强 */
+#zStage::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:7;
+  box-shadow:inset 0 0 90px rgba(0,0,0,.85),inset 0 0 140px rgba(20,10,8,.5);
+  background:radial-gradient(ellipse at 50% 70%,transparent 40%,rgba(8,4,4,.55) 100%)}
+#zStage.critical::before{box-shadow:inset 0 0 90px rgba(0,0,0,.9),
+  inset 0 0 140px rgba(40,10,5,.7);
+  background:radial-gradient(ellipse at 50% 70%,transparent 30%,rgba(30,4,2,.8) 100%)}
 @keyframes zWarnFx{0%{opacity:0;transform:translateX(-50%) scale(.7)}
   25%{opacity:1;transform:translateX(-50%) scale(1.1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 /* 弹壳 */
@@ -3855,7 +3900,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-13 13:51</div>
+  padding:2px 8px;border-radius:8px">v12-13 17:36</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4166,6 +4211,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <div class="zArmorBar"><i id="zArmorFill"></i></div>
         </div>
         <div class="zWarn" id="zWarn">僵尸逼近！快打它！</div>
+        <!-- 3A 升级：连击 HUD + 暴击慢动作层 -->
+        <div class="zComboH" id="zComboH">🔥 连击 <b id="zComboN">0</b></div>
+        <div class="zCritVig" id="zCritVig"></div>
+        <div class="zCritBanner" id="zCritBanner">暴 击 ！</div>
+        <div class="zBloodLayer" id="zBloodLayer"></div>
         <!-- 爪击：预警条 + 生化巨爪 + 抓痕 + 受伤闪光 + 打断横幅 -->
         <div class="zClawWarn" id="zClawWarn">
           <span id="zClawTxt">⚠ 它抬爪了！按 F 开枪打断</span>
@@ -6478,7 +6528,8 @@ function fairyStage(m){
 const Z = { alive:false, taskIdx:0, pos:0, seq:[], hp:100, maxHp:100, dmg:34,
             kills:0, shots:0, hits:0, busy:false,
             dist:0.30, armor:100, raf:0, nextAtk:0, lastStep:0, walking:false,
-            phase:'idle', clawLeft:0, clawMax:1350, nextClaw:0, interrupts:0 };
+            phase:'idle', clawLeft:0, clawMax:1350, nextClaw:0, interrupts:0,
+            combo:0, maxCombo:0, critT:0 };
 const Z_SKINS = ['zombie1.png','zombie2.png','zombie3.png','zombie4.png','zombie1.png'];
 const Z_NAMES = ['生化幽灵','母体幽灵','绿光变异体','尖刺异形','终极母体'];
 
@@ -6492,6 +6543,7 @@ function startZombie(lv){
   Z.alive=true; Z.taskIdx=0; Z.pos=0; Z.kills=0; Z.shots=0; Z.hits=0; Z.busy=false;
   Z.dist=0.30; Z.armor=100; Z.nextAtk=performance.now()+2200; Z.walking=false;
   Z.phase='idle'; Z.clawLeft=0; Z.interrupts=0;
+  Z.combo=0; Z.maxCombo=0; zComboRefresh();
   Z.nextClaw=performance.now()+520;
   G.perfect=true;
   zClawClear();
@@ -6681,6 +6733,16 @@ function zArmorRefresh(){
   dangerAlarm(Z.alive && Z.armor <= 35, '护甲');
 }
 
+/* 连击刷新：连击越高伤害加成越大 */
+function zComboRefresh(){
+  const h=zEl('zComboH');
+  if(!h) return;
+  const n=zEl('zComboN');
+  if(n) n.textContent=String(Z.combo);
+  h.classList.toggle('on', Z.combo>=2);
+  h.classList.toggle('hot', Z.combo>=5);
+}
+
 /* 护甲掉光：本关失败 */
 function zPlayerDown(){
   if(!Z.alive) return;
@@ -6810,28 +6872,70 @@ function fireShot(hit){
   setTimeout(()=>{ hit ? zHit() : zMiss(); }, 180);
 }
 
-/* 命中：掉血 + 闪红 + 火花 + 飘伤害数字 */
+/* 命中：连击 + 暴击慢动作 + 血溅 + 掉血 + 闪红 + 飘伤害数字 */
 function zHit(){
   const st = zEl('zStage'), en = zEl('zEnemy'), sp = zEl('zSpark');
-  const dmg = Z.dmg;
+  /* 连击 +1；打对才累计，打错清零 */
+  Z.combo++;
+  if(Z.combo>Z.maxCombo) Z.maxCombo=Z.combo;
+  zComboRefresh();
+  /* 连击加成：连击越高伤害越高 */
+  const comboBonus = Math.min(1.6, 1 + Z.combo*0.05);
+  /* 暴击：连击达 5/10/15 触发，慢动作 + 双倍伤害 */
+  const critLevel = (Z.combo % 5 === 0 && Z.combo >= 5) ? Math.min(3, Math.floor(Z.combo/5)) : 0;
+  const dmg = Math.round(Z.dmg * comboBonus * (critLevel ? 2 : 1));
   const broke = (Z.phase === 'windup');   /* 抬爪时打中 = 打断 */
   Z.hp = Math.max(0, Z.hp - dmg);
   if(broke) zClawInterrupt();
+  /* 暴击：慢动作暗角 + 横幅 + 震屏 */
+  if(critLevel){
+    const vg=zEl('zCritVig');
+    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+    const cb=zEl('zCritBanner');
+    cb.textContent = critLevel>=2 ? '重 击 ！' : '暴 击 ！';
+    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+    if(st){ st.classList.remove('critical'); void st.offsetWidth; st.classList.add('critical');
+            setTimeout(()=>st.classList.remove('critical'), 700); }
+    try{ sfx.ult(); }catch(e){ try{ sfx.metalBoom(); }catch(e2){} }
+  }
   try{
     const sr = st.getBoundingClientRect(), er = en.getBoundingClientRect();
     const cx = er.left + er.width/2 - sr.left, cy = er.top + er.height*.40 - sr.top;
     sp.style.left = (cx-36)+'px'; sp.style.top = (cy-36)+'px';
     sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on');
-    FX.burst(er.left+er.width/2, er.top+er.height*.40, 15,
-      { speed:270, speed2:60, arc:Math.PI*2, g:640, drag:.9, life:.45, size:3,
-        colors:['#FFF6C0','#FFB347','#FF6A2B','#FFFFFF'] });
+    FX.burst(er.left+er.width/2, er.top+er.height*.40, critLevel?28:15,
+      { speed:critLevel?340:270, speed2:critLevel?80:60, arc:Math.PI*2, g:640, drag:.9, life:critLevel?.7:.45, size:critLevel?4:3,
+        colors:critLevel?['#FFFFFF','#FFD24A','#FF6A2B','#FF2A10','#FFFFFF']
+              :['#FFF6C0','#FFB347','#FF6A2B','#FFFFFF'] });
+    /* 血溅粒子 */
+    const bl=zEl('zBloodLayer');
+    if(bl){
+      const n=critLevel?16:7;
+      for(let i=0;i<n;i++){
+        const b=document.createElement('div'); b.className='zBlood';
+        b.style.left=(cx+Math.random()*20-10)+'px';
+        b.style.top=(cy+Math.random()*20-10)+'px';
+        b.style.setProperty('--dx', ((Math.random()-.5)*120)+'px');
+        b.style.setProperty('--dy', ((Math.random()-.5)*120)+'px');
+        bl.appendChild(b); setTimeout(()=>b.remove(), 720);
+      }
+    }
+    /* 大号伤害数字（暴击更醒目） */
     const d = document.createElement('div');
-    d.className='zDmg'; d.textContent='-'+dmg;
+    d.className='zDmg'+(critLevel?' crit':'');
+    d.textContent='-'+dmg+(critLevel?'!':'');
     d.style.left=(cx+16)+'px'; d.style.top=(cy-24)+'px';
+    d.style.fontSize=critLevel?'34px':'26px';
+    d.style.color=critLevel?'#FFFFFF':'#FFE45C';
     st.appendChild(d); setTimeout(()=>d.remove(), 800);
   }catch(e){}
   en.classList.remove('hit'); void en.offsetWidth; en.classList.add('hit');
-  setTimeout(()=>en.classList.remove('hit'), 300);
+  setTimeout(()=>en.classList.remove('hit'), critLevel?400:300);
+  /* 暴击时镜头震屏更猛 */
+  if(critLevel && st){
+    st.classList.remove('shotRecoil'); void st.offsetWidth; st.classList.add('shotRecoil');
+    setTimeout(()=>st.classList.remove('shotRecoil'), 420);
+  }
   try{ sfx.metalBoom(); }catch(e){}
   try{ bumpCombo(true); }catch(e){}
   /* 打中 → 僵尸被击退一小步（互动反馈） */
@@ -6845,6 +6949,8 @@ function zHit(){
 
 /* 打偏：红闪 + 提示，不扣血、不推进 */
 function zMiss(){
+  /* 打偏 = 连击清零 */
+  Z.combo=0; zComboRefresh();
   const st = zEl('zStage');
   st.classList.remove('miss'); void st.offsetWidth; st.classList.add('miss');
   try{ sfx.bad(); }catch(e){}
@@ -6856,7 +6962,11 @@ function zMiss(){
     zClawBar();
   }
   const h = zEl('hint');
-  if(h) h.innerHTML = '<b>打偏了！</b> 按 <b>'+Z.seq[Z.pos].toUpperCase()+'</b> 再来一枪';
+  if(h){
+    const wk = Z.seq[Z.pos];
+    if(wk) h.innerHTML = '<b>打偏了！</b> 按 <b>'+wk.toUpperCase()+'</b> 再来一枪';
+    else h.innerHTML = '<b>打偏了！</b> 看准字母再打';
+  }
   Z.busy = false;
 }
 
@@ -6864,6 +6974,7 @@ function zMiss(){
 function zKill(){
   Z.busy = true;
   Z.phase = 'idle';
+  const st0 = zEl('zStage');
   zClawClear();
   Z.kills++;
   const en0 = zEl('zEnemy'); if(en0) en0.classList.remove('walking');
@@ -6872,6 +6983,24 @@ function zKill(){
   zEl('zKey').style.display='none';
   en.classList.remove('hit'); en.classList.add('dead');
   k.classList.remove('on'); void k.offsetWidth; k.classList.add('on');
+  /* 击倒大爆炸：血溅 + 冲击波 */
+  try{
+    const sr=st0.getBoundingClientRect(), er0=en.getBoundingClientRect();
+    FX.ring(er0.left+er0.width/2, er0.top+er0.height*.4,
+      {r0:20,r1:220,life:.7,color:'rgba(255,180,80,.95)',width:8});
+    FX.burst(er0.left+er0.width/2, er0.top+er0.height*.4, 34,
+      {speed:420,speed2:90,arc:Math.PI*2,g:380,drag:.92,life:.8,size:4.6,
+       colors:['#FFF6C0','#FFD24A','#FF6A2B','#FF2A10','#FFFFFF']});
+    const bl=zEl('zBloodLayer');
+    if(bl){ for(let i=0;i<24;i++){
+      const b=document.createElement('div'); b.className='zBlood';
+      b.style.left=(er0.left-sr.left+er0.width/2+Math.random()*40-20)+'px';
+      b.style.top=(er0.top-sr.top+er0.height*.4+Math.random()*40-20)+'px';
+      b.style.setProperty('--dx', ((Math.random()-.5)*180)+'px');
+      b.style.setProperty('--dy', ((Math.random()-.5)*180)+'px');
+      bl.appendChild(b); setTimeout(()=>b.remove(), 750);
+    } }
+  }catch(e){}
   try{ sfx.boom(); }catch(e){}
   missionProg(`已击倒 ${Z.kills} / ${G.lvl.tasks.length} 只`);
   updateZUi();
@@ -6896,6 +7025,8 @@ function zWin(){
   clearKeys(); markFinger('', false);
   G.perfect = (Z.shots>0 && Z.hits===Z.shots);
   save.logs.push({ d:new Date().toISOString().slice(0,10), lv:G.lvl.id, ok:Z.kills, sec:0 });
+  /* 连击清零 */
+  Z.combo=0; zComboRefresh();
   if(save.logs.length>800) save.logs = save.logs.slice(-800);
   levelDone();
 }
