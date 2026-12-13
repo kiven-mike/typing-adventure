@@ -1006,6 +1006,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   100%{opacity:0;transform:translate(66px,-24px) scale(1.9)}}
 #kMe.puff img{filter:drop-shadow(0 7px 10px rgba(0,0,0,.65)) drop-shadow(0 0 10px rgba(130,235,255,.9))}
 #kMe.boost{transform:translateX(20px) translateY(-3px) rotate(-3deg) scale(1.05)}
+#kMe.crit{transform:translateX(40px) translateY(-6px) rotate(-6deg) scale(1.15);
+  filter:brightness(1.5) drop-shadow(0 0 24px rgba(255,160,40,.95))}
 #kMe.boost img{animation:kBob .22s ease-in-out infinite}
 #kFoe.pass{opacity:.75}
 /* 尾焰 */
@@ -1841,6 +1843,149 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   box-shadow:inset 0 0 70px rgba(0,20,40,.7),inset 0 0 120px rgba(20,40,70,.4)}
 .pool.critical::after{box-shadow:inset 0 0 70px rgba(0,30,60,.88),
   inset 0 0 130px rgba(30,60,110,.7)}
+
+/* ============ 第4关 生化暴君 · 枪战专属 ============ */
+.bComboH{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:14;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(16,8,6,.88);border:1.5px solid rgba(255,140,60,.7);
+  font:900 14px/1 sans-serif;color:#FFE0A8;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.bComboH.on{opacity:1}
+.bComboH b{color:#FF8A2E;font-size:16px;text-shadow:0 0 10px rgba(255,120,40,.95)}
+.bComboH.hot{border-color:rgba(255,80,30,.95);
+  box-shadow:0 0 22px rgba(255,90,30,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.bCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.bCritVig.on{animation:zCritFx .8s ease-out}
+.bCritBanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:16;
+  font:900 40px/1 sans-serif;letter-spacing:8px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B81800,0 0 30px rgba(255,80,20,1),0 0 60px rgba(255,120,40,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.bCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.bBlood{position:absolute;inset:0;z-index:9;pointer-events:none}
+.btCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.btCritVig.on{animation:zCritFx .8s ease-out}
+.btCritBanner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:16;
+  font:900 36px/1 sans-serif;letter-spacing:6px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B85400,0 0 30px rgba(255,140,40,1),0 0 60px rgba(255,180,60,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.btCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.bBlood i{position:absolute;font-style:normal;font-size:10px;
+  background:radial-gradient(circle,#FF2A10 0%,#B81800 50%,transparent 80%);
+  border-radius:50%;animation:zBloodFx .7s ease-out forwards}
+
+/* ============ 第5关 卡丁车 · 竞速专属 ============ */
+.kComboH{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:14;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(10,6,4,.88);border:1.5px solid rgba(255,180,60,.7);
+  font:900 14px/1 sans-serif;color:#FFE8A0;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.kComboH.on{opacity:1}
+.kComboH b{color:#FFB03A;font-size:16px;text-shadow:0 0 10px rgba(255,160,50,.95)}
+.kComboH.hot{border-color:rgba(255,100,30,.95);
+  box-shadow:0 0 22px rgba(255,110,40,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.kCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.kCritVig.on{animation:kCritFx .8s ease-out}
+@keyframes kCritFx{0%{opacity:0}
+  10%{opacity:1;box-shadow:inset 0 0 140px rgba(255,160,40,.85),inset 0 0 0 3px rgba(255,220,120,.9)}
+  30%{opacity:.7;box-shadow:inset 0 0 100px rgba(255,160,40,.6)}
+  100%{opacity:0;box-shadow:inset 0 0 0 rgba(255,160,40,0)}}
+.kCritBanner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:16;
+  font:900 36px/1 sans-serif;letter-spacing:6px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B85400,0 0 30px rgba(255,160,40,1),0 0 60px rgba(255,180,60,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.kCritBanner.on{animation:zCritBannerFx .7s ease-out}
+
+/* ============ 第6关 气球 · 升空专属 ============ */
+.s6Combo{left:50%;top:70px}
+.s6Combo b{color:#FF7BA8}
+.s6Combo.hot{border-color:rgba(255,100,150,.95);box-shadow:0 0 22px rgba(255,100,150,.7),0 4px 14px rgba(0,0,0,.6)}
+.s6Vig.on{animation:s6CritFx .8s ease-out}
+@keyframes s6CritFx{0%{opacity:0}
+  10%{opacity:1;box-shadow:inset 0 0 140px rgba(255,120,170,.85),inset 0 0 0 3px rgba(255,200,230,.9)}
+  30%{opacity:.7;box-shadow:inset 0 0 100px rgba(255,120,170,.6)}
+  100%{opacity:0;box-shadow:inset 0 0 0 rgba(255,120,170,0)}}
+.s6Banner{font-size:34px;text-shadow:0 4px 0 #B8306A,0 0 30px rgba(255,100,150,1),0 0 60px rgba(255,160,200,.8)}
+.s6Confetti{position:absolute;inset:0;z-index:13;pointer-events:none}
+.s6Confetti i{position:absolute;font-style:normal;font-size:14px;
+  animation:zBloodFx .9s ease-out forwards}
+
+/* ============ 第7关 传奇 · 刀战专属 ============ */
+.lComboH{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:14;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(30,16,8,.88);border:1.5px solid rgba(255,200,100,.7);
+  font:900 14px/1 sans-serif;color:#FFE8B0;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.lComboH.on{opacity:1}
+.lComboH b{color:#FFC24A;font-size:16px;text-shadow:0 0 10px rgba(255,180,50,.95)}
+.lComboH.hot{border-color:rgba(255,140,40,.95);
+  box-shadow:0 0 22px rgba(255,140,40,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.lCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.lCritVig.on{animation:lCritFx .8s ease-out}
+@keyframes lCritFx{0%{opacity:0}
+  10%{opacity:1;box-shadow:inset 0 0 140px rgba(255,140,40,.85),inset 0 0 0 3px rgba(255,220,140,.9)}
+  30%{opacity:.7;box-shadow:inset 0 0 100px rgba(255,140,40,.6)}
+  100%{opacity:0;box-shadow:inset 0 0 0 rgba(255,140,40,0)}}
+.lCritBanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:16;
+  font:900 40px/1 sans-serif;letter-spacing:8px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B85400,0 0 30px rgba(255,140,40,1),0 0 60px rgba(255,180,60,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.lCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.lSlashLayer{position:absolute;inset:0;z-index:10;pointer-events:none}
+.lSlashLayer i{position:absolute;font-style:normal;font-size:30px;
+  animation:zBloodFx .7s ease-out forwards;color:#FFE080;
+  text-shadow:0 0 12px rgba(255,180,60,.95)}
+
+/* ============ 第8关 地鼠 · 敲砸专属 ============ */
+.mComboH{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:14;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(40,24,12,.88);border:1.5px solid rgba(255,160,80,.7);
+  font:900 14px/1 sans-serif;color:#FFD8A8;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.mComboH.on{opacity:1}
+.mComboH b{color:#FFA050;font-size:16px;text-shadow:0 0 10px rgba(255,140,60,.95)}
+.mComboH.hot{border-color:rgba(255,100,40,.95);
+  box-shadow:0 0 22px rgba(255,110,50,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.mCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.mCritVig.on{animation:mCritFx .8s ease-out}
+@keyframes mCritFx{0%{opacity:0}
+  10%{opacity:1;box-shadow:inset 0 0 140px rgba(255,140,60,.85),inset 0 0 0 3px rgba(255,200,120,.9)}
+  30%{opacity:.7;box-shadow:inset 0 0 100px rgba(255,140,60,.6)}
+  100%{opacity:0;box-shadow:inset 0 0 0 rgba(255,140,60,0)}}
+.mCritBanner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:16;
+  font:900 36px/1 sans-serif;letter-spacing:6px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B85400,0 0 30px rgba(255,140,60,1),0 0 60px rgba(255,180,80,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.mCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.mDirt{position:absolute;inset:0;z-index:12;pointer-events:none}
+.mDirt i{position:absolute;font-style:normal;font-size:12px;
+  animation:zBloodFx .8s ease-out forwards}
+
+/* ============ 第9关 词语 · 魔法专属 ============ */
+.pmComboH{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:14;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(20,16,40,.88);border:1.5px solid rgba(160,120,255,.7);
+  font:900 14px/1 sans-serif;color:#D8C8FF;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.pmComboH.on{opacity:1}
+.pmComboH b{color:#A878FF;font-size:16px;text-shadow:0 0 10px rgba(160,120,255,.95)}
+.pmComboH.hot{border-color:rgba(140,100,255,.95);
+  box-shadow:0 0 22px rgba(140,100,255,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.pmCritVig{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0}
+.pmCritVig.on{animation:pmCritFx .8s ease-out}
+@keyframes pmCritFx{0%{opacity:0}
+  10%{opacity:1;box-shadow:inset 0 0 140px rgba(140,100,255,.85),inset 0 0 0 3px rgba(200,180,255,.9)}
+  30%{opacity:.7;box-shadow:inset 0 0 100px rgba(140,100,255,.6)}
+  100%{opacity:0;box-shadow:inset 0 0 0 rgba(140,100,255,0)}}
+.pmCritBanner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:14;
+  font:900 34px/1 sans-serif;letter-spacing:6px;color:#FFFFFF;
+  text-shadow:0 4px 0 #6A3AB8,0 0 30px rgba(140,100,255,1),0 0 60px rgba(180,140,255,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.pmCritBanner.on{animation:zCritBannerFx .7s ease-out}
 @keyframes zWarnFx{0%{opacity:0;transform:translateX(-50%) scale(.7)}
   25%{opacity:1;transform:translateX(-50%) scale(1.1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 /* 弹壳 */
@@ -3807,6 +3952,27 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .clBanner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:9;
   font:900 24px/1 sans-serif;color:#FFFFFF;text-shadow:0 3px 0 #B81800;opacity:0;pointer-events:none}
 .clBanner.on{animation:btBannerFx .5s ease-out}
+.clComboH{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:14;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(20,10,30,.88);border:1.5px solid rgba(255,160,100,.7);
+  font:900 14px/1 sans-serif;color:#FFE0A8;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.clComboH.on{opacity:1}
+.clComboH b{color:#FFA050;font-size:16px;text-shadow:0 0 10px rgba(255,140,60,.95)}
+.clComboH.hot{border-color:rgba(255,100,40,.95);
+  box-shadow:0 0 22px rgba(255,110,50,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.clCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.clCritVig.on{animation:mCritFx .8s ease-out}
+.clCritBanner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:16;
+  font:900 36px/1 sans-serif;letter-spacing:6px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B85400,0 0 30px rgba(255,140,60,1),0 0 60px rgba(255,180,80,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.clCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.clClimber.critJump{animation:clCritJump .6s ease-out}
+@keyframes clCritJump{0%{transform:translateX(-50%) translateY(0) scale(1)}
+  35%{transform:translateX(-50%) translateY(-140px) scale(1.3);filter:brightness(2) drop-shadow(0 0 24px rgba(255,140,60,.95))}
+  100%{transform:translateX(-50%) translateY(0) scale(1)}}
 /* ============ 第 12 关 · 太空建城 ============ */
 #bdStage{position:absolute;inset:0;overflow:hidden;display:none;
   background:linear-gradient(180deg,#0A0A2A 0%,#1A1A4A 50%,#2A1A3A 100%)}
@@ -3844,6 +4010,29 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bdBanner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:9;
   font:900 24px/1 sans-serif;color:#FFFFFF;text-shadow:0 3px 0 #5A3A8A;opacity:0;pointer-events:none}
 .bdBanner.on{animation:btBannerFx .55s ease-out}
+.bdComboH{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:14;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(20,16,40,.88);border:1.5px solid rgba(255,200,100,.7);
+  font:900 14px/1 sans-serif;color:#FFE8B0;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.bdComboH.on{opacity:1}
+.bdComboH b{color:#FFC24A;font-size:16px;text-shadow:0 0 10px rgba(255,180,50,.95)}
+.bdComboH.hot{border-color:rgba(255,140,40,.95);
+  box-shadow:0 0 22px rgba(255,140,40,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.bdCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.bdCritVig.on{animation:lCritFx .8s ease-out}
+.bdCritBanner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:16;
+  font:900 36px/1 sans-serif;letter-spacing:6px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B85400,0 0 30px rgba(255,180,60,1),0 0 60px rgba(255,200,100,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.bdCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.bdB.crit{animation:bdBuild .5s cubic-bezier(.34,1.56,.64,1) both, bdCritBuild .6s ease-out .2s}
+@keyframes bdCritBuild{0%{filter:brightness(1)}
+  30%{filter:brightness(3) drop-shadow(0 0 30px rgba(255,200,100,.95))}
+  100%{filter:brightness(1)}}
+.bdStarBurst{position:absolute;z-index:16;font-size:20px;pointer-events:none;
+  animation:zBloodFx .9s ease-out forwards}
 
 /* ============ 手机端适配（html.m，由头部脚本按 UA/触摸识别） ============ */
 .m .wrap{padding:10px 8px 22px}
@@ -3955,7 +4144,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-13 18:10</div>
+  padding:2px 8px;border-radius:8px">v12-13 19:12</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4041,6 +4230,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="pmStars" id="pmStars"></div>
         <div class="pmGem" id="pmGem"><i></i><b>✦</b></div>
         <div class="pmLabel" id="pmLabel">魔法宝石 0 / 8</div>
+        <div class="pmComboH" id="pmComboH">✨ 连击 <b id="pmComboN">0</b></div>
+        <div class="pmCritVig" id="pmCritVig"></div>
+        <div class="pmCritBanner" id="pmCritBanner">魔 法 爆 发 ！</div>
       </div>
       <div class="magicCircle" id="magicCircle"></div>
       <div class="hint" id="hint"></div>
@@ -4091,6 +4283,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         </div>
         <div class="lVignette" id="lVignette"></div>
         <div class="lBanner" id="lBanner">半 月 弯 刀</div>
+        <!-- 第7关 3A升级：连击 HUD + 暴击暗角 + 剑光层 -->
+        <div class="lComboH" id="lComboH">⚔ 连击 <b id="lComboN">0</b></div>
+        <div class="lCritVig" id="lCritVig"></div>
+        <div class="lCritBanner" id="lCritBanner">绝 杀 ！</div>
+        <div class="lSlashLayer" id="lSlashLayer"></div>
       </div>
       <!-- 第 10 关 · 节奏击鼓：字母从轨道滑下，按对字母敲响鼓点 -->
       <div id="btStage">
@@ -4113,6 +4310,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="btCombo" id="btCombo"></div>
         <div class="btBanner" id="btBanner">PERFECT！</div>
         <div class="btVignette" id="btVignette"></div>
+        <div class="btCritVig" id="btCritVig"></div>
+        <div class="btCritBanner" id="btCritBanner">鼓 点 爆 发 ！</div>
+        <div class="btComboH" id="btComboH">🥁 连击 <b id="btComboN">0</b></div>
       </div>
 
       <!-- 第 11 关 · 键盘攀爬：打字跳跃，躲岩浆 -->
@@ -4124,6 +4324,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="clTop" id="clTop"></div>
         <div class="clScore" id="clScore">高度 0m</div>
         <div class="clBanner" id="clBanner">起跳！</div>
+        <div class="clComboH" id="clComboH">🔥 连击 <b id="clComboN">0</b></div>
+        <div class="clCritVig" id="clCritVig"></div>
+        <div class="clCritBanner" id="clCritBanner">跃 起 ！</div>
       </div>
 
       <!-- 第 12 关 · 太空建城：打字盖楼，点亮星空 -->
@@ -4135,6 +4338,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="bdCursor" id="bdCursor"></div>
         <div class="bdScore" id="bdScore">建筑 0</div>
         <div class="bdBanner" id="bdBanner">建造中！</div>
+        <div class="bdComboH" id="bdComboH">🏗 连击 <b id="bdComboN">0</b></div>
+        <div class="bdCritVig" id="bdCritVig"></div>
+        <div class="bdCritBanner" id="bdCritBanner">建 城 爆 发 ！</div>
       </div>
 
       <!-- 第 5 关 · 卡丁车竞速：真实赛车画面（只在 kart 关显示） -->
@@ -4169,6 +4375,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         </div>
         <div class="kScore" id="kScore">得分 0</div>
         <div class="kDriftFx" id="kDriftFx"></div>
+        <!-- 第5关 3A升级：连击 HUD + 暴击暗角 + 氮气爆发层 -->
+        <div class="kComboH" id="kComboH">🔥 连击 <b id="kComboN">0</b></div>
+        <div class="kCritVig" id="kCritVig"></div>
+        <div class="kCritBanner" id="kCritBanner">氮 气 爆 发 ！</div>
 
         <div class="kHud">
           <div class="kHudRow">
@@ -4242,6 +4452,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="bStunTag" id="bStunTag">硬 直</div>
         <div class="bWarn" id="bWarn">⚠ 暴君蓄力！</div>
         <div class="bBanner" id="bBanner">狂 暴</div>
+        <!-- 第4关 3A升级：枪口连击 HUD + 暴击暗角 + 血溅层 -->
+        <div class="bComboH" id="bComboH">🎯 连击 <b id="bComboN">0</b></div>
+        <div class="bCritVig" id="bCritVig"></div>
+        <div class="bCritBanner" id="bCritBanner">穿 甲 ！</div>
+        <div class="bBlood" id="bBlood"></div>
       </div>
       <!-- 第 1 关 · 生化来袭：真实游戏图舞台（只在 zombie 关显示） -->
       <div id="zStage" style="display:none">
@@ -4363,6 +4578,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <div class="cloud" style="top:32%;font-size:22px;animation-duration:34s;animation-delay:-8s">☁️</div>
       <div class="cloud" style="top:58%;font-size:26px;animation-duration:30s;animation-delay:-16s">☁️</div>
       <div class="goalCloud">☁️</div>
+      <!-- 第6关 3A升级：连击 HUD + 暴击暗角 + 彩纸层 -->
+      <div class="kComboH s6Combo" id="skyComboH">🎈 连击 <b id="skyComboN">0</b></div>
+      <div class="kCritVig s6Vig" id="skyCritVig"></div>
+      <div class="kCritBanner s6Banner" id="skyCritBanner">连 爆 ！</div>
+      <div class="s6Confetti" id="skyConfetti"></div>
     </div>
     <div class="skyBar" id="skyBar" style="display:none"><i></i><b></b></div>
 
@@ -4374,6 +4594,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <div class="moleHole" style="left:50%"><div class="mole" data-slot="2"></div><i class="mFront"></i></div>
       <div class="moleHole" style="left:69%"><div class="mole" data-slot="3"></div><i class="mFront"></i></div>
       <div class="moleHole" style="left:88%"><div class="mole" data-slot="4"></div><i class="mFront"></i></div>
+      <!-- 第8关 3A升级：连击 HUD + 暴击暗角 + 土屑层 -->
+      <div class="mComboH" id="mComboH">🔨 连击 <b id="mComboN">0</b></div>
+      <div class="mCritVig" id="mCritVig"></div>
+      <div class="mCritBanner" id="mCritBanner">重 锤 ！</div>
+      <div class="mDirt" id="mDirt"></div>
     </div>
 
     <div class="bigkey" id="bigkey" style="display:none"></div>
@@ -7287,7 +7512,7 @@ function startLegend(lv){
   LG.hpMax = total;
   LG.hp = LG.hpMax;
 
-  LG.on=true; LG.idx=0; LG.pv=100; LG.mp=100; LG.combo=0; LG.energy=0; LG.busy=false;
+  LG.on=true; LG.idx=0; LG.pv=100; LG.mp=100; LG.combo=0; LG.maxCombo=0; lComboRefresh(); LG.energy=0; LG.busy=false;
   LG.dodged=false; LG.atkAnim=false;
   ['lBladeFire','lFireBurst','lFlashFire'].forEach(id=>{ const e=lEl(id); if(e) e.classList.remove('on'); });
   const skBox=document.querySelector('.lSkills'); if(skBox) skBox.classList.remove('charged');
@@ -7458,6 +7683,16 @@ function lgDodge(){
   try{ sfx.whizz(); }catch(e){}
 }
 
+/* 第7关 连击刷新 */
+function lComboRefresh(){
+  const h=lEl('lComboH');
+  if(!h) return;
+  const n=lEl('lComboN');
+  if(n) n.textContent=String(LG.combo);
+  h.classList.toggle('on', LG.combo>=2);
+  h.classList.toggle('hot', LG.combo>=5);
+}
+
 function legendPress(raw){
   if(!LG.on) return;          /* 只在过关/倒地时停手，普通挥刀动画不挡按键 */
   const k=String(raw).toLowerCase();
@@ -7465,10 +7700,39 @@ function legendPress(raw){
   if(!want) return;
   if(k===want){
     LG.combo++;
+    if(LG.combo>LG.maxCombo) LG.maxCombo=LG.combo;
+    lComboRefresh();
+    /* 暴击：连击达 5/10/15 触发绝杀剑光 */
+    const critLevel = (LG.combo % 5 === 0 && LG.combo >= 5) ? Math.min(3, Math.floor(LG.combo/5)) : 0;
+    if(critLevel){
+      const vg=lEl('lCritVig');
+      vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+      const cb=lEl('lCritBanner');
+      cb.textContent = critLevel>=2 ? '绝 杀 三 连 ！' : '绝 杀 ！';
+      cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+      const st=lEl('lStage');
+      st.classList.remove('critical'); void st.offsetWidth; st.classList.add('critical');
+      setTimeout(()=>st.classList.remove('critical'), 700);
+      /* 剑光层撒剑气 */
+      const sl=lEl('lSlashLayer');
+      if(sl){
+        const ems=['⚔','✨','💫','⚡'];
+        for(let i=0;i<(critLevel>=2?16:10);i++){
+          const c=document.createElement('i');
+          c.textContent=ems[i%ems.length];
+          c.style.left=(20+Math.random()*60)+'%';
+          c.style.top=(20+Math.random()*50)+'%';
+          c.style.setProperty('--dx', ((Math.random()-.5)*180)+'px');
+          c.style.setProperty('--dy', ((Math.random()-.5)*180)+'px');
+          sl.appendChild(c); setTimeout(()=>c.remove(), 720);
+        }
+      }
+      try{ sfx.ult(); }catch(e){ try{ sfx.metalBoom(); }catch(e2){} }
+    }
     if(LG.scratching && performance.now() >= LG.noBreakUntil) lgInterrupt();
     lStrike(true);
   }
-  else { G.perfect=false; LG.combo=0; lRefresh(); lStrike(false); }
+  else { G.perfect=false; LG.combo=0; lComboRefresh(); lRefresh(); lStrike(false); }
 }
 
 function lStrike(hit){
@@ -7678,7 +7942,7 @@ const BEAT = {
   gems:[], nextSpawn:0, need:30, keys:[], stage:null
 };
 function startBeat(lv){
-  BEAT.on=true; BEAT.score=0; BEAT.combo=0; BEAT.maxCombo=0; BEAT.idx=0;
+  BEAT.on=true; BEAT.score=0; BEAT.combo=0; BEAT.maxCombo=0; beatComboRefresh(); BEAT.idx=0;
   BEAT.need = lv.need || 30;
   BEAT.keys = (lv.keys||['z','x','c','v','b','n','m']).slice();
   BEAT.gems=[]; BEAT.nextSpawn=performance.now()+500;
@@ -7721,6 +7985,16 @@ function beatLoop(now){
   const cb=document.getElementById('btCombo');
   if(cb){ cb.textContent='🔥 连击 '+BEAT.combo; cb.classList.toggle('on', BEAT.combo>=3); }
 }
+/* 第10关 连击刷新 */
+function beatComboRefresh(){
+  const h=document.getElementById('btComboH');
+  if(!h) return;
+  const n=document.getElementById('btComboN');
+  if(n) n.textContent=String(BEAT.combo);
+  h.classList.toggle('on', BEAT.combo>=2);
+  h.classList.toggle('hot', BEAT.combo>=5);
+}
+
 function beatPress(k){
   if(!BEAT.on) return;
   k=String(k).toLowerCase();
@@ -7729,6 +8003,7 @@ function beatPress(k){
     const perfect = Math.abs(gem.top-280)<55;
     BEAT.combo++; BEAT.idx++;
     if(BEAT.combo>BEAT.maxCombo) BEAT.maxCombo=BEAT.combo;
+    beatComboRefresh();
     gem.el.className='btGem hit';
     setTimeout(()=>gem.el.remove(), 300);
     BEAT.gems = BEAT.gems.filter(x=>x!==gem);
@@ -7737,12 +8012,34 @@ function beatPress(k){
     const banner=document.getElementById('btBanner');
     banner.textContent=perfect?'PERFECT！':'GOOD！';
     banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
-    try{ sfx.good(BEAT.combo); }catch(e){}
+    /* 暴击：连击达 5/10/15 触发鼓点大爆发 */
+    const critLevel = (BEAT.combo % 5 === 0 && BEAT.combo >= 5) ? Math.min(3, Math.floor(BEAT.combo/5)) : 0;
+    if(critLevel){
+      const vg=document.getElementById('btCritVig');
+      if(vg){ vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on'); }
+      const cb=document.getElementById('btCritBanner');
+      if(cb){ cb.textContent = critLevel>=2 ? '鼓 点 狂 潮 ！' : '鼓 点 爆 发 ！';
+              cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on'); }
+      const st=document.getElementById('btStage');
+      if(st){ st.classList.remove('critical'); void st.offsetWidth; st.classList.add('critical');
+              setTimeout(()=>st.classList.remove('critical'), 700); }
+      /* 鼓面大爆发 */
+      const dr=drum.getBoundingClientRect();
+      FX.ring(dr.left+dr.width/2, dr.top+dr.height/2,
+        {r0:20,r1:200,life:.65,color:'rgba(255,200,80,.95)',width:7});
+      FX.burst(dr.left+dr.width/2, dr.top+dr.height/2, 28,
+        {speed:420,speed2:90,arc:Math.PI*2,g:300,drag:.92,life:.8,size:4.5,
+         colors:['#FFFFFF','#FFD24A','#FF8A2B','#FF4A10','#FFFFFF']});
+      try{ sfx.ult(); }catch(e){ try{ sfx.good(BEAT.combo); }catch(e2){} }
+    } else {
+      try{ sfx.good(BEAT.combo); }catch(e){}
+    }
     try{
       const r=gem.el.getBoundingClientRect();
-      FX.burst(r.left+r.width/2, r.top+r.height/2, 14,
-        {speed:280,speed2:60,arc:Math.PI*2,g:340,drag:.9,life:.55,size:3.2,
-         colors:['#FFF6C0','#FFD24A','#FF8A2B','#FFFFFF']});
+      FX.burst(r.left+r.width/2, r.top+r.height/2, critLevel?24:14,
+        {speed:critLevel?380:280,speed2:critLevel?80:60,arc:Math.PI*2,g:340,drag:.9,life:.55,size:critLevel?4:3.2,
+         colors:critLevel?['#FFFFFF','#FFD24A','#FF8A2B','#FF4A10','#FFFFFF']
+               :['#FFF6C0','#FFD24A','#FF8A2B','#FFFFFF']});
     }catch(e){}
     if(BEAT.idx>=BEAT.need) beatWin();
   } else {
@@ -7840,6 +8137,16 @@ function climbLoop(now){
   const sc=document.getElementById('clScore');
   if(sc) sc.textContent='高度 '+CLIMB.idx+'m / '+CLIMB.need+'m';
 }
+/* 第11关 连击刷新 */
+function climbComboRefresh(){
+  const h=document.getElementById('clComboH');
+  if(!h) return;
+  const n=document.getElementById('clComboN');
+  if(n) n.textContent=String(CLIMB.combo);
+  h.classList.toggle('on', CLIMB.combo>=2);
+  h.classList.toggle('hot', CLIMB.combo>=5);
+}
+
 function climbPress(k){
   if(!CLIMB.on) return;
   k=String(k).toLowerCase();
@@ -7855,14 +8162,40 @@ function climbPress(k){
     const banner=document.getElementById('clBanner');
     banner.textContent='起跳！+'+CLIMB.idx;
     banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
-    try{ sfx.good(CLIMB.combo); }catch(e){}
-    try{ FX.burst(c.el.getBoundingClientRect().left+28, c.el.getBoundingClientRect().top, 12,
-      {speed:260,speed2:50,arc:Math.PI*2,g:300,drag:.9,life:.5,size:3,
-       colors:['#FFD36E','#FF8FB1','#FFFFFF']}); }catch(e){}
+    /* 暴击：连击达 5/10/15 触发大跳跃 + 岩浆炸开 */
+    const critLevel = (CLIMB.combo % 5 === 0 && CLIMB.combo >= 5) ? Math.min(3, Math.floor(CLIMB.combo/5)) : 0;
+    if(critLevel){
+      const vg=document.getElementById('clCritVig');
+      if(vg){ vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on'); }
+      const cb=document.getElementById('clCritBanner');
+      if(cb){ cb.textContent = critLevel>=2 ? '超 级 跃 起 ！' : '跃 起 ！';
+              cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on'); }
+      const st=document.getElementById('clStage');
+      if(st){ st.classList.remove('critical'); void st.offsetWidth; st.classList.add('critical');
+              setTimeout(()=>st.classList.remove('critical'), 700); }
+      /* 角色大跳 */
+      const cl=document.getElementById('clClimber');
+      if(cl){ cl.classList.remove('jump','critJump'); void cl.offsetWidth; cl.classList.add('jump','critJump');
+              setTimeout(()=>cl.classList.remove('jump','critJump'), 600); }
+      /* 岩浆炸开 + 岩壁碎片 */
+      try{
+        const r=c.el.getBoundingClientRect();
+        FX.ring(r.left+r.width/2, r.top, {r0:20,r1:180,life:.6,color:'rgba(255,140,40,.9)',width:6});
+        FX.burst(r.left+r.width/2, r.top, 24,
+          {speed:380,speed2:80,arc:Math.PI*2,g:400,drag:.9,life:.7,size:4,
+           colors:['#FFD36E','#FF8A2B','#FFFFFF','#FF4A10']});
+      }catch(e){}
+      try{ sfx.ult(); }catch(e){ try{ sfx.good(CLIMB.combo); }catch(e2){} }
+    } else {
+      try{ sfx.good(CLIMB.combo); }catch(e){}
+    }
+    try{ FX.burst(c.el.getBoundingClientRect().left+28, c.el.getBoundingClientRect().top, critLevel?22:12,
+      {speed:critLevel?360:260,speed2:critLevel?70:50,arc:Math.PI*2,g:300,drag:.9,life:.5,size:critLevel?4:3,
+       colors:critLevel?['#FFD36E','#FF8FB1','#FF8A2B','#FFFFFF']:['#FFD36E','#FF8FB1','#FFFFFF']}); }catch(e){}
     c.el.remove();
     if(CLIMB.idx>=CLIMB.need) climbWin();
   } else {
-    CLIMB.combo=0;
+    CLIMB.combo=0; climbComboRefresh();
     CLIMB.lava += 40;
     const banner=document.getElementById('clBanner');
     banner.textContent='打错了！岩浆涨！';
@@ -7884,10 +8217,10 @@ function climbWin(){
    拼音词库驱动：每打对一个整词，太空星球上盖一栋楼。
    打错不盖楼、不扣命，改对后继续。盖满即毕业。
    ========================================================== */
-const BUILD = { on:false, idx:0, raf:0, stage:null };
+const BUILD = { on:false, idx:0, raf:0, stage:null, combo:0, maxCombo:0 };
 function startBuild(lv){
   pyStartPool(lv);
-  BUILD.on=true; BUILD.idx=0;
+  BUILD.on=true; BUILD.idx=0; BUILD.combo=0; BUILD.maxCombo=0; buildComboRefresh();
   BUILD.stage=document.getElementById('bdStage');
   const pr=document.querySelector('.prompt'); if(pr) pr.classList.add('kMode');
   if(BUILD.stage){ BUILD.stage.style.display='block';
@@ -7905,25 +8238,73 @@ function startBuild(lv){
   const h=document.getElementById('hint');
   if(h) h.innerHTML='打对整词＝<b>盖一栋楼</b>，把太空城市建满！';
 }
+/* 第12关 连击刷新 */
+function buildComboRefresh(){
+  const h=document.getElementById('bdComboH');
+  if(!h) return;
+  const n=document.getElementById('bdComboN');
+  if(n) n.textContent=String(BUILD.combo);
+  h.classList.toggle('on', BUILD.combo>=2);
+  h.classList.toggle('hot', BUILD.combo>=5);
+}
+
 function buildAdd(){
   if(!BUILD.on) return;
   BUILD.idx++;
+  BUILD.combo++;
+  if(BUILD.combo>BUILD.maxCombo) BUILD.maxCombo=BUILD.combo;
+  buildComboRefresh();
+  const critLevel = (BUILD.combo % 5 === 0 && BUILD.combo >= 5) ? Math.min(3, Math.floor(BUILD.combo/5)) : 0;
   const bx=document.getElementById('bdBuildings');
   if(bx){
     const b=document.createElement('div'); b.className='bdB';
+    if(critLevel) b.classList.add('crit');
     b.innerHTML='<span class="bdLight"></span>';
     bx.appendChild(b);
     /* 楼越高越小，盖到一定高度点亮灯 */
     b.style.height=(60+BUILD.idx*8)+'px';
-    if(BUILD.idx%3===0) b.classList.add('lit');
+    if(BUILD.idx%3===0 || critLevel) b.classList.add('lit');
     const sc=document.getElementById('bdScore');
     if(sc) sc.textContent='建筑 '+BUILD.idx+' 栋';
     const banner=document.getElementById('bdBanner');
-    banner.textContent='盖 楼 ！';
+    banner.textContent = critLevel ? (critLevel>=2?'城 市 大 爆 发 ！':'建 城 爆 发 ！') : '盖 楼 ！';
     banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
-    try{ sfx.good(BUILD.idx); }catch(e){}
-    try{ FX.ring(b.getBoundingClientRect().left+17,
-      b.getBoundingClientRect().top, {r0:8,r1:80,life:.5,color:'rgba(255,200,120,.9)',width:4}); }catch(e){}
+    /* 暴击：暗角 + 横幅 + 星空大爆发 */
+    if(critLevel){
+      const vg=document.getElementById('bdCritVig');
+      if(vg){ vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on'); }
+      const cb=document.getElementById('bdCritBanner');
+      if(cb){ cb.textContent = critLevel>=2 ? '星 空 建 城 ！' : '建 城 爆 发 ！';
+              cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on'); }
+      const st=document.getElementById('bdStage');
+      if(st){ st.classList.remove('critical'); void st.offsetWidth; st.classList.add('critical');
+              setTimeout(()=>st.classList.remove('critical'), 700); }
+      try{
+        const r=b.getBoundingClientRect();
+        FX.ring(r.left+17, r.top, {r0:20,r1:200,life:.7,color:'rgba(255,220,120,.95)',width:7});
+        FX.burst(r.left+17, r.top, 26,
+          {speed:400,speed2:80,arc:Math.PI*2,g:200,drag:.92,life:.9,size:5,
+           colors:['#FFFFFF','#FFE066','#FFD24A','#C4A9FF','#6FB6FF']});
+        /* 星空彩纸 */
+        const st2=document.getElementById('bdStage');
+        const ems=['⭐','✨','💫','🎉','🌟'];
+        for(let i=0;i<(critLevel>=2?20:12);i++){
+          const c=document.createElement('div');
+          c.className='bdStarBurst';
+          c.textContent=ems[i%ems.length];
+          c.style.left=(Math.random()*100)+'%';
+          c.style.top=(Math.random()*50)+'%';
+          c.style.setProperty('--dx', ((Math.random()-.5)*200)+'px');
+          c.style.setProperty('--dy', ((Math.random()-.5)*200)+'px');
+          st2.appendChild(c); setTimeout(()=>c.remove(), 900);
+        }
+      }catch(e){}
+      try{ sfx.ult(); }catch(e){ try{ sfx.good(BUILD.idx); }catch(e2){} }
+    } else {
+      try{ sfx.good(BUILD.idx); }catch(e){}
+      try{ FX.ring(b.getBoundingClientRect().left+17,
+        b.getBoundingClientRect().top, {r0:8,r1:80,life:.5,color:'rgba(255,200,120,.9)',width:4}); }catch(e){}
+    }
   }
 }
 /* 在 pyPress 整词完成时挂钩盖楼 */
@@ -8266,6 +8647,30 @@ function kartLetterPulse(key){
     me.classList.add('puff'); setTimeout(()=>me.classList.remove('puff'), 120);
   }
   KART.spd = Math.min(2.5, KART.spd + 0.22);
+  /* 暴击：连击达 5/10/15 触发氮气爆发 */
+  const critLevel = (KART.combo % 5 === 0 && KART.combo >= 5) ? Math.min(3, Math.floor(KART.combo/5)) : 0;
+  if(critLevel){
+    const vg=kEl('kCritVig');
+    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+    const cb=kEl('kCritBanner');
+    cb.textContent = critLevel>=2 ? '氮 气 超 爆 ！' : '氮 气 爆 发 ！';
+    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+    KART.boostUntil = performance.now()+(critLevel>=2?1600:1200);
+    KART.spd = Math.min(3.2, KART.spd + 0.5*critLevel);
+    /* 车身大前冲 + 大尾焰 */
+    const me=kEl('kMe');
+    if(me){ me.classList.remove('boost','crit'); void me.offsetWidth; me.classList.add('boost','crit');
+            setTimeout(()=>me.classList.remove('boost','crit'), 1000); }
+    try{
+      const sr=st.getBoundingClientRect(), mr=me.getBoundingClientRect();
+      FX.ring(mr.right-sr.left, mr.top+mr.height*.62-sr.top,
+        {r0:20,r1:240,life:.65,color:'rgba(255,180,60,.95)',width:7});
+      FX.burst(mr.right-sr.left, mr.top+mr.height*.62-sr.top, 28,
+        {speed:420,speed2:90,arc:Math.PI*2,g:200,drag:.92,life:.8,size:4.5,
+         colors:['#FFFFFF','#FFD24A','#FF8A2B','#FF4A10','#FFFFFF']});
+    }catch(e){}
+    try{ sfx.ult(); }catch(e){ try{ sfx.pop(); }catch(e2){} }
+  }
   /* 连满 8 发：小氮气 */
   if(KART.combo>0 && KART.combo%8===0){
     KART.boostUntil = performance.now()+650;
@@ -8278,6 +8683,7 @@ function kartLetterPulse(key){
 /* ============ 打错：撞向右侧护栏（火花+震屏+减速），3 次退赛 ============ */
 function kartCrash(reason){
   if(!KART.on) return;
+  KART.combo=0; kartComboRefresh();
   if(KART.event){ KART.event.el && KART.event.el.remove(); kartEventClear(); }
   KART.combo=0; kartComboRefresh();
   KART.crashes++;
@@ -8445,6 +8851,7 @@ function kartLose(){
    ========================================================== */
 const CFB = {
   on:false, hp:1000, hpMax:1000, perLetter:18, wordCrit:18, pv:160,
+  combo:0, maxCombo:0,
   raf:0, last:0, rage:18, stun:0, pressing:0, enraged:false, warned:false, flying:false, dodged:false, strikeT:0, noBreakUntil:0,
   scratching:false, scratchTimers:[],
   shots:0, hits:0, words:0, interrupts:0, aim:{x:0,y:0}, emberAt:0, frame:0
@@ -8755,12 +9162,28 @@ function cfbImpact(x, y, dmg, crit){
 }
 
 /* ============ 敲对一个字母 = 开一枪 ============ */
+/* 第4关 连击刷新 */
+function cfbComboRefresh(){
+  const h=cfbEl('bComboH');
+  if(!h) return;
+  const n=cfbEl('bComboN');
+  if(n) n.textContent=String(CFB.combo);
+  h.classList.toggle('on', CFB.combo>=2);
+  h.classList.toggle('hot', CFB.combo>=5);
+}
+
 function cfbLetterHit(){
   if(!CFB.on) return;
   CFB.shots++;
   CFB.hits++;
+  /* 连击 + 暴击：连击越高伤害加成越高 */
+  CFB.combo++;
+  if(CFB.combo>CFB.maxCombo) CFB.maxCombo=CFB.combo;
+  cfbComboRefresh();
+  const comboBonus = Math.min(1.6, 1 + CFB.combo*0.05);
+  const critLevel = (CFB.combo % 5 === 0 && CFB.combo >= 5) ? Math.min(3, Math.floor(CFB.combo/5)) : 0;
   /* 硬直期伤害加成：压制成功就该猛打 */
-  const dmg = CFB.perLetter * (CFB.stun>0 ? 1.35 : 1);
+  const dmg = Math.round(CFB.perLetter * (CFB.stun>0 ? 1.35 : 1) * comboBonus * (critLevel ? 2 : 1));
   CFB.hp = Math.max(1, CFB.hp - dmg);   /* 留 1 点，由整词暴击补刀 */
   /* 平时子弹能压怒气；一旦它开始憋大招（怒气≥65）就不吃了 —— 只能打完这个词打断 */
   if(CFB.stun <= 0 && CFB.rage < 65){
@@ -8768,6 +9191,32 @@ function cfbLetterHit(){
   }
   cfbRefresh();
   cfbShotFx(true);
+  /* 暴击：穿甲暗角 + 横幅 + 血溅 */
+  if(critLevel){
+    const vg=cfbEl('bCritVig');
+    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+    const cb=cfbEl('bCritBanner');
+    cb.textContent = critLevel>=2 ? '重 穿 甲 ！' : '穿 甲 ！';
+    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+    const st=cfbEl('bStage');
+    st.classList.remove('critical'); void st.offsetWidth; st.classList.add('critical');
+    setTimeout(()=>st.classList.remove('critical'), 700);
+    try{ sfx.ult(); }catch(e){ try{ sfx.shoot(); }catch(e2){} }
+    try{
+      const br=cfbEl('bBoss').getBoundingClientRect(), sr=st.getBoundingClientRect();
+      const bx=br.left-sr.left+br.width/2, by=br.top-sr.top+br.height*.4;
+      const bl=cfbEl('bBlood');
+      if(bl){ for(let i=0;i<14;i++){
+        const b=document.createElement('i');
+        b.style.left=(bx+Math.random()*40-20)+'px';
+        b.style.top=(by+Math.random()*40-20)+'px';
+        b.style.setProperty('--dx', ((Math.random()-.5)*140)+'px');
+        b.style.setProperty('--dy', ((Math.random()-.5)*140)+'px');
+        bl.appendChild(b); setTimeout(()=>b.remove(), 720);
+      } }
+      FX.ring(sr.left+bx, sr.top+by, {r0:14,r1:180,life:.6,color:'rgba(255,120,40,.9)',width:6});
+    }catch(e){}
+  }
   /* BOSS 轻微后仰 */
   const bw=cfbEl('bBossWrap');
   if(bw){ bw.classList.remove('hit'); void bw.offsetWidth; bw.classList.add('hit'); }
@@ -9102,7 +9551,7 @@ function pyMagicHide(){
   document.querySelectorAll('.pmConfetti').forEach(e=>e.remove());
 }
 function pyMagicStart(){
-  PM.on=true; PM.done=0; PM.combo=0; PM.maxCombo=0;
+  PM.on=true; PM.done=0; PM.combo=0; PM.maxCombo=0; pmComboRefresh();
   PM.total=Math.max(1,(PY.list||[]).length);
   const box=pmEl('pyMagic'); if(box) box.classList.add('on');
   const stars=pmEl('pmStars');
@@ -9138,6 +9587,16 @@ function pyMagicMiss(){
   if(h) h.innerHTML='<b style="color:#FF6B6B">宝石裂了一下…</b> 重新连击攒能量';
   pyMagicLabel();
 }
+/* 第9关 连击刷新 */
+function pmComboRefresh(){
+  const h=pmEl('pmComboH');
+  if(!h) return;
+  const n=pmEl('pmComboN');
+  if(n) n.textContent=String(PM.combo);
+  h.classList.toggle('on', PM.combo>=2);
+  h.classList.toggle('hot', PM.combo>=5);
+}
+
 function pyMagicWord(){
   if(!pmIsWord()) return;
   PM.done++; PM.combo++;
@@ -9163,6 +9622,25 @@ function pyMagicWord(){
       {r0:12,r1:120,life:.5,color:'rgba(190,150,255,.85)',width:5});
   }catch(e){}
   pyMagicLabel();
+  /* 暴击：连击达 5/10/15 触发魔法爆发暗角 */
+  const critLevel = (PM.combo % 5 === 0 && PM.combo >= 5) ? Math.min(3, Math.floor(PM.combo/5)) : 0;
+  if(critLevel){
+    const vg=pmEl('pmCritVig');
+    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+    const cb=pmEl('pmCritBanner');
+    cb.textContent = critLevel>=2 ? '魔 法 超 爆 发 ！' : '魔 法 爆 发 ！';
+    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+    /* 宝石大爆发 */
+    try{
+      const g=gem.getBoundingClientRect();
+      FX.ring(g.left+g.width/2, g.top+g.height/2,
+        {r0:20,r1:220,life:.75,color:'rgba(180,140,255,.95)',width:8});
+      FX.burst(g.left+g.width/2, g.top+g.height/2, 30,
+        {speed:380,speed2:80,arc:Math.PI*2,g:200,drag:.92,life:.9,size:5,
+         colors:['#FFFFFF','#C4A9FF','#FFD86E','#FF8FB1','#6FB6FF']});
+    }catch(e){}
+    try{ sfx.ult(); }catch(e){ try{ sfx.win(); }catch(e2){} }
+  }
   if(PM.combo>0 && PM.combo%3===0) pyMagicBurst();
 }
 function pyMagicBurst(){
@@ -10794,6 +11272,16 @@ function moleLoop(){
 }
 
 /* 敲地鼠 */
+/* 第8关 连击刷新 */
+function moleComboRefresh(){
+  const h=document.getElementById('mComboH');
+  if(!h) return;
+  const n=document.getElementById('mComboN');
+  if(n) n.textContent=String(MO.combo);
+  h.classList.toggle('on', MO.combo>=2);
+  h.classList.toggle('hot', MO.combo>=5);
+}
+
 function moleHit(raw){
   if(!MO.alive || !G.lvl || G.lvl.mode!=='mole') return;
   const key = String(raw).toLowerCase();
@@ -10807,7 +11295,8 @@ function moleHit(raw){
   }
 
   if(!target){
-    /* 敲空了：只记一次失误 + 温和提示，永不判负重来 */
+    /* 敲空了：只记一次失误 + 温和提示，永不判负重来，连击清零 */
+    MO.combo=0; moleComboRefresh();
     sfx.bad();
     bumpCombo(false, key);
     loseMoleLife();
@@ -10820,9 +11309,37 @@ function moleHit(raw){
   target.el.classList.add('hit');
   if(target.lucky){ sfx.star(); sfx.good(4); }
   else { sfx.pop(); sfx.good(MO.hits % 6); }
+  /* 连击 + 暴击：连击越高锤子越重 */
+  MO.combo++;
+  if(MO.combo>MO.maxCombo) MO.maxCombo=MO.combo;
+  moleComboRefresh();
+  const critLevel = (MO.combo % 5 === 0 && MO.combo >= 5) ? Math.min(3, Math.floor(MO.combo/5)) : 0;
   bumpCombo(true);
   MO.hits++;
   MO.needKill--;
+  /* 暴击：暗角 + 横幅 + 土屑飞溅 */
+  if(critLevel){
+    const vg=document.getElementById('mCritVig');
+    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+    const cb=document.getElementById('mCritBanner');
+    cb.textContent = critLevel>=2 ? '重 锤 连 击 ！' : '重 锤 ！';
+    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+    const fd=document.getElementById('field');
+    if(fd){ fd.classList.remove('critical'); void fd.offsetWidth; fd.classList.add('critical');
+            setTimeout(()=>fd.classList.remove('critical'), 700); }
+    const dt=document.getElementById('mDirt');
+    if(dt){ for(let i=0;i<(critLevel>=2?14:8);i++){
+      const c=document.createElement('i');
+      c.textContent='🪨';
+      const r=target.el.getBoundingClientRect(), fr=fd.getBoundingClientRect();
+      c.style.left=(r.left-fr.left+r.width/2+Math.random()*40-20)+'px';
+      c.style.top=(r.top-fr.top+Math.random()*20)+'px';
+      c.style.setProperty('--dx', ((Math.random()-.5)*160)+'px');
+      c.style.setProperty('--dy', (-(40+Math.random()*100))+'px');
+      dt.appendChild(c); setTimeout(()=>c.remove(), 800);
+    } }
+    try{ sfx.ult(); }catch(e){ try{ sfx.boom(); }catch(e2){} }
+  }
   spawnMoleStars(target.el);
   spawnHammer(target.el);
   /* Canvas：地鼠被敲 —— 土块炸开 + 金环 + 飘分（统一打击语言） */
@@ -11036,6 +11553,16 @@ function balloonLoop(ts){
 }
 
 /* 戳爆气球 */
+/* 第6关 连击刷新 */
+function balloonComboRefresh(){
+  const h=document.getElementById('skyComboH');
+  if(!h) return;
+  const n=document.getElementById('skyComboN');
+  if(n) n.textContent=String(K.combo);
+  h.classList.toggle('on', K.combo>=2);
+  h.classList.toggle('hot', K.combo>=5);
+}
+
 function balloonPop(raw){
   if(!K.alive || !G.lvl || G.lvl.mode!=='balloon') return;
   const key = String(raw).toLowerCase();
@@ -11048,6 +11575,7 @@ function balloonPop(raw){
     if(t < bestTop){ bestTop = t; best = b; }
   }
   if(!best){
+    K.combo=0; balloonComboRefresh();
     sfx.bad();
     bumpCombo(false, key);
     loseSkyLife();
@@ -11055,12 +11583,43 @@ function balloonPop(raw){
   }
   best.dead = true;
   best.el.classList.add('hit');
+  /* 连击 + 暴击：连击越高气球炸得越绚烂 */
+  K.combo++;
+  if(K.combo>K.maxCombo) K.maxCombo=K.combo;
+  balloonComboRefresh();
+  const critLevel = (K.combo % 5 === 0 && K.combo >= 5) ? Math.min(3, Math.floor(K.combo/5)) : 0;
   sfx.pop();
   sfx.good(K.got % 6);
   bumpCombo(true);
   K.hits++;
   K.got++;
   K.needKill--;
+  /* 暴击：暗角 + 横幅 + 彩纸雨 */
+  if(critLevel){
+    const vg=document.getElementById('skyCritVig');
+    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+    const cb=document.getElementById('skyCritBanner');
+    cb.textContent = critLevel>=2 ? '连 爆 盛 宴 ！' : '连 爆 ！';
+    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+    const sky=document.getElementById('sky');
+    if(sky){ sky.classList.remove('critical'); void sky.offsetWidth; sky.classList.add('critical');
+            setTimeout(()=>sky.classList.remove('critical'), 700); }
+    /* 彩纸雨 */
+    const cf=document.getElementById('skyConfetti');
+    if(cf){
+      const ems=['🎈','✨','⭐','🎉','🎀','🌸'];
+      for(let i=0;i<(critLevel>=2?24:14);i++){
+        const c=document.createElement('i');
+        c.textContent=ems[i%ems.length];
+        c.style.left=(Math.random()*100)+'%';
+        c.style.top=(Math.random()*40)+'%';
+        c.style.setProperty('--dx', ((Math.random()-.5)*200)+'px');
+        c.style.setProperty('--dy', (80+Math.random()*120)+'px');
+        cf.appendChild(c); setTimeout(()=>c.remove(), 900);
+      }
+    }
+    try{ sfx.ult(); }catch(e){ try{ sfx.win(); }catch(e2){} }
+  }
   spawnSkyBurst(best.x, Math.max(20, parseFloat(best.el.style.top)||20), '💥');
   /* Canvas：气球按自己的颜色炸成橡胶碎片（统一打击语言） */
   try{
