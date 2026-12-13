@@ -1786,6 +1786,61 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 #zStage.critical::before{box-shadow:inset 0 0 90px rgba(0,0,0,.9),
   inset 0 0 140px rgba(40,10,5,.7);
   background:radial-gradient(ellipse at 50% 70%,transparent 30%,rgba(30,4,2,.8) 100%)}
+
+/* ============ 第2关 坦克战场 3A 升级 ============ */
+.tComboH{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:15;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(20,6,4,.86);border:1.5px solid rgba(255,140,60,.7);
+  font:900 14px/1 sans-serif;color:#FFE0A8;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.tComboH.on{opacity:1}
+.tComboH b{color:#FF8A2E;font-size:16px;text-shadow:0 0 10px rgba(255,120,40,.95)}
+.tComboH.hot{border-color:rgba(255,80,30,.95);
+  box-shadow:0 0 22px rgba(255,90,30,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.tCritVig{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0}
+.tCritVig.on{animation:zCritFx .8s ease-out}
+.tCritBanner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:14;
+  font:900 40px/1 sans-serif;letter-spacing:8px;color:#FFFFFF;
+  text-shadow:0 4px 0 #B81800,0 0 30px rgba(255,80,20,1),0 0 60px rgba(255,120,40,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.tCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.tDebris{position:absolute;inset:0;z-index:8;pointer-events:none}
+.tDebris i{position:absolute;font-style:normal;font-size:14px;
+  animation:zBloodFx .8s ease-out forwards}
+/* 战场电影暗角 */
+.arena::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:7;
+  box-shadow:inset 0 0 70px rgba(0,0,0,.75),inset 0 0 120px rgba(30,15,8,.5)}
+.arena.critical::after{box-shadow:inset 0 0 70px rgba(0,0,0,.88),
+  inset 0 0 130px rgba(50,15,5,.7)}
+
+/* ============ 第3关 泳池 3A 升级 ============ */
+.sComboH{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:15;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(10,10,30,.86);border:1.5px solid rgba(120,180,255,.7);
+  font:900 14px/1 sans-serif;color:#C8E4FF;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
+.sComboH.on{opacity:1}
+.sComboH b{color:#6FB6FF;font-size:16px;text-shadow:0 0 10px rgba(110,180,255,.95)}
+.sComboH.hot{border-color:rgba(80,160,255,.95);
+  box-shadow:0 0 22px rgba(80,160,255,.7),0 4px 14px rgba(0,0,0,.6);
+  animation:zComboPulse .4s ease-out}
+.sCritVig{position:absolute;inset:0;z-index:13;pointer-events:none;opacity:0}
+.sCritVig.on{animation:sCritFx .8s ease-out}
+@keyframes sCritFx{0%{opacity:0}
+  10%{opacity:1;box-shadow:inset 0 0 140px rgba(120,180,255,.85),inset 0 0 0 3px rgba(180,220,255,.9)}
+  30%{opacity:.7;box-shadow:inset 0 0 100px rgba(120,180,255,.6)}
+  100%{opacity:0;box-shadow:inset 0 0 0 rgba(120,180,255,0)}}
+.sCritBanner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:14;
+  font:900 40px/1 sans-serif;letter-spacing:8px;color:#FFFFFF;
+  text-shadow:0 4px 0 #1E5A8A,0 0 30px rgba(80,160,255,1),0 0 60px rgba(120,200,255,.8);
+  opacity:0;pointer-events:none;white-space:nowrap}
+.sCritBanner.on{animation:zCritBannerFx .7s ease-out}
+/* 泳池电影暗角 */
+.pool::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:7;
+  box-shadow:inset 0 0 70px rgba(0,20,40,.7),inset 0 0 120px rgba(20,40,70,.4)}
+.pool.critical::after{box-shadow:inset 0 0 70px rgba(0,30,60,.88),
+  inset 0 0 130px rgba(30,60,110,.7)}
 @keyframes zWarnFx{0%{opacity:0;transform:translateX(-50%) scale(.7)}
   25%{opacity:1;transform:translateX(-50%) scale(1.1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 /* 弹壳 */
@@ -3900,7 +3955,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-13 17:36</div>
+  padding:2px 8px;border-radius:8px">v12-13 18:10</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4270,6 +4325,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="barrel"></div>
         <div class="basePlate"></div>
       </div>
+      <!-- 第2关 3A 升级：连击 HUD + 暴击暗角 + 碎片层 -->
+      <div class="tComboH" id="tComboH">🔥 连击 <b id="tComboN">0</b></div>
+      <div class="tCritVig" id="tCritVig"></div>
+      <div class="tCritBanner" id="tCritBanner">爆 炸 ！</div>
+      <div class="tDebris" id="tDebris"></div>
     </div>
 
     <!-- 第 3/6 关 · 字母游泳泳池 -->
@@ -4290,6 +4350,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <div class="waterTop"></div>
       <div class="sand"><span>🏝️</span></div>
       <div class="flag" id="poolFlag" style="right:16px">🏁</div>
+      <!-- 第3关 3A 升级：连击 HUD + 暴击暗角 + 水花层 -->
+      <div class="sComboH" id="sComboH">🔥 连击 <b id="sComboN">0</b></div>
+      <div class="sCritVig" id="sCritVig"></div>
+      <div class="sCritBanner" id="sCritBanner">冲 刺 ！</div>
     </div>
 
     <!-- 第 6 关 · 字母气球升空 -->
@@ -9613,7 +9677,8 @@ const T = {
   spawnGap:0, keyset:'fj', shots:0, hits:0,
   wavesPerWave:4, needKill:4, waveKill:0,
   skins:null, lastSkin:-1,          /* 当前关造型池 / 上一辆用过的下标（避免连着重复） */
-  freezeUntil:0, emberAt:0          /* 命中停顿截止时间 / 下一撮环境火星的时间 */
+  freezeUntil:0, emberAt:0,         /* 命中停顿截止时间 / 下一撮环境火星的时间 */
+  combo:0, maxCombo:0, critT:0      /* 连击 / 最高连击 / 暴击计时 */
 };
 /* 上一帧时间戳（须在 startTank 之前声明，避免 let 暂时性死区） */
 let lastT = 0;
@@ -9638,6 +9703,7 @@ function startTank(lv){
   T.wave = 0; T.tanks = []; T.shots = 0; T.hits = 0; T.misses = 0;
   T.needKill = T.wavesPerWave; T.waveKill = 0;
   T.spawnGap = 300;
+  T.combo = 0; T.maxCombo = 0; tankComboRefresh();
   T.alive = true;
   lastT = 0;
 
@@ -9816,6 +9882,16 @@ function highlightTargets(){
   else markFinger('', false);
 }
 
+/* 坦克连击刷新 */
+function tankComboRefresh(){
+  const h=document.getElementById('tComboH');
+  if(!h) return;
+  const n=document.getElementById('tComboN');
+  if(n) n.textContent=String(T.combo);
+  h.classList.toggle('on', T.combo>=2);
+  h.classList.toggle('hot', T.combo>=5);
+}
+
 /* =========================================================
    真实炮击：从底部炮台发射炮弹，沿抛物线飞向目标，命中后爆炸
    ========================================================= */
@@ -9972,8 +10048,9 @@ function tankFire(raw){
     if(top > bestTop){ bestTop = top; best = i; }
   });
   if(best < 0){
-    /* 没打中：空放一炮（有炮声和火光），不扣心 */
+    /* 没打中：空放一炮（有炮声和火光），不扣心，连击清零 */
     G.perfect = false;
+    T.combo = 0; tankComboRefresh();
     bumpCombo(false, k);
     const m = cannonMuzzle();
     spawnMuzzleFlash(m.x, m.y);
@@ -9986,6 +10063,7 @@ function tankFire(raw){
   }
   const t = T.tanks[best];
   const top = parseFloat(t.el.style.top) || 0;
+  /* 连击在命中回调里累计（打偏不发射炮弹，不会误清零） */
   bumpCombo(true);
   const tx = t.x + 17;          /* 坦克宽约 34，取中心 */
   const ty = top + 17;
@@ -10001,8 +10079,25 @@ function tankFire(raw){
   fireShell(tx, ty, ()=>{
     T.hits++;
     T.waveKill = (T.waveKill||0) + 1;
+    /* 连击 + 暴击系统（炮弹命中才累计） */
+    T.combo++;
+    if(T.combo>T.maxCombo) T.maxCombo=T.combo;
+    tankComboRefresh();
+    const critLevel = (T.combo % 5 === 0 && T.combo >= 5) ? Math.min(3, Math.floor(T.combo/5)) : 0;
+    /* 暴击：暗角 + 横幅 + 震屏 */
+    if(critLevel){
+      const vg=document.getElementById('tCritVig');
+      vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+      const cb=document.getElementById('tCritBanner');
+      cb.textContent = critLevel>=2 ? '大 爆 炸 ！' : '爆 炸 ！';
+      cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+      const arena=document.getElementById('arena');
+      arena.classList.remove('critical'); void arena.offsetWidth; arena.classList.add('critical');
+      setTimeout(()=>arena.classList.remove('critical'), 700);
+      try{ sfx.ult(); }catch(e){ try{ sfx.boom(); }catch(e2){} }
+    }
     spawnHitBlast(tx, ty);
-    spawnSparks(t.x, top+18, t.skin);
+    spawnSparks(t.x, top+18, t.skin, critLevel);
     /* 三连击等里程碑由 bumpCombo 统一触发，这里不重复调 */
     fairyDustKey(k, 6);
     t.el.remove();
@@ -10028,17 +10123,19 @@ function tankFire(raw){
 }
 
 /* 击毁特效：碎片用被击毁车辆自己的造型 + 主题色，每辆车炸开都不一样 */
-function spawnSparks(x,y,skin){
+function spawnSparks(x,y,skin,critLevel){
   const arena = document.getElementById('arena');
   const emo = skin ? [skin.em, skin.em, '💥', '✨', '⭐']
                    : ['💥','✨','⭐','🎯'];
   const col = skin ? skin.c : '#FFC94A';
+  const n = critLevel ? 28 : 16;
   /* Canvas：按造型主题色喷一圈碎片（看得见的"这辆车炸了"） */
   const v = toView(arena, x, y);
-  FX.burst(v.x, v.y, 16, { speed:300, speed2:60, arc:Math.PI*2, g:700, drag:.9,
-    life:.95, size:7, type:'shard', colors:[col, '#FFE7A8', '#FFFFFF', col] });
-  FX.ring(v.x, v.y, { r0:5, r1:70, life:.4, color:'rgba(255,255,255,.8)', width:3 });
-  for(let i=0;i<4;i++){
+  FX.burst(v.x, v.y, n, { speed:critLevel?380:300, speed2:critLevel?80:60, arc:Math.PI*2, g:700, drag:.9,
+    life:critLevel?1.1:.95, size:critLevel?8:7, type:'shard', colors:[col, '#FFE7A8', '#FFFFFF', col] });
+  FX.ring(v.x, v.y, { r0:critLevel?10:5, r1:critLevel?110:70, life:.4,
+    color:'rgba(255,255,255,.8)', width:critLevel?5:3 });
+  for(let i=0;i<(critLevel?8:4);i++){
     const s = document.createElement('div');
     s.className = 'spark';
     s.textContent = emo[i % emo.length];
@@ -10046,7 +10143,20 @@ function spawnSparks(x,y,skin){
     s.style.top  = (y + (Math.random()*22-11)) + 'px';
     s.style.setProperty('--sc', col);
     arena.appendChild(s);
-    setTimeout(()=>s.remove(), 600);
+    setTimeout(()=>s.remove(), critLevel?800:600);
+  }
+  /* 暴击：碎片层撒大碎片 */
+  if(critLevel){
+    const db=document.getElementById('tDebris');
+    if(db){ for(let i=0;i<12;i++){
+      const d=document.createElement('i');
+      d.textContent='💥';
+      d.style.left=(x+Math.random()*50-25)+'px';
+      d.style.top=(y+Math.random()*30-15)+'px';
+      d.style.setProperty('--dx', ((Math.random()-.5)*160)+'px');
+      d.style.setProperty('--dy', ((Math.random()-.5)*160)+'px');
+      db.appendChild(d); setTimeout(()=>d.remove(), 800);
+    } }
   }
 }
 function spawnLeak(x,y){
@@ -10066,6 +10176,7 @@ function finishWaveAll(){
   const acc = T.shots ? Math.round(T.hits / T.shots * 100) : 100;
   /* 全命中（零漏车）才算全对 */
   const perfect = acc === 100 && T.misses === 0;
+  T.combo = 0; tankComboRefresh();
   G.perfect = perfect;
   G.fastest = 1;   /* 满足"闪电"贴纸的快节奏条件 */
   /* 记录日志 */
@@ -10296,6 +10407,7 @@ function startSwim(lv){
   W.lives   = lv.lives || 3;
   W.missMax = lv.misses || 3;
   W.step = 0; W.gates = []; W.misses = 0; W.shots = 0; W.hits = 0;
+  W.combo = 0; W.maxCombo = 0; swimComboRefresh();
   W.startedAt = Date.now();
   W.alive = true;
   W.swim = null; W.facing = 1;
@@ -11161,6 +11273,16 @@ function spawnSwimMote(){
 }
 
 /* 按键：与当前路标的字母比对 */
+/* 游泳连击刷新 */
+function swimComboRefresh(){
+  const h=document.getElementById('sComboH');
+  if(!h) return;
+  const n=document.getElementById('sComboN');
+  if(n) n.textContent=String(W.combo);
+  h.classList.toggle('on', W.combo>=2);
+  h.classList.toggle('hot', W.combo>=5);
+}
+
 function swimPress(raw){
   if(!W.alive) return;
   const k = String(raw).toLowerCase();
@@ -11179,6 +11301,7 @@ function swimPress(raw){
        按错一个键就整关重游太重了，8 岁孩子需要容错；
        失误只影响最终星级（零失误才满星）。 */
     W.misses++;
+    W.combo = 0; swimComboRefresh();
     G.perfect = false;
     sfx.bad();
     bumpCombo(false, cur.ch);
@@ -11200,9 +11323,14 @@ function swimPress(raw){
     return;
   }
 
-  /* ===== 叶罗丽玩法：按对 = 向上浮一截 + 专属水花 ===== */
+  /* ===== 叶罗丽玩法：按对 = 向上浮一截 + 专属水花 + 连击暴击 ===== */
   W.hits++;
   W.step++;
+  W.combo++;
+  if(W.combo>W.maxCombo) W.maxCombo=W.combo;
+  swimComboRefresh();
+  const comboBonus = Math.min(1.6, 1 + W.combo*0.05);
+  const critLevel = (W.combo % 5 === 0 && W.combo >= 5) ? Math.min(3, Math.floor(W.combo/5)) : 0;
   bumpCombo(true);
   cur.done = true;
   cur.el.classList.remove('cur');
@@ -11245,6 +11373,31 @@ function swimPress(raw){
     /* 5) 每 3 连击在她头顶飘一次字 */
     if(W.step % 3 === 0) FX.pop(fv.x, fv.y-52, W.step + ' 连击！', '#E0508C', 23);
   }catch(e){}
+  /* 5b) 暴击：蓝白暗角 + 横幅 + 震屏 */
+  if(critLevel){
+    const vg=document.getElementById('sCritVig');
+    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
+    const cb=document.getElementById('sCritBanner');
+    cb.textContent = critLevel>=2 ? '激 进 冲 刺 ！' : '冲 刺 ！';
+    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
+    const pool2=document.getElementById('pool');
+    pool2.classList.remove('critical'); void pool2.offsetWidth; pool2.classList.add('critical');
+    setTimeout(()=>pool2.classList.remove('critical'), 700);
+    try{ sfx.ult(); }catch(e){ try{ sfx.splash(); }catch(e2){} }
+    /* 暴击时额外大水花 + 气泡 */
+    try{
+      const pool3=document.getElementById('pool');
+      const fv2=toView(pool3, W.curX + 30, W.curY + 26);
+      FX.splash(fv2.x, fv2.y, { size:3.0 });
+      for(let i=0;i<30;i++){
+        FX.p({ x:fv2.x+(Math.random()-.5)*80, y:fv2.y+16+Math.random()*30,
+          vx:(Math.random()-.5)*100, vy:-220-Math.random()*280, g:-50, drag:.99,
+          life:.8+Math.random()*.8, size:3+Math.random()*5,
+          color: i%2===0 ? 'rgba(180,220,255,.95)' : 'rgba(255,255,255,.9)', type:'dot' });
+      }
+    }catch(e){}
+  }
+
   /* 6) 角色做一次「大力划水」动作 */
   if(W.fish){
     W.fish.classList.remove('stroke'); void W.fish.offsetWidth; W.fish.classList.add('stroke');
