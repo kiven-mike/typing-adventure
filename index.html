@@ -3621,6 +3621,130 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .m .kObs{font-size:36px;width:54px;height:54px;margin-left:-27px}
 .m .kScore{top:104px}
 
+/* ============ 第 10 关 · 节奏击鼓 ============ */
+#btStage{position:absolute;inset:0;overflow:hidden;display:none;
+  background:radial-gradient(ellipse at 50% 120%,#3A1E5E 0%,#170C2B 60%,#0A0616 100%)}
+.btBg{position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 55%,rgba(255,120,30,.12) 100%)}
+.btGlow{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:70%;height:46%;border-radius:50% 50% 0 0;
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,150,40,.4),transparent 70%)}
+.btTracks{position:absolute;left:0;right:0;top:0;height:76%;display:flex;justify-content:space-around;padding:0 4%}
+.btTrack{position:relative;flex:1;margin:0 2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.08));
+  border-radius:8px;border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.btTrack::after{content:attr(data-k);position:absolute;left:50%;top:8px;transform:translateX(-50%);
+  font:800 14px/1 Consolas,monospace;color:rgba(255,255,255,.25);
+  letter-spacing:2px;pointer-events:none}
+.btGem{position:absolute;left:50%;top:-34px;transform:translateX(-50%);
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(160deg,#FFE9A0,#FFC24A 45%,#FF8A1E 80%);
+  box-shadow:0 0 14px rgba(255,190,80,.9),inset 0 0 8px rgba(255,255,255,.5);
+  display:flex;align-items:center;justify-content:center;
+  font:900 15px/1 Consolas,monospace;color:#5A2E00;will-change:top}
+.btGem.hit{animation:btHit .3s ease-out forwards}
+@keyframes btHit{0%{transform:translateX(-50%) scale(1);opacity:1}
+  40%{transform:translateX(-50%) scale(1.7) rotate(20deg);opacity:1;filter:brightness(2.2)}
+  100%{transform:translateX(-50%) scale(.4) rotate(60deg);opacity:0}}
+.btJudge{position:absolute;left:0;right:0;bottom:14%;z-index:5}
+.btJudgeLine{position:absolute;left:4%;right:4%;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,#FFD24A 30%,#FFFFFF 50%,#FFD24A 70%,transparent);
+  box-shadow:0 0 12px rgba(255,200,80,.9)}
+.btDrum{position:absolute;left:50%;top:-10px;transform:translateX(-50%);
+  width:72px;height:52px;border-radius:10px 10px 40% 40%;
+  background:linear-gradient(160deg,#7B4A2E,#4A2A14 55%,#2A1A0C);
+  border:2px solid #8B5A2A;box-shadow:0 6px 14px rgba(0,0,0,.6);
+  display:flex;align-items:center;justify-content:center}
+.btDrum::after{content:'🥁';font-size:26px}
+.btDrum.hit{animation:btDrumHit .2s ease-out}
+@keyframes btDrumHit{0%{transform:translateX(-50%) scale(1)}
+  45%{transform:translateX(-50%) scale(1.3) rotate(-6deg);filter:brightness(2.2)}
+  100%{transform:translateX(-50%) scale(1)}}
+.btScore{position:absolute;left:12px;top:12px;z-index:8;
+  font:900 18px/1 Consolas,monospace;color:#FFE9A0;
+  text-shadow:0 2px 6px #000}
+.btCombo{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;
+  font:900 14px/1 sans-serif;color:#FFFFFF;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
+.btCombo.on{opacity:1}
+.btBanner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9;
+  font:900 30px/1 sans-serif;letter-spacing:3px;color:#FFFFFF;
+  text-shadow:0 3px 0 #FF6A1E,0 0 24px rgba(255,120,30,.95);opacity:0;pointer-events:none}
+.btBanner.on{animation:btBannerFx .55s ease-out}
+@keyframes btBannerFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+.btVignette{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
+  box-shadow:inset 0 0 120px rgba(255,60,20,.5)}
+.btVignette.hurt{animation:dgPulse .5s ease-out}
+/* ============ 第 11 关 · 键盘攀爬 ============ */
+#clStage{position:absolute;inset:0;overflow:hidden;display:none;
+  background:linear-gradient(180deg,#1A2A4A 0%,#2A4A7A 40%,#1E3A5A 100%)}
+.clBg{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 30%,transparent 70%,rgba(0,0,0,.3))}
+.clLava{position:absolute;left:0;right:0;bottom:0;height:26px;z-index:3;
+  background:linear-gradient(180deg,#FF8A1E 0%,#FF4A10 40%,#B81800 100%);
+  box-shadow:0 0 30px rgba(255,80,20,.7);animation:clLavaPulse .6s ease-in-out infinite}
+@keyframes clLavaPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+.clCliffs{position:absolute;left:0;right:0;top:0;bottom:40px;z-index:2}
+.clCliff{position:absolute;height:22px;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,#5A4A3A,#3A2A1A);
+  border:1px solid #6A5A4A;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.clCliff::after{content:attr(data-k);position:absolute;left:50%;top:-26px;transform:translateX(-50%);
+  font:900 20px/1 Consolas,monospace;color:#FFD24A;
+  text-shadow:0 2px 4px #000;white-space:nowrap}
+.clClimber{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);z-index:4;
+  width:40px;height:48px;font-size:38px;text-align:center;line-height:48px;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.clClimber.jump{animation:clJump .4s ease-out}
+@keyframes clJump{0%{transform:translateX(-50%) translateY(0)}
+  40%{transform:translateX(-50%) translateY(-80px) scale(1.1)}
+  100%{transform:translateX(-50%) translateY(0)}}
+.clTop{position:absolute;left:0;right:0;bottom:40px;z-index:1;
+  background:linear-gradient(180deg,transparent,rgba(255,220,120,.15));
+  height:30px}
+.clScore{position:absolute;left:12px;top:12px;z-index:8;
+  font:900 16px/1 sans-serif;color:#FFE9A0;text-shadow:0 2px 6px #000}
+.clBanner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:9;
+  font:900 24px/1 sans-serif;color:#FFFFFF;text-shadow:0 3px 0 #B81800;opacity:0;pointer-events:none}
+.clBanner.on{animation:btBannerFx .5s ease-out}
+/* ============ 第 12 关 · 太空建城 ============ */
+#bdStage{position:absolute;inset:0;overflow:hidden;display:none;
+  background:linear-gradient(180deg,#0A0A2A 0%,#1A1A4A 50%,#2A1A3A 100%)}
+.bdBg{position:absolute;inset:0}
+.bdStars{position:absolute;inset:0;z-index:1}
+.bdStar{position:absolute;width:3px;height:3px;border-radius:50%;
+  background:#FFF;box-shadow:0 0 6px rgba(255,255,255,.8);
+  animation:bdTwinkle 2s ease-in-out infinite}
+@keyframes bdTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.bdGround{position:absolute;left:0;right:0;bottom:0;height:50px;z-index:2;
+  background:linear-gradient(180deg,#3A2A5A,#1A0A2A);
+  border-top:2px solid #5A4A8A}
+.bdBuildings{position:absolute;left:0;right:0;bottom:50px;z-index:3;
+  display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px;
+  height:160px}
+.bdB{position:relative;width:34px;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,#7A6A9A,#4A3A6A);
+  border:1px solid #8A7AAA;box-shadow:0 0 10px rgba(120,100,180,.5);
+  display:flex;align-items:center;justify-content:center;
+  animation:bdBuild .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes bdBuild{0%{transform:scaleY(0) scaleX(1.2);opacity:0}
+  100%{transform:scaleY(1) scaleX(1);opacity:1}}
+.bdB .bdLight{position:absolute;top:6px;left:6px;width:6px;height:6px;border-radius:50%;
+  background:#FFE066;box-shadow:0 0 8px #FFE066;opacity:0;transition:opacity .3s}
+.bdB.lit .bdLight{opacity:1}
+.bdCursor{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);z-index:4;
+  width:40px;height:50px;display:flex;align-items:center;justify-content:center;
+  font:900 24px/1 Consolas,monospace;color:#FFD24A;
+  text-shadow:0 0 14px rgba(255,200,80,.9),0 3px 6px #000;
+  animation:bdCursorPulse .8s ease-in-out infinite}
+@keyframes bdCursorPulse{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}
+  50%{transform:translateX(-50%) translateY(-8px) scale(1.1)}}
+.bdScore{position:absolute;left:12px;top:12px;z-index:8;
+  font:900 16px/1 sans-serif;color:#FFE9A0;text-shadow:0 2px 6px #000}
+.bdBanner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:9;
+  font:900 24px/1 sans-serif;color:#FFFFFF;text-shadow:0 3px 0 #5A3A8A;opacity:0;pointer-events:none}
+.bdBanner.on{animation:btBannerFx .55s ease-out}
+
 /* ============ 手机端适配（html.m，由头部脚本按 UA/触摸识别） ============ */
 .m .wrap{padding:10px 8px 22px}
 .m .chips{gap:5px}
@@ -3731,7 +3855,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-13 12:53</div>
+  padding:2px 8px;border-radius:8px">v12-13 13:51</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -3868,6 +3992,51 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="lVignette" id="lVignette"></div>
         <div class="lBanner" id="lBanner">半 月 弯 刀</div>
       </div>
+      <!-- 第 10 关 · 节奏击鼓：字母从轨道滑下，按对字母敲响鼓点 -->
+      <div id="btStage">
+        <div class="btBg"></div>
+        <div class="btGlow"></div>
+        <div class="btTracks" id="btTracks">
+          <div class="btTrack" data-k="z"><i class="btGem" id="btG0"></i></div>
+          <div class="btTrack" data-k="x"><i class="btGem" id="btG1"></i></div>
+          <div class="btTrack" data-k="c"><i class="btGem" id="btG2"></i></div>
+          <div class="btTrack" data-k="v"><i class="btGem" id="btG3"></i></div>
+          <div class="btTrack" data-k="b"><i class="btGem" id="btG4"></i></div>
+          <div class="btTrack" data-k="n"><i class="btGem" id="btG5"></i></div>
+          <div class="btTrack" data-k="m"><i class="btGem" id="btG6"></i></div>
+        </div>
+        <div class="btJudge">
+          <span class="btJudgeLine"></span>
+          <span class="btDrum" id="btDrum"></span>
+        </div>
+        <div class="btScore" id="btScore">0</div>
+        <div class="btCombo" id="btCombo"></div>
+        <div class="btBanner" id="btBanner">PERFECT！</div>
+        <div class="btVignette" id="btVignette"></div>
+      </div>
+
+      <!-- 第 11 关 · 键盘攀爬：打字跳跃，躲岩浆 -->
+      <div id="clStage">
+        <div class="clBg"></div>
+        <div class="clLava" id="clLava"></div>
+        <div class="clCliffs" id="clCliffs"></div>
+        <div class="clClimber" id="clClimber"></div>
+        <div class="clTop" id="clTop"></div>
+        <div class="clScore" id="clScore">高度 0m</div>
+        <div class="clBanner" id="clBanner">起跳！</div>
+      </div>
+
+      <!-- 第 12 关 · 太空建城：打字盖楼，点亮星空 -->
+      <div id="bdStage">
+        <div class="bdBg"></div>
+        <div class="bdStars" id="bdStars"></div>
+        <div class="bdGround"></div>
+        <div class="bdBuildings" id="bdBuildings"></div>
+        <div class="bdCursor" id="bdCursor"></div>
+        <div class="bdScore" id="bdScore">建筑 0</div>
+        <div class="bdBanner" id="bdBanner">建造中！</div>
+      </div>
+
       <!-- 第 5 关 · 卡丁车竞速：真实赛车画面（只在 kart 关显示） -->
       <div id="kStage">
         <div class="kSky"></div>
@@ -4223,12 +4392,12 @@ const LEVELS = [
     keyset:'zxcvbnm', how:['🔨','地鼠探头就按它的字母 → 一锤敲下去'], keys:['z','x','c','v','b','n','m'], need:12, misses:3 },
   { id:9, mode:'pyword', em:'⭐', name:'第 9 关 · 词语进阶', desc:'打字点亮魔法宝石，整词收集成星星；连对 3 词触发魔法连击爆发！', stars:3,
     how:['💎','打对点亮宝石，整词收星，连对 3 词魔法爆发'], skill:'长词拼音', pool:'WORDS_MID' },
-  { id:10, mode:'swim', em:'🐬', name:'第 10 关 · 下排潜水艇', desc:'下排 z x c v b n m 排好队，小鱼带你把它们一一认全。', stars:2,
-    keyset:'zxcvbn', how:['🏁','敲对一个字母，潜艇往前开一格'], keys:['z','x','c','v','b','n'], seq:14, lives:3, misses:3 },
-  { id:11, mode:'tank', em:'💎', name:'第 11 关 · 全键盘大挑战', desc:'上排、中间、下排的键一起来！考验你是不是真的全能 ✅', stars:3,
-    keyset:'asdfghjklqwertyuiopzxcvbnm', how:['🎯','整张键盘的键都会出现，看准再打'], keys:['a','s','d','f','g','h','j','k','l'], waves:3, perWave:4, lives:3 },
-  { id:12, mode:'pysent', em:'👑', name:'第 12 关 · 句子大挑战', desc:'最后一关！长句子，一句一句慢慢敲完，你就是打字小博士。', stars:3,
-    how:['👑','最长的一关，把整段话敲完就毕业'], skill:'整句拼音', pool:'SENTS_MID' }
+  { id:10, mode:'beat', em:'🥁', name:'第 10 关 · 节奏击鼓', desc:'下排字母从轨道滑下来！在鼓面碰到的瞬间敲对字母，敲出整支鼓曲。', stars:2,
+    keyset:'zxcvbnm', how:['🥁','字母滑到鼓面时按对字母，越准越好'], keys:['z','x','c','v','b','n','m'], need:30 },
+  { id:11, mode:'climb', em:'🧗', name:'第 11 关 · 键盘攀爬', desc:'岩壁上每格都有字母！打对字母就起跳爬上去，躲开底下的岩浆冲顶。', stars:3,
+    keyset:'asdfghjklqwertyuiopzxcvbnm', how:['🧗','按对岩壁上的字母→起跳，别让岩浆追上'], keys:['a','s','d','f','g','h','j','k','l','q','w','e','r','t','y','u','i','o','p','z','x','c','v','b','n','m'], need:14 },
+  { id:12, mode:'build', em:'🏙️', name:'第 12 关 · 太空建城', desc:'在太空星球上，每打对一个词就盖起一栋楼！把城市建满就毕业。', stars:3,
+    how:['🏙️','打对拼音整词→盖一栋楼，打满城市'], skill:'整句拼音', pool:'SENTS_MID' }
 ];
 
 /* =========================================================
@@ -6745,6 +6914,10 @@ function startLevel(id){
     const zs=document.getElementById('zStage'); if(zs) zs.style.display='none';
     const bl=document.getElementById('bStage'); if(bl) bl.style.display='none';
     const kl=document.getElementById('kStage'); if(kl) kl.style.display='none';
+    ['btStage','clStage','bdStage'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='none'; });
+    if(typeof BEAT!=='undefined'){ BEAT.on=false; if(BEAT.raf){ cancelAnimationFrame(BEAT.raf); BEAT.raf=0; } BEAT.gems=[]; }
+    if(typeof CLIMB!=='undefined'){ CLIMB.on=false; if(CLIMB.raf){ cancelAnimationFrame(CLIMB.raf); CLIMB.raf=0; } CLIMB.cliffs=[]; }
+    if(typeof BUILD!=='undefined'){ BUILD.on=false; }
     const ll=document.getElementById('lStage'); if(ll) ll.style.display='none';
     if(pr) pr.classList.remove('lMode');
     if(typeof LG!=='undefined'){ LG.on=false; if(LG.raf){ cancelAnimationFrame(LG.raf); LG.raf=0; } }
@@ -6781,6 +6954,9 @@ function startLevel(id){
   if(lv.mode === 'mole'){ startMole(lv); return; }
   if(lv.mode === 'pyword'){ startPyWord(lv); return; }
   if(lv.mode === 'pysent'){ startPySent(lv); return; }
+  if(lv.mode === 'beat'){ startBeat(lv); return; }
+  if(lv.mode === 'climb'){ startClimb(lv); return; }
+  if(lv.mode === 'build'){ startBuild(lv); return; }
   show('play');
   loadTask();
 }
@@ -7297,6 +7473,267 @@ function lLose(){
    · 每跑完一句 → 氮气冲刺：车往前一窜、尾焰爆开、屏幕轻震、镜头拉近。
    · 对手车按时间自动前进，位置由"双方进度差"算出：超车时从右边被甩到左边。
    ========================================================== */
+/* ==========================================================
+   第 10 关 · 节奏击鼓（Beat）
+   字母从轨道滑向底部鼓面，在鼓面附近按对字母＝敲鼓点。
+   按对＝PERFECT/GOOD，按错或漏音＝MISS（音乐不中断）。
+   ========================================================== */
+const BEAT = {
+  on:false, score:0, combo:0, maxCombo:0, idx:0, raf:0, last:0,
+  gems:[], nextSpawn:0, need:30, keys:[], stage:null
+};
+function startBeat(lv){
+  BEAT.on=true; BEAT.score=0; BEAT.combo=0; BEAT.maxCombo=0; BEAT.idx=0;
+  BEAT.need = lv.need || 30;
+  BEAT.keys = (lv.keys||['z','x','c','v','b','n','m']).slice();
+  BEAT.gems=[]; BEAT.nextSpawn=performance.now()+500;
+  BEAT.last=performance.now();
+  BEAT.stage=document.getElementById('btStage');
+  const pr=document.querySelector('.prompt'); if(pr) pr.classList.add('kMode');
+  if(BEAT.stage){ BEAT.stage.style.display='block';
+    document.querySelectorAll('#btTracks .btGem').forEach(g=>{
+      g.textContent=''; g.style.top='-34px'; g.className='btGem';
+    }); }
+  clearKeys();
+  const h=document.getElementById('hint');
+  if(h) h.innerHTML='字母滑下来，到鼓面时按对它＝<b>敲鼓点</b>！';
+  if(BEAT.raf) cancelAnimationFrame(BEAT.raf);
+  BEAT.raf=requestAnimationFrame(beatLoop);
+}
+function beatLoop(now){
+  if(!BEAT.on) return;
+  BEAT.raf=requestAnimationFrame(beatLoop);
+  const dt=Math.min(120, now-(BEAT.last||now)); BEAT.last=now;
+  if(BEAT.idx < BEAT.need && now >= BEAT.nextSpawn && BEAT.gems.length<2){
+    const k=BEAT.keys[Math.floor(Math.random()*BEAT.keys.length)];
+    const track=Math.floor(Math.random()*7);
+    const gem=document.getElementById('btG'+track);
+    gem.textContent=k; gem.style.top='-34px'; gem.className='btGem';
+    BEAT.gems.push({el:gem, k:k, track:track, top:-34});
+    BEAT.nextSpawn = now + (1500 - Math.min(500, BEAT.idx*10));
+  }
+  BEAT.gems.forEach(g=>{
+    g.top += dt*0.16;
+    g.el.style.top=g.top+'px';
+    if(g.top > 330){
+      g.el.remove();
+      BEAT.gems = BEAT.gems.filter(x=>x!==g);
+      missBeat();
+    }
+  });
+  const sc=document.getElementById('btScore');
+  if(sc) sc.textContent='鼓点 '+BEAT.idx+' / '+BEAT.need;
+  const cb=document.getElementById('btCombo');
+  if(cb){ cb.textContent='🔥 连击 '+BEAT.combo; cb.classList.toggle('on', BEAT.combo>=3); }
+}
+function beatPress(k){
+  if(!BEAT.on) return;
+  k=String(k).toLowerCase();
+  const gem=BEAT.gems.find(g=>g.k===k);
+  if(gem){
+    const perfect = Math.abs(gem.top-280)<55;
+    BEAT.combo++; BEAT.idx++;
+    if(BEAT.combo>BEAT.maxCombo) BEAT.maxCombo=BEAT.combo;
+    gem.el.className='btGem hit';
+    setTimeout(()=>gem.el.remove(), 300);
+    BEAT.gems = BEAT.gems.filter(x=>x!==gem);
+    const drum=document.getElementById('btDrum');
+    drum.classList.remove('hit'); void drum.offsetWidth; drum.classList.add('hit');
+    const banner=document.getElementById('btBanner');
+    banner.textContent=perfect?'PERFECT！':'GOOD！';
+    banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
+    try{ sfx.good(BEAT.combo); }catch(e){}
+    try{
+      const r=gem.el.getBoundingClientRect();
+      FX.burst(r.left+r.width/2, r.top+r.height/2, 14,
+        {speed:280,speed2:60,arc:Math.PI*2,g:340,drag:.9,life:.55,size:3.2,
+         colors:['#FFF6C0','#FFD24A','#FF8A2B','#FFFFFF']});
+    }catch(e){}
+    if(BEAT.idx>=BEAT.need) beatWin();
+  } else {
+    missBeat();
+  }
+}
+function missBeat(){
+  if(!BEAT.on) return;
+  BEAT.combo=0;
+  const vg=document.getElementById('btVignette');
+  vg.classList.remove('hurt'); void vg.offsetWidth; vg.classList.add('hurt');
+  const banner=document.getElementById('btBanner');
+  banner.textContent='MISS';
+  banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
+  try{ sfx.bad(); }catch(e){}
+}
+function beatWin(){
+  if(!BEAT.on) return;
+  BEAT.on=false;
+  if(BEAT.raf){ cancelAnimationFrame(BEAT.raf); BEAT.raf=0; }
+  if(BEAT.stage) BEAT.stage.style.display='none';
+  try{ sfx.win(); }catch(e){}
+  setTimeout(()=>{ try{ pyFinish(); }catch(e){ levelDone(); } }, 900);
+}
+
+/* ==========================================================
+   第 11 关 · 键盘攀爬（Climb）
+   岩壁平台从上方滚下，每格带一个字母。
+   按对字母＝角色起跳爬一格；打错＝岩浆上涨。
+   爬到顶部即过关。
+   ========================================================== */
+const CLIMB = {
+  on:false, score:0, combo:0, maxCombo:0, idx:0, raf:0, last:0,
+  cliffs:[], lava:0, target:0, keys:[], need:14, stage:null
+};
+function startClimb(lv){
+  CLIMB.on=true; CLIMB.score=0; CLIMB.combo=0; CLIMB.maxCombo=0; CLIMB.idx=0;
+  CLIMB.need = lv.need || 14;
+  CLIMB.keys = (lv.keys||['a','s','d','f','g','h','j','k','l']).slice();
+  CLIMB.lava = 0; CLIMB.target = 0;
+  CLIMB.cliffs=[];
+  CLIMB.last=performance.now();
+  CLIMB.stage=document.getElementById('clStage');
+  const pr=document.querySelector('.prompt'); if(pr) pr.classList.add('kMode');
+  if(CLIMB.stage){ CLIMB.stage.style.display='block';
+    const cx=document.getElementById('clCliffs'); if(cx) cx.innerHTML=''; }
+  clearKeys();
+  const h=document.getElementById('hint');
+  if(h) h.innerHTML='按对岩壁上的字母＝<b>起跳往上爬</b>，别让岩浆追上！';
+  if(CLIMB.raf) cancelAnimationFrame(CLIMB.raf);
+  CLIMB.raf=requestAnimationFrame(climbLoop);
+  climbSpawnCliff();
+}
+function climbSpawnCliff(){
+  if(!CLIMB.on) return;
+  if(CLIMB.target >= CLIMB.need) return;
+  const k=CLIMB.keys[Math.floor(Math.random()*CLIMB.keys.length)];
+  const cx=document.getElementById('clCliffs');
+  const c=document.createElement('div');
+  c.className='clCliff';
+  c.dataset.k=k;
+  c.style.left=(8+Math.random()*84)+'%';
+  c.style.top='0px';
+  c.style.width='56px';
+  c.textContent=k;
+  cx.appendChild(c);
+  CLIMB.cliffs.push({el:c, k:k, top:0, hit:false});
+  CLIMB.target++;
+  setTimeout(climbSpawnCliff, 1200);
+}
+function climbLoop(now){
+  if(!CLIMB.on) return;
+  CLIMB.raf=requestAnimationFrame(climbLoop);
+  const dt=Math.min(120, now-(CLIMB.last||now)); CLIMB.last=now;
+  /* 岩壁下移，模拟角色上升 */
+  CLIMB.cliffs.forEach(c=>{
+    c.top += dt*0.10;
+    c.el.style.top=c.top+'px';
+    if(c.top>400) c.el.remove();
+  });
+  CLIMB.cliffs = CLIMB.cliffs.filter(c=>c.top<400 && !c.hit);
+  /* 岩浆上涨速度随高度加快 */
+  const rate = 0.04 + CLIMB.idx*0.012;
+  CLIMB.lava += dt*rate;
+  const lava=document.getElementById('clLava');
+  if(lava) lava.style.height = (26 + Math.min(CLIMB.lava, 200))+'px';
+  /* 岩浆碰到最低的岩壁 → 掉血警告 */
+  if(CLIMB.lava > 180 && CLIMB.idx < CLIMB.need){
+    const lb=document.getElementById('clBanner');
+    lb.textContent='岩浆上来了！快打字！';
+    lb.classList.remove('on'); void lb.offsetWidth; lb.classList.add('on');
+    try{ sfx.bad(); }catch(e){}
+    CLIMB.lava = 0;
+  }
+  const sc=document.getElementById('clScore');
+  if(sc) sc.textContent='高度 '+CLIMB.idx+'m / '+CLIMB.need+'m';
+}
+function climbPress(k){
+  if(!CLIMB.on) return;
+  k=String(k).toLowerCase();
+  const c=CLIMB.cliffs.find(x=>!x.hit && x.k===k);
+  if(c){
+    c.hit=true;
+    CLIMB.combo++; CLIMB.idx++;
+    if(CLIMB.combo>CLIMB.maxCombo) CLIMB.maxCombo=CLIMB.combo;
+    CLIMB.cliffs = CLIMB.cliffs.filter(x=>x!==c);
+    const climber=document.getElementById('clClimber');
+    climber.classList.remove('jump'); void climber.offsetWidth; climber.classList.add('jump');
+    setTimeout(()=>climber.classList.remove('jump'), 420);
+    const banner=document.getElementById('clBanner');
+    banner.textContent='起跳！+'+CLIMB.idx;
+    banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
+    try{ sfx.good(CLIMB.combo); }catch(e){}
+    try{ FX.burst(c.el.getBoundingClientRect().left+28, c.el.getBoundingClientRect().top, 12,
+      {speed:260,speed2:50,arc:Math.PI*2,g:300,drag:.9,life:.5,size:3,
+       colors:['#FFD36E','#FF8FB1','#FFFFFF']}); }catch(e){}
+    c.el.remove();
+    if(CLIMB.idx>=CLIMB.need) climbWin();
+  } else {
+    CLIMB.combo=0;
+    CLIMB.lava += 40;
+    const banner=document.getElementById('clBanner');
+    banner.textContent='打错了！岩浆涨！';
+    banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
+    try{ sfx.bad(); }catch(e){}
+  }
+}
+function climbWin(){
+  if(!CLIMB.on) return;
+  CLIMB.on=false;
+  if(CLIMB.raf){ cancelAnimationFrame(CLIMB.raf); CLIMB.raf=0; }
+  if(CLIMB.stage) CLIMB.stage.style.display='none';
+  try{ sfx.win(); }catch(e){}
+  setTimeout(()=>{ try{ pyFinish(); }catch(e){ levelDone(); } }, 900);
+}
+
+/* ==========================================================
+   第 12 关 · 太空建城（Build）
+   拼音词库驱动：每打对一个整词，太空星球上盖一栋楼。
+   打错不盖楼、不扣命，改对后继续。盖满即毕业。
+   ========================================================== */
+const BUILD = { on:false, idx:0, raf:0, stage:null };
+function startBuild(lv){
+  pyStartPool(lv);
+  BUILD.on=true; BUILD.idx=0;
+  BUILD.stage=document.getElementById('bdStage');
+  const pr=document.querySelector('.prompt'); if(pr) pr.classList.add('kMode');
+  if(BUILD.stage){ BUILD.stage.style.display='block';
+    const bx=document.getElementById('bdBuildings'); if(bx) bx.innerHTML='';
+    const bs=document.getElementById('bdStars');
+    if(bs){ bs.innerHTML='';
+      for(let i=0;i<40;i++){
+        const s=document.createElement('div'); s.className='bdStar';
+        s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*70)+'%';
+        s.style.animationDelay=(Math.random()*2)+'s';
+        bs.appendChild(s);
+      } }
+  }
+  pyLoadWord();
+  const h=document.getElementById('hint');
+  if(h) h.innerHTML='打对整词＝<b>盖一栋楼</b>，把太空城市建满！';
+}
+function buildAdd(){
+  if(!BUILD.on) return;
+  BUILD.idx++;
+  const bx=document.getElementById('bdBuildings');
+  if(bx){
+    const b=document.createElement('div'); b.className='bdB';
+    b.innerHTML='<span class="bdLight"></span>';
+    bx.appendChild(b);
+    /* 楼越高越小，盖到一定高度点亮灯 */
+    b.style.height=(60+BUILD.idx*8)+'px';
+    if(BUILD.idx%3===0) b.classList.add('lit');
+    const sc=document.getElementById('bdScore');
+    if(sc) sc.textContent='建筑 '+BUILD.idx+' 栋';
+    const banner=document.getElementById('bdBanner');
+    banner.textContent='盖 楼 ！';
+    banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
+    try{ sfx.good(BUILD.idx); }catch(e){}
+    try{ FX.ring(b.getBoundingClientRect().left+17,
+      b.getBoundingClientRect().top, {r0:8,r1:80,life:.5,color:'rgba(255,200,120,.9)',width:4}); }catch(e){}
+  }
+}
+/* 在 pyPress 整词完成时挂钩盖楼 */
+const _origPyFinishBuild = pyFinish;
+
 const KART = {
   on:false, me:0, foe:6, raf:0, last:0, foeT:0, foeEvery:13000,
   scroll:0, spd:1, boostUntil:0, done:0, total:1, shakeUntil:0, segIdx:0,
@@ -7320,7 +7757,7 @@ function startKart(lv){
   KART.foeT=0; KART.foeEvery=13000;
   KART.scroll=0; KART.spd=1; KART.boostUntil=0; KART.shakeUntil=0; KART.segIdx=0;
   KART.crashes=0; KART.combo=0; KART.maxCombo=0; KART.slowUntil=0; KART.dustAt=0;
-  KART.event=null; KART.nextEvent=performance.now()+1400;
+  KART.event=null; KART.nextEvent=performance.now()+2400;
   KART.score=0; KART.dodges=0; KART.picks=0; KART.eventSeq=0;
   const ol0=kEl('kObsLayer'); if(ol0) ol0.innerHTML='';
   const eh0=kEl('kEventHud'); if(eh0) eh0.classList.remove('on');
@@ -7489,12 +7926,12 @@ function kartLoop(now){
   /* —— 赛道事件：生成、逼近、倒计时、超时判定 —— */
   if(!KART.event && now > KART.nextEvent){
     kartSpawnEvent(now);
-    KART.nextEvent = now + Math.max(1700, 2900 - KART.eventSeq*90);
+    KART.nextEvent = now + Math.max(2800, 4200 - KART.eventSeq*80);
   }
   if(KART.event){
     const e=KART.event;
     const elapsed=now-e.born, left=Math.max(0,e.ttl-elapsed);
-    e.x=96-(96-24)*Math.min(1,elapsed/e.ttl);
+    e.x=96-(96-26)*Math.min(1,elapsed/e.ttl);
     if(e.el) e.el.style.left=e.x+'%';
     const f=kEl('kEventFill'); if(f) f.style.width=(left/e.ttl*100).toFixed(1)+'%';
     if(left<=0) kartEventResolve(false,false);
@@ -7509,10 +7946,10 @@ function kartLoop(now){
 
 /* ============ 赛道事件：障碍冲来 → 限时敲对字母处理 ============ */
 const KART_EVENTS = [
-  {id:'cone',  em:'🚧', title:'路障冲过来了！', act:'漂移闪避', ttl:1900},
-  {id:'oil',   em:'🛢️', title:'油桶挡路！',     act:'漂移闪避', ttl:1800},
-  {id:'star',  em:'⭐', title:'星星道具！',     act:'捡起来',   ttl:1700},
-  {id:'nitro', em:'🔥', title:'氮气罐！',       act:'捡起来加速', ttl:1700}
+  {id:'cone',  em:'🚧', title:'路障冲过来了！', act:'漂移闪避', ttl:2600},
+  {id:'oil',   em:'🛢️', title:'油桶挡路！',     act:'漂移闪避', ttl:2500},
+  {id:'star',  em:'⭐', title:'星星道具！',     act:'捡起来',   ttl:2400},
+  {id:'nitro', em:'🔥', title:'氮气罐！',       act:'捡起来加速', ttl:2400}
 ];
 function kartEventClear(){
   KART.event=null;
@@ -7530,7 +7967,7 @@ function kartSpawnEvent(now){
   obs.style.left='96%';
   const layer=kEl('kObsLayer'); if(layer) layer.appendChild(obs);
   KART.event={ def:def, key:key, el:obs, born:now,
-               ttl:Math.max(1250, def.ttl - KART.eventSeq*60), x:96 };
+               ttl:Math.max(1800, def.ttl - KART.eventSeq*40), x:96 };
   KART.eventSeq++;
   const hud=kEl('kEventHud');
   if(hud){
@@ -7812,7 +8249,7 @@ function kartLose(){
    · 血量过半进入狂暴：攻击更快更疼，画面变红。
    ========================================================== */
 const CFB = {
-  on:false, hp:1000, hpMax:1000, perLetter:18, wordCrit:18, pv:100,
+  on:false, hp:1000, hpMax:1000, perLetter:18, wordCrit:18, pv:160,
   raf:0, last:0, rage:18, stun:0, pressing:0, enraged:false, warned:false, flying:false, dodged:false, strikeT:0, noBreakUntil:0,
   scratching:false, scratchTimers:[],
   shots:0, hits:0, words:0, interrupts:0, aim:{x:0,y:0}, emberAt:0, frame:0
@@ -7849,7 +8286,7 @@ function startCfboss(lv){
   CFB.perLetter = CFB.hpMax * 0.85 / Math.max(1, letters);
   CFB.wordCrit  = CFB.hpMax * 0.15 / words;
   CFB.hp = CFB.hpMax;
-  CFB.pv = 100;
+  CFB.pv = 160;
   CFB.on = true; CFB.enraged = false;
   CFB.rage = 18; CFB.stun = 0; CFB.pressing = 0; CFB.warned = false; CFB.flying = false; CFB.dodged = false;
   CFB.noBreakUntil = 0; cfbStopScratch(); cfbClaw('');
@@ -7952,7 +8389,7 @@ function cfbLoop(now){
   } else {
     /* 未蓄力时怒气涨得快（爪子来得勤），一过 65 就放慢，让玩家看清它抬爪 */
     const charging = CFB.rage >= 65;
-    const rate = charging ? (CFB.enraged ? 22 : 18) : (CFB.enraged ? 38 : 32);
+    const rate = charging ? (CFB.enraged ? 12 : 10) : (CFB.enraged ? 26 : 22);
     CFB.rage += rate * dt/1000;
     if(CFB.rage >= 100){ CFB.rage = 100; cfbRagePaint(); cfbStrike(); }
     else if(charging && !CFB.warned){
@@ -8148,7 +8585,7 @@ function cfbInterrupt(){
   if(!CFB.on) return;
   cfbStopScratch();
   CFB.interrupts++;
-  CFB.noBreakUntil = performance.now() + 5200;
+  CFB.noBreakUntil = performance.now() + 2600;
   cfbClaw('recoil');
   CFB.stun = 1300;
   CFB.rage = 12;
@@ -8274,7 +8711,7 @@ function cfbScratchHit(dmg, n){
 /* ============ 暴君扑击：巨爪伸到镜头前连续挠 3 下 ============ */
 function cfbStrike(){
   if(!CFB.on || CFB.stun>0) return;
-  const dmg = CFB.enraged ? 14 : 11;
+  const dmg = CFB.enraged ? 10 : 8;
   CFB.rage = 18;
   CFB.warned = false;
   CFB.dodged = false;
@@ -8799,6 +9236,7 @@ function pyPress(raw){
   if(PY.pos >= PY.chars.length){
     sfx.check();
     if(G.lvl && G.lvl.mode==='pyword') pyMagicWord();
+    if(G.lvl && G.lvl.mode==='build') buildAdd();
     if(!(G.lvl && (G.lvl.mode === 'cfboss' || G.lvl.mode === 'kart'))) pyStarBurst();
     /* 句子关：整句拼完的画面要"停一拍"让孩子看清成果，
        同时迷你跳舞也在跳，这段时间锁住输入，避免连打把画面冲掉 */
@@ -11051,6 +11489,8 @@ function levelDone(){
     danceStage({ em:dancer, txt:cheerTxt, cheer:cheerTop, ms:danceMs, fairies:isAll?4:2,
                  finale: isAll ? 'all' : 'win' })
       .then(showResult);
+    /* 兜底：动画 promise 异常时也要弹结算窗，不能卡在跳舞画面 */
+    setTimeout(showResult, Math.min(danceMs+1400, 5200));
   });
 
   /* 星星立刻入库，跳舞期间就已经存好了，刷新页面也不会丢 */
@@ -11985,8 +12425,16 @@ document.addEventListener('keydown', e=>{
   if(document.getElementById('stage').classList.contains('on')) return;
   if(document.getElementById('mask').classList.contains('on')) return;
 
+  /* 节奏击鼓 / 键盘攀爬 / 太空建城：字母单键玩法 */
+  if(G.lvl && (G.lvl.mode==='beat' || G.lvl.mode==='climb')){
+    if(e.key.length!==1) return;
+    e.preventDefault();
+    if(G.lvl.mode==='beat') beatPress(e.key); else climbPress(e.key);
+    return;
+  }
+
   /* 拼音关（词语/句子）走自己的输入逻辑 */
-  if(G.lvl && (G.lvl.mode==='pyword' || G.lvl.mode==='pysent' || G.lvl.mode==='cfboss' || G.lvl.mode==='kart')){
+  if(G.lvl && (G.lvl.mode==='pyword' || G.lvl.mode==='pysent' || G.lvl.mode==='cfboss' || G.lvl.mode==='kart' || G.lvl.mode==='build')){
     if(e.key==='Backspace'){ e.preventDefault(); return; }
     /* 生化暴君：空格＝后跳闪避（只在它憋大招时有效） */
     if(G.lvl.mode==='cfboss' && e.key===' '){ e.preventDefault(); cfbDodge(); return; }
@@ -12038,7 +12486,7 @@ document.addEventListener('click', e=>{
     }
     else if(m === 'legend'){ if(real === ' ') lgDodge(); else legendPress(real); }
     else if(m === 'cfboss' && real === ' '){ cfbDodge(); }
-    else if(m==='pyword' || m==='pysent' || m==='cfboss' || m==='kart') pyPress(real);
+    else if(m==='pyword' || m==='pysent' || m==='cfboss' || m==='kart' || m==='build') pyPress(real);
     else onPress(real);
   }
   else if(document.getElementById('game').style.display==='block'){
