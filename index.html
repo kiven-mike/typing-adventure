@@ -4144,7 +4144,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-14 10:05 本地</div>
+  padding:2px 8px;border-radius:8px">v12-14 11:00 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -13981,7 +13981,9 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     const d = T ? T.d : 0.3;
     const sc = 0.34 + d*0.72;
     const baseY = H*0.40 + d*(H*0.42);
-    const x = W*0.5 + (T?T.xw:0)*W + cam.x*0.35;
+    const wwEst = H*0.62*sc*0.55;
+    let x = W*0.5 + (T?T.xw:0)*W + cam.x*0.35;
+    x = Math.max(wwEst*0.62, Math.min(W - wwEst*0.62, x));
     return { x, y: baseY - H*0.26*sc, sc, baseY };
   }
 
@@ -14032,6 +14034,18 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
         const phase = (typeof Z!=='undefined') ? Z.phase : 'idle';
         const moving = (phase==='idle' || phase==='hit');
         if(moving){ T.d = Math.min(0.94, T.d + dt*0.055); }
+        // 脚步节拍：每半个周期落一次脚
+        const ph = Math.sin(T.walk);
+        if(T.lastPh !== undefined && T.lastPh * ph <= 0){
+          const pp = targetPos();
+          const fh = H*0.62*pp.sc;
+          for(let i=0;i<5;i++){
+            parts.push({ x:pp.x+rnd(-16,16), y:pp.baseY+rnd(-3,3), vx:rnd(-.7,.7), vy:rnd(-.9,-.15),
+                         life:rnd(.25,.5), t:0, c:'120,110,100', s:rnd(1,2.6), g:0.25 });
+          }
+          try{ if(typeof sfx!=='undefined' && sfx.footstep) sfx.footstep(); }catch(e){}
+        }
+        T.lastPh = ph;
         T.hit = Math.max(0, T.hit - dt);
         T.knock *= 0.9;
         if(phase==='claw' || phase==='lunge'){ T.lunge = Math.min(1, T.lunge + dt*4); }
@@ -14150,7 +14164,25 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
           ctx.rotate(k*1.35);
           ctx.translate(0, k*hh*0.10);
         }
-        ctx.drawImage(im, -ww/2, -hh, ww, hh);
+        /* 分段绘制：上半身反向微摆 + 下半身左右跨步 = 真正在走路，不是图片平移 */
+        const stepPh = Math.sin(T.walk);
+        const legShift = stepPh * ww * 0.105;
+        const bobY = Math.abs(Math.cos(T.walk)) * hh * 0.022;
+        ctx.save();
+        ctx.translate(0, -bobY);
+        if(!T.dead) ctx.rotate(stepPh * 0.050);
+        // 腿
+        ctx.save();
+        ctx.beginPath(); ctx.rect(-ww, -hh*0.44, ww*2, hh*0.48); ctx.clip();
+        ctx.transform(1, 0, legShift/(hh*0.46), 1, 0, 0);   // 错切：跨步的透视感
+        ctx.drawImage(im, -ww/2 + legShift, -hh - Math.abs(stepPh)*hh*0.012, ww, hh);
+        ctx.restore();
+        // 上身
+        ctx.save();
+        ctx.beginPath(); ctx.rect(-ww, -hh, ww*2, hh*0.60); ctx.clip();
+        ctx.drawImage(im, -ww/2 - legShift*0.35, -hh, ww, hh);
+        ctx.restore();
+        ctx.restore();
         // 受击白闪
         if(T.hit>0){
           ctx.globalAlpha = T.hit*2.6;
@@ -14618,11 +14650,371 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     nz({ dur:0.20, typ:'bandpass', f0:500, f1:2600, q:1.8, gain:0.20, atk:0.02, rev:0.25 });
   };
 
-  /* ---------- 通关类音效：全部删除（静音占位，避免调用报错） ---------- */
-  ['win','allClear','star','check','dog','bark'].forEach(k=>{
-    S[k] = function(){ /* 按需求：通关音效全部移除 */ };
-  });
-  window.say = function(){ /* 通关语音播报一并移除 */ };
+  /* ---------- 通关音效：旧的全部废弃，重新设计（电影感，不带 8-bit 味） ---------- */
+  // 脚步：低频落地 + 碎石摩擦
+  S.footstep = function(){
+    osc({ f0:78, f1:44, dur:0.09, type:'sine', gain:0.16, atk:0.001, rev:0.10 });
+    nz({ dur:0.055, typ:'bandpass', f0:1100, f1:520, q:1.0, gain:0.075, atk:0.001, rev:0.08 });
+  };
+
+  // 通关：低频冲击 + 上扬气声 + 明亮大和弦（长尾混响）= 电影式胜利感
+  S.win = function(){
+    const a = ctx(); if(!a) return;
+    // 1) 落地的低频冲击
+    osc({ f0:96, f1:42, dur:0.55, type:'sine', gain:0.46, atk:0.003, rev:0.30 });
+    // 2) 上扬气声，把人"托"起来
+    nz({ dur:0.75, typ:'bandpass', f0:260, f1:3200, q:0.7, gain:0.20, atk:0.16, rev:0.55 });
+    // 3) 大和弦铺底（C 大调 add9）：慢起音，像弦乐涌上来
+    const CH = [261.63, 329.63, 392.00, 523.25, 587.33];
+    CH.forEach((f,i)=>{
+      osc({ f0:f, dur:1.45, type:'sawtooth', gain:0.085, atk:0.10, lp:2600, rev:0.65, delay:i*0.012 });
+      osc({ f0:f*2, dur:1.15, type:'triangle', gain:0.035, atk:0.12, rev:0.6, delay:i*0.012 });
+    });
+    // 4) 高音闪光
+    osc({ f0:2093, dur:0.55, type:'sine', gain:0.055, atk:0.004, rev:0.75, delay:0.10 });
+    osc({ f0:3136, dur:0.40, type:'sine', gain:0.030, atk:0.004, rev:0.8, delay:0.18 });
+    // 5) 尾部铜管一记
+    [196.00, 261.63].forEach((f,i)=>osc({ f0:f, dur:0.5, type:'sawtooth', gain:0.10, atk:0.03, lp:1800, rev:0.5, delay:0.55+i*0.01 }));
+  };
+
+  // 全部通关：更长更满，加定音鼓推进
+  S.allClear = function(){
+    S.win();
+    // 定音鼓：三连推进
+    [0, 0.26, 0.52].forEach((d,i)=>{
+      osc({ f0:88, f1:40, dur:0.30, type:'sine', gain:0.34, atk:0.002, rev:0.3, delay:d });
+      nz({ dur:0.14, typ:'lowpass', f0:900, f1:200, q:0.7, gain:0.12, atk:0.002, rev:0.25, delay:d });
+    });
+    // 高八度长音收尾
+    osc({ f0:1046.5, dur:2.0, type:'triangle', gain:0.075, atk:0.06, rev:0.8, delay:0.75 });
+    osc({ f0:392.0,  dur:2.2, type:'sawtooth', gain:0.055, atk:0.10, lp:2200, rev:0.7, delay:0.75 });
+  };
+
+  // 星星：短促晶莹
+  S.star = function(){
+    osc({ f0:1760, dur:0.18, type:'sine', gain:0.085, atk:0.002, rev:0.5 });
+    osc({ f0:2637, dur:0.22, type:'sine', gain:0.045, atk:0.002, rev:0.55, delay:0.05 });
+  };
+
+  // 路标确认：两声上行，干净利落
+  S.check = function(){
+    osc({ f0:523.25, dur:0.10, type:'triangle', gain:0.10, atk:0.002, rev:0.25 });
+    osc({ f0:783.99, dur:0.20, type:'triangle', gain:0.09, atk:0.002, rev:0.35, delay:0.09 });
+  };
+
+  // 庆祝犬吠：一并废弃（新设计不用动物声）
+  S.dog = function(){};
+  S.bark = function(){};
+  window.say = function(){ /* 通关语音播报移除 */ };
+})();
+
+</script>
+
+<style id="swSharkStyle">
+#swSharkCanvas{position:absolute;inset:0;z-index:1;pointer-events:none}
+/* 第3关美术：浅水泳池 → 深海。鲨鱼才成立 */
+.pool{
+  background:linear-gradient(180deg,#0a2a3d 0%,#0d3a52 34%,#0a2b40 68%,#061a28 100%) !important;
+  border-color:#0d3a52 !important;
+}
+.pool .laneLine,.pool .sand,.pool .flag,.pool .rainbowArc,.pool .ripple{display:none !important}
+.pool .waterTop{background:linear-gradient(180deg,rgba(120,220,255,.30),rgba(120,220,255,0)) !important}
+.pool .caustics{opacity:.22 !important;filter:hue-rotate(160deg) saturate(.6)}
+.pool .sunRays{opacity:.30 !important;filter:hue-rotate(150deg) brightness(1.3)}
+/* 路标：深海发光圈 */
+.pool .gate{
+  background:rgba(6,32,46,.72) !important;border:2px solid rgba(120,235,255,.55) !important;
+  color:#dff9ff !important;box-shadow:0 0 14px rgba(90,220,255,.45),inset 0 0 10px rgba(90,220,255,.25) !important;
+}
+.pool .gate.cur{
+  background:rgba(255,190,60,.92) !important;border-color:#fff3c4 !important;color:#2a1a00 !important;
+  box-shadow:0 0 26px rgba(255,200,80,.9) !important;
+}
+.pool .gate.done{opacity:.30 !important}
+#sharkHud{position:absolute;left:12px;top:8px;z-index:9;display:flex;align-items:center;gap:6px;
+  font:900 12px/1 system-ui,sans-serif;color:#07303f;background:rgba(255,255,255,.72);
+  padding:4px 8px;border-radius:999px;box-shadow:0 2px 8px rgba(0,40,60,.18)}
+#sharkHud em{font-style:normal;font-size:10px;color:#c22;opacity:0;transition:opacity .2s}
+#sharkHud.danger em{opacity:1}
+#sharkHud i{display:block;width:118px;height:9px;border-radius:6px;background:rgba(6,40,56,.22);
+  overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+#sharkHud b{display:block;height:100%;width:80%;border-radius:6px;
+  background:linear-gradient(90deg,#25c46b,#7fe06a);transition:width .18s linear}
+#sharkHud.danger b{background:linear-gradient(90deg,#ff3d2a,#ff9a2e)}
+.pool.sharkShake{animation:sharkShakeFx .4s ease-out}
+@keyframes sharkShakeFx{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}
+  40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
+</style>
+
+<script>
+/* ===== 第3关 游泳：鲨鱼追杀（实时 Canvas 层） ===== */
+(function(){
+  if(window.__swShark) return; window.__swShark = true;
+
+  let cv=null, ctx=null, Wp=0, Hp=0, DPR=1, raf=0, last=0;
+  let gap = 300;           // 鲨鱼与玩家的距离（像素）
+  let biteT = 0, lungeT = 0;
+  let bubbles = [], motes = [];
+  let inited = false;
+
+  const pool = () => document.getElementById('pool');
+  const rnd = (a,b)=> a + Math.random()*(b-a);
+
+  function sizeCanvas(){
+    const p = pool(); if(!p || !cv) return;
+    const w = p.clientWidth, h = p.clientHeight;
+    if(w<40 || h<40) return;
+    Wp = w; Hp = h;
+    DPR = Math.min(2, window.devicePixelRatio||1);
+    cv.width = Wp*DPR; cv.height = Hp*DPR;
+    cv.style.width = Wp+'px'; cv.style.height = Hp+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  function ensure(){
+    const p = pool(); if(!p) return false;
+    if(!cv){
+      cv = document.createElement('canvas');
+      cv.id = 'swSharkCanvas';
+      p.insertBefore(cv, p.firstChild);
+      ctx = cv.getContext('2d');
+      sizeCanvas();
+      window.addEventListener('resize', sizeCanvas);
+      for(let i=0;i<26;i++) bubbles.push({ x:Math.random(), y:Math.random(), r:rnd(1.4,4.6), sp:rnd(.10,.34), ph:Math.random()*6.28 });
+      for(let i=0;i<34;i++) motes.push({ x:Math.random(), y:Math.random(), r:rnd(.6,1.8), sp:rnd(.02,.09) });
+      inited = true;
+    }
+    return true;
+  }
+
+  function playerPos(){
+    if(typeof W === 'undefined') return { x: 60, y: Hp*0.5 };
+    // 直接用角色元素在泳池里的真实位置，避免和 W.curX 的口径不一致
+    try{
+      const p = pool(), f = W.fish;
+      if(p && f){
+        const pr = p.getBoundingClientRect(), fr = f.getBoundingClientRect();
+        const x = fr.left - pr.left + fr.width*0.5;
+        const y = fr.top  - pr.top  + fr.height*0.55;
+        return { x, y: Math.max(52, Math.min(Hp-46, y)) };
+      }
+    }catch(e){}
+    const x = (W.curX != null ? W.curX : 60);
+    let y = (W.curY != null ? W.curY + 58 : Hp*0.5);
+    y = Math.max(52, Math.min(Hp - 46, y));
+    return { x, y };
+  }
+
+  function drawShark(x, y, scale, t){
+    // 身体
+    const L = 150*scale, Hh = 46*scale;
+    ctx.save();
+    ctx.translate(x, y);
+    // 尾巴
+    const wag = Math.sin(t*7)*0.42;
+    ctx.save();
+    ctx.translate(L*0.46, 0);
+    ctx.rotate(wag);
+    ctx.fillStyle = '#46617a';
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.lineTo(L*0.30, -Hh*0.75);
+    ctx.lineTo(L*0.20, 0);
+    ctx.lineTo(L*0.30, Hh*0.75);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // 躯干
+    const g = ctx.createLinearGradient(0,-Hh,0,Hh);
+    g.addColorStop(0,'#8ea6bb');
+    g.addColorStop(.42,'#5d7790');
+    g.addColorStop(1,'#2b3f52');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0,0, L*0.50, Hh*0.52, 0, 0, 6.283);
+    ctx.fill();
+    ctx.strokeStyle='rgba(150,225,255,.55)'; ctx.lineWidth=1.6; ctx.stroke();
+
+    // 背鳍
+    ctx.fillStyle = '#5b7891';
+    ctx.beginPath();
+    ctx.moveTo(L*0.02,-Hh*0.44);
+    ctx.lineTo(-L*0.10,-Hh*1.35);
+    ctx.lineTo(L*0.20,-Hh*0.40);
+    ctx.closePath(); ctx.fill();
+
+    // 胸鳍
+    ctx.fillStyle = '#4a6479';
+    ctx.beginPath();
+    ctx.moveTo(L*0.10, Hh*0.24);
+    ctx.lineTo(-L*0.02, Hh*0.92);
+    ctx.lineTo(L*0.26, Hh*0.30);
+    ctx.closePath(); ctx.fill();
+
+    // 嘴（越近越张开）
+    const open = Math.max(0, Math.min(1, (170-gap)/170));
+    ctx.save();
+    ctx.translate(-L*0.46, Hh*0.10);
+    ctx.rotate(open*0.35);
+    ctx.fillStyle = '#0d141b';
+    ctx.beginPath();
+    ctx.ellipse(0,0, L*0.13, Hh*0.18*(0.4+open*0.8), 0, 0, 6.283);
+    ctx.fill();
+    // 牙
+    ctx.fillStyle = '#f2f6f8';
+    for(let i=0;i<5;i++){
+      const dx = -L*0.10 + i*L*0.045;
+      ctx.beginPath();
+      ctx.moveTo(dx, -Hh*0.10*open);
+      ctx.lineTo(dx + L*0.018, -Hh*0.02*open);
+      ctx.lineTo(dx + L*0.036, -Hh*0.10*open);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+
+    // 眼睛
+    ctx.fillStyle = '#0b1118';
+    ctx.beginPath(); ctx.arc(-L*0.34, -Hh*0.12, 3.4*scale, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(255,80,60,.85)';
+    ctx.beginPath(); ctx.arc(-L*0.34, -Hh*0.12, 1.4*scale, 0, 6.283); ctx.fill();
+
+    ctx.restore();
+  }
+
+  function draw(t){
+    const p = playerPos();
+    ctx.clearRect(0,0,Wp,Hp);
+
+    // 距离映射到屏幕：gap 越大越靠左越小，越近越贴身后越大
+    const ratio = Math.max(0, Math.min(1, gap/420));
+    const sx = Math.max(16, 18 + (1-ratio) * Math.max(60, (p.x - 118) - 18));
+    const scale = (0.72 + (1-ratio)*0.95) * (1 + lungeT*0.14);
+    if(sx > -260){
+      const dg = ctx.createRadialGradient(sx, p.y, 20, sx, p.y, 320);
+      dg.addColorStop(0,'rgba(8,26,40,.55)');
+      dg.addColorStop(1,'rgba(8,26,40,0)');
+      ctx.fillStyle = dg;
+      ctx.fillRect(0,0,Wp,Hp);
+    }
+
+    // 鲨鱼
+    drawShark(sx, p.y + Math.sin(t*1.7)*3, scale, t);
+
+    // 气泡
+    bubbles.forEach(b=>{
+      b.y -= b.sp*0.006;
+      if(b.y < -0.04){ b.y = 1.04; b.x = Math.random(); }
+      const bx = b.x*Wp + Math.sin(t*1.4 + b.ph)*6;
+      ctx.globalAlpha = .30;
+      ctx.strokeStyle = 'rgba(220,245,255,.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(bx, b.y*Hp, b.r, 0, 6.283); ctx.stroke();
+    });
+
+    // 悬浮微粒
+    motes.forEach(m=>{
+      m.y -= m.sp*0.004;
+      if(m.y < -0.02){ m.y = 1.02; m.x = Math.random(); }
+      ctx.globalAlpha = .22;
+      ctx.fillStyle = 'rgba(200,240,255,1)';
+      ctx.beginPath(); ctx.arc(m.x*Wp, m.y*Hp, m.r, 0, 6.283); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // 危险暗角
+    const danger = Math.max(0, Math.min(1, (180-gap)/180));
+    if(danger > 0.02){
+      const vg = ctx.createRadialGradient(Wp*0.5,Hp*0.5,Hp*0.25,Wp*0.5,Hp*0.5,Wp*0.62);
+      vg.addColorStop(0,'rgba(120,0,0,0)');
+      vg.addColorStop(1,'rgba(150,10,0,'+(0.45*danger).toFixed(3)+')');
+      ctx.fillStyle = vg; ctx.fillRect(0,0,Wp,Hp);
+    }
+
+    // 被咬红闪
+    if(biteT > 0){
+      ctx.fillStyle = 'rgba(190,20,10,'+(0.34*biteT).toFixed(3)+')';
+      ctx.fillRect(0,0,Wp,Hp);
+    }
+  }
+
+  function loop(ts){
+    raf = requestAnimationFrame(loop);
+    if(!ensure()) return;
+    const p = pool();
+    if(!p || getComputedStyle(p).display === 'none'){ last = ts; return; }
+    if(p.clientWidth !== Wp || p.clientHeight !== Hp) sizeCanvas();
+    const dt = Math.min(0.05, (ts-last)/1000 || 0.016); last = ts;
+
+    if(typeof W !== 'undefined' && W.alive && !W.finishing){
+      // 不敲字就慢慢被追上
+      gap -= 22*dt;
+      gap = Math.max(0, gap);
+      if(gap < 70 && biteT <= 0){
+        // 被咬：记一次失误 + 鲨鱼退开
+        biteT = 1;
+        gap = 300;
+        try{
+          if(typeof W!=='undefined'){ W.misses = (W.misses||0)+1; G.perfect = false; }
+          if(typeof renderSwimLives==='function') renderSwimLives();
+          if(typeof sfx!=='undefined' && sfx.hurt) sfx.hurt();
+        }catch(e){}
+        try{ shakePool(); }catch(e){}
+      }
+    }
+    if(biteT > 0) biteT = Math.max(0, biteT - dt*1.6);
+    lungeT = Math.max(0, lungeT - dt*1.8);
+
+    draw(ts/1000);
+  }
+
+  function shakePool(){
+    const p = pool(); if(!p) return;
+    p.classList.remove('sharkShake'); void p.offsetWidth; p.classList.add('sharkShake');
+    setTimeout(()=>p.classList.remove('sharkShake'), 420);
+  }
+
+  /* ---- 与游泳逻辑对接 ---- */
+  const _press = window.swimPress;
+  window.swimPress = function(raw){
+    const before = (typeof W!=='undefined') ? W.hits : 0;
+    const beforeMiss = (typeof W!=='undefined') ? W.misses : 0;
+    try{ _press.apply(this, arguments); }catch(e){}
+    try{
+      if(typeof W==='undefined') return;
+      if(W.hits > before){ gap = Math.min(420, gap + 34); lungeT = 1; }
+      else if(W.misses > beforeMiss){ gap = Math.max(0, gap - 55); }
+    }catch(e){}
+  };
+
+  const _start = window.startSwim;
+  window.startSwim = function(){
+    try{ _start.apply(this, arguments); }catch(e){}
+    gap = 300; biteT = 0; lungeT = 0;
+    setTimeout(sizeCanvas, 60);
+  };
+
+  // 顶部距离条
+  function hud(){
+    const p = pool(); if(!p) return;
+    let el = document.getElementById('sharkHud');
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'sharkHud';
+      el.innerHTML = '<span>🦈 鲨鱼</span><i><b></b></i><em>危险</em>';
+      p.appendChild(el);
+    }
+    const d = Math.max(0, Math.min(1, gap/420));
+    el.querySelector('b').style.width = (d*100).toFixed(0)+'%';
+    el.classList.toggle('danger', gap < 150);
+  }
+  setInterval(hud, 160);
+
+  function boot(){
+    ensure();
+    last = performance.now();
+    if(!raf) raf = requestAnimationFrame(loop);
+  }
+  if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
 })();
 
 </script>
