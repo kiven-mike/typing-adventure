@@ -4157,7 +4157,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-14 15:00 本地</div>
+  padding:2px 8px;border-radius:8px">v12-14 15:20 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -8232,6 +8232,7 @@ function climbWin(){
    ========================================================== */
 const BUILD = { on:false, idx:0, raf:0, stage:null, combo:0, maxCombo:0 };
 function startBuild(lv){
+  show('play');   /* 第12关是打字关，必须 show('play')；show('game')会把PY.alive置false=空白 */
   pyStartPool(lv);
   BUILD.on=true; BUILD.idx=0; BUILD.combo=0; BUILD.maxCombo=0; buildComboRefresh();
   BUILD.stage=document.getElementById('bdStage');
