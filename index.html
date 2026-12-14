@@ -3908,12 +3908,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .btTrack::after{content:attr(data-k);position:absolute;left:50%;top:8px;transform:translateX(-50%);
   font:800 14px/1 Consolas,monospace;color:rgba(255,255,255,.25);
   letter-spacing:2px;pointer-events:none}
-.btGem{position:absolute;left:50%;top:-34px;transform:translateX(-50%);
-  width:30px;height:30px;border-radius:50%;
-  background:linear-gradient(160deg,#FFE9A0,#FFC24A 45%,#FF8A1E 80%);
-  box-shadow:0 0 14px rgba(255,190,80,.9),inset 0 0 8px rgba(255,255,255,.5);
+.btGem{position:absolute;left:50%;top:-46px;transform:translateX(-50%);
+  width:54px;height:54px;border-radius:14px;
+  background:linear-gradient(160deg,#FFF3B0,#FFC24A 45%,#FF7A12 85%);
+  box-shadow:0 0 22px rgba(255,190,60,1),0 0 40px rgba(255,120,20,.6),
+    inset 0 0 12px rgba(255,255,255,.7);
+  border:2px solid #FFF6D0;
   display:flex;align-items:center;justify-content:center;
-  font:900 15px/1 Consolas,monospace;color:#5A2E00;will-change:top}
+  font:900 30px/1 Consolas,monospace;color:#4A2000;will-change:top}
 .btGem.hit{animation:btHit .3s ease-out forwards}
 @keyframes btHit{0%{transform:translateX(-50%) scale(1);opacity:1}
   40%{transform:translateX(-50%) scale(1.7) rotate(20deg);opacity:1;filter:brightness(2.2)}
@@ -3972,6 +3974,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   width:40px;height:48px;font-size:38px;text-align:center;line-height:48px;
   filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .clClimber.jump{animation:clJump .4s ease-out}
+.clCliff.atBottom{box-shadow:0 0 18px rgba(255,80,20,.9),0 0 30px rgba(255,120,30,.6);
+  border-color:#FF9A3A;animation:cliffUrgent .6s ease-in-out infinite}
+@keyframes cliffUrgent{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
 @keyframes clJump{0%{transform:translateX(-50%) translateY(0)}
   40%{transform:translateX(-50%) translateY(-80px) scale(1.1)}
   100%{transform:translateX(-50%) translateY(0)}}
@@ -4013,60 +4018,52 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   background:#FFF;box-shadow:0 0 6px rgba(255,255,255,.8);
   animation:bdTwinkle 2s ease-in-out infinite}
 @keyframes bdTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.bdSkyline{position:absolute;left:0;right:0;bottom:50px;height:170px;z-index:1;pointer-events:none}
+.bdSkyline i{position:absolute;bottom:0;width:4.2%;border-radius:2px 2px 0 0;
+  background:linear-gradient(180deg,#1E2A52,#0C1428);
+  border:1px solid rgba(90,130,200,.25);
+  box-shadow:0 0 8px rgba(60,110,200,.2);
+  opacity:.7}
 .bdGround{position:absolute;left:0;right:0;bottom:0;height:50px;z-index:2;
   background:linear-gradient(180deg,#3A2A5A,#1A0A2A);
   border-top:2px solid #5A4A8A}
 .bdBuildings{position:absolute;left:0;right:0;bottom:50px;z-index:3;
   display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 8px;
   height:160px}
-.bdB{position:relative;width:36px;border-radius:3px 3px 0 0;
-  background:
-    repeating-linear-gradient(180deg,transparent 0 9px,rgba(10,20,40,.85) 9px 12px),
-    repeating-linear-gradient(90deg,transparent 0 7px,rgba(10,20,40,.8) 7px 9px),
-    linear-gradient(180deg,#3D6FA8,#1B2A52 60%,#0E1830);
-  border:1px solid rgba(140,200,255,.55);
-  box-shadow:0 0 14px rgba(80,160,255,.45),inset 0 0 12px rgba(120,200,255,.25);
-  display:flex;align-items:flex-start;justify-content:center;
-  animation:bdBuild .5s cubic-bezier(.34,1.56,.64,1) both}
-.bdB::before{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);
-  width:4px;height:5px;background:#FF5A7A;box-shadow:0 0 10px #FF5A7A,0 0 20px #FF5A7A}
-.bdB.lit::after{content:'';position:absolute;inset:0;
-  background:repeating-linear-gradient(180deg,rgba(255,220,120,.7) 0 4px,transparent 4px 12px);
-  opacity:.55;mix-blend-mode:screen}
-@keyframes bdBuild{0%{transform:scaleY(0) scaleX(1.2);opacity:0}
-  100%{transform:scaleY(1) scaleX(1);opacity:1}}
-.bdB .bdLight{position:absolute;top:6px;left:6px;width:6px;height:6px;border-radius:50%;
-  background:#FFE066;box-shadow:0 0 8px #FFE066;opacity:0;transition:opacity .3s}
-.bdB.lit .bdLight{opacity:1}
-.bdCursor{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);z-index:4;
-  width:40px;height:50px;display:flex;align-items:center;justify-content:center;
-  font:900 24px/1 Consolas,monospace;color:#FFD24A;
-  text-shadow:0 0 14px rgba(255,200,80,.9),0 3px 6px #000;
-  animation:bdCursorPulse .8s ease-in-out infinite}
-@keyframes bdCursorPulse{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}
-  50%{transform:translateX(-50%) translateY(-8px) scale(1.1)}}
-.bdScore{position:absolute;left:12px;top:12px;z-index:8;
-  font:900 16px/1 sans-serif;color:#FFE9A0;text-shadow:0 2px 6px #000}
-.bdBanner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);z-index:9;
-  font:900 24px/1 sans-serif;color:#FFFFFF;text-shadow:0 3px 0 #5A3A8A;opacity:0;pointer-events:none}
-.bdBanner.on{animation:btBannerFx .55s ease-out}
-.bdComboH{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:14;
-  padding:5px 14px;border-radius:999px;
-  background:rgba(20,16,40,.88);border:1.5px solid rgba(255,200,100,.7);
-  font:900 14px/1 sans-serif;color:#FFE8B0;
-  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .2s,transform .2s}
-.bdComboH.on{opacity:1}
-.bdComboH b{color:#FFC24A;font-size:16px;text-shadow:0 0 10px rgba(255,180,50,.95)}
-.bdComboH.hot{border-color:rgba(255,140,40,.95);
-  box-shadow:0 0 22px rgba(255,140,40,.7),0 4px 14px rgba(0,0,0,.6);
-  animation:zComboPulse .4s ease-out}
-.bdCritVig{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
-.bdCritVig.on{animation:lCritFx .8s ease-out}
-.bdCritBanner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:16;
-  font:900 36px/1 sans-serif;letter-spacing:6px;color:#FFFFFF;
-  text-shadow:0 4px 0 #B85400,0 0 30px rgba(255,180,60,1),0 0 60px rgba(255,200,100,.8);
-  opacity:0;pointer-events:none;white-space:nowrap}
-.bdCritBanner.on{animation:zCritBannerFx .7s ease-out}
+.bdB{position:relative;width:52px;border-radius:3px 3px 0 0;
+  background:linear-gradient(180deg,rgba(80,140,210,.18),rgba(12,24,48,.7));
+  border:1px solid rgba(140,200,255,.5);
+  box-shadow:0 0 14px rgba(80,160,255,.35),inset 0 0 10px rgba(120,200,255,.2);
+  display:flex;flex-direction:column-reverse;align-items:stretch;justify-content:flex-start;
+  overflow:visible;
+  animation:bdGrow var(--growDur,1s) cubic-bezier(.2,.8,.2,1) both}
+/* 每一层楼板：逐层长出来 + 窗户亮起 */
+.bdFloor{display:block;height:17px;margin:1px 4px;border-radius:2px;
+  background:repeating-linear-gradient(90deg,#0C1A34 0 5px,#6FC0FF 5px 8px,#0C1A34 8px 13px);
+  border-top:1px solid rgba(150,210,255,.45);
+  opacity:.25;transform:scaleX(.15);transform-origin:left center;
+  animation:bdFloorIn .42s cubic-bezier(.2,1.4,.4,1) forwards;
+  animation-delay:calc(var(--f) * .12s)}
+.bdB.lit .bdFloor{background:repeating-linear-gradient(90deg,#FFE08A 0 5px,#FFF6C8 5px 8px,#E8A83A 8px 13px);
+  box-shadow:0 0 8px rgba(255,210,100,.7);opacity:.95}
+/* 施工吊臂：建造时上下移动 */
+.bdCrane{position:absolute;left:-14px;bottom:0;width:56px;height:14px;z-index:5;
+  border-bottom:3px solid #FFC24A;
+  box-shadow:0 3px 8px rgba(255,180,60,.6)}
+.bdCrane::before{content:'';position:absolute;left:26px;top:-24px;width:2px;height:24px;background:#FFC24A}
+.bdCrane::after{content:'';position:absolute;left:22px;top:-28px;width:10px;height:8px;
+  background:#FF6A2E;box-shadow:0 0 12px #FF6A2E}
+.bdB.building .bdCrane{animation:bdCraneUp var(--growDur,1s) ease-in-out forwards}
+/* 楼顶信号灯 */
+.bdB::after{content:'';position:absolute;top:-4px;left:50%;transform:translateX(-50%);
+  width:5px;height:6px;background:#FF4A6A;box-shadow:0 0 12px #FF4A6A;
+  animation:bdBeacon 1s ease-in-out infinite}
+@keyframes bdBeacon{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes bdGrow{0%{height:0;opacity:.3}100%{height:var(--targetH);opacity:1}}
+@keyframes bdFloorIn{0%{opacity:0;transform:scaleX(.1) translateY(-6px)}
+  100%{opacity:.85;transform:scaleX(1) translateY(0)}}
+@keyframes bdCraneUp{0%{bottom:0}100%{bottom:calc(var(--targetH) - 14px)}}
+.bdLight{display:none}
 .bdB.crit{animation:bdBuild .5s cubic-bezier(.34,1.56,.64,1) both, bdCritBuild .6s ease-out .2s}
 @keyframes bdCritBuild{0%{filter:brightness(1)}
   30%{filter:brightness(3) drop-shadow(0 0 30px rgba(255,200,100,.95))}
@@ -4184,7 +4181,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-14 15:40 本地</div>
+  padding:2px 8px;border-radius:8px">v12-14 15:55 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4373,6 +4370,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       <div id="bdStage">
         <div class="bdBg"></div>
         <div class="bdStars" id="bdStars"></div>
+        <div class="bdSkyline" id="bdSkyline"></div>
         <div class="bdGround"></div>
         <div class="bdBuildings" id="bdBuildings"></div>
         <div class="bdCursor" id="bdCursor"></div>
@@ -8155,7 +8153,7 @@ function climbSpawnCliff(){
   cx.appendChild(c);
   CLIMB.cliffs.push({el:c, k:k, top:0, hit:false});
   CLIMB.target++;
-  setTimeout(climbSpawnCliff, 1200);
+  setTimeout(climbSpawnCliff, 700);
 }
 function climbLoop(now){
   if(!CLIMB.on) return;
@@ -8163,11 +8161,13 @@ function climbLoop(now){
   const dt=Math.min(120, now-(CLIMB.last||now)); CLIMB.last=now;
   /* 岩壁下移，模拟角色上升 */
   CLIMB.cliffs.forEach(c=>{
-    c.top += dt*0.10;
+    c.top += dt*0.028;
     c.el.style.top=c.top+'px';
-    if(c.top>400) c.el.remove();
+    /* 落到判定区就停住等待，不再滚出屏幕消失 */
+    if(c.top>300) c.top=300;
+    c.el.classList.toggle('atBottom', c.top>=300);
   });
-  CLIMB.cliffs = CLIMB.cliffs.filter(c=>c.top<400 && !c.hit);
+  CLIMB.cliffs = CLIMB.cliffs.filter(c=>!c.hit);
   /* 岩浆上涨速度随高度加快 */
   const rate = 0.04 + CLIMB.idx*0.012;
   CLIMB.lava += dt*rate;
@@ -8272,6 +8272,17 @@ function startBuild(lv){
   BUILD.stage=document.getElementById('bdStage');
   const pr=document.querySelector('.prompt'); if(pr) pr.classList.add('kMode');
   if(BUILD.stage){ BUILD.stage.style.display='block';
+    const sky=document.getElementById('bdSkyline');
+    if(sky){ sky.innerHTML='';
+      /* 远处城市剪影：随机高低楼群，做出"城市基底" */
+      for(let i=0;i<18;i++){
+        const b=document.createElement('i');
+        b.style.height=(40+Math.random()*120)+'px';
+        b.style.left=(i*5.6 + Math.random()*1.5)+'%';
+        b.style.animationDelay=(Math.random()*3)+'s';
+        sky.appendChild(b);
+      }
+    }
     const bx=document.getElementById('bdBuildings'); if(bx) bx.innerHTML='';
     const bs=document.getElementById('bdStars');
     if(bs){ bs.innerHTML='';
@@ -8305,12 +8316,18 @@ function buildAdd(){
   const critLevel = (BUILD.combo % 5 === 0 && BUILD.combo >= 5) ? Math.min(3, Math.floor(BUILD.combo/5)) : 0;
   const bx=document.getElementById('bdBuildings');
   if(bx){
-    const b=document.createElement('div'); b.className='bdB';
+    const b=document.createElement('div'); b.className='bdB building';
     if(critLevel) b.classList.add('crit');
-    b.innerHTML='<span class="bdLight"></span>';
+    /* 逐层建造：内部楼层容器 + 施工吊臂 + 灯光 */
+    const floors = 5 + Math.floor(BUILD.idx/2);
+    let inner='<span class="bdLight"></span><span class="bdCrane"></span>';
+    for(let f=0;f<floors;f++) inner+='<span class="bdFloor" style="--f:'+f+'"></span>';
+    b.innerHTML=inner;
     bx.appendChild(b);
-    /* 楼越高越小，盖到一定高度点亮灯 */
-    b.style.height=(60+BUILD.idx*8)+'px';
+    /* 目标高度；逐层从下往上长出来 */
+    const targetH = 110 + Math.min(BUILD.idx,10)*14;
+    b.style.setProperty('--targetH', targetH+'px');
+    b.style.setProperty('--growDur', (0.7+Math.min(floors,10)*0.12)+'s');
     if(BUILD.idx%3===0 || critLevel) b.classList.add('lit');
     const sc=document.getElementById('bdScore');
     if(sc) sc.textContent='建筑 '+BUILD.idx+' 栋';
