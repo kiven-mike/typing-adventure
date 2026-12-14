@@ -4157,7 +4157,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-14 11:20 本地</div>
+  padding:2px 8px;border-radius:8px">v12-14 15:00 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -10852,7 +10852,7 @@ function splashBurst(x, y){
     pool.appendChild(b);
     setTimeout(()=>b.remove(), 950);
   }
-  for(let i=0;i<2;i++){
+  for(let i=0;i<1;i++){
     const r = document.createElement('div');
     r.className = 'sRipple big';
     r.style.left = (x - 10 + i*14) + 'px';
@@ -11913,7 +11913,7 @@ function swimPress(raw){
   fairyDustKey(cur.ch, 6);
   try{
     const v = toView(document.getElementById('pool'), cur.x, cur.y);
-    FX.splash(v.x, v.y, { size:1.2 });   /* 专属水花：涟漪+泡沫+抛物线水滴 */
+    FX.splash(v.x, v.y, { size:1.2, rings:0 });   /* 专属水花：涟漪+泡沫+抛物线水滴 */
     praiseNearKey(cur.ch);
   }catch(e){}
   /* ===== 强化互动：按对时在「叶罗丽身上」爆发，不再只是路标那里闪一下 ===== */
@@ -11922,26 +11922,23 @@ function swimPress(raw){
     const fv = toView(pool, W.curX + 30, W.curY + 26);   /* 角色身下 */
     const gv = toView(pool, cur.x, cur.y);               /* 字母路标 */
     /* 1) 双层大水花 + 向外扩散的水波 */
-    FX.splash(fv.x, fv.y, { size:2.05 });
-    FX.splash(fv.x - 18, fv.y + 10, { size:1.3 });
-    FX.ring(fv.x, fv.y, { r0:14, r1:158, life:.62,
-      color:'rgba(255,255,255,.85)', width:5 });
-    /* 2) 上冲气泡流：她被这一下"顶"起来的感觉 */
-    for(let i=0;i<20;i++){
+    FX.splash(fv.x, fv.y, { size:1.35, rings:0 });
+    /* 2) 上冲气泡流：她被这一下"顶"起来的感觉（收敛数量，别把人埋住） */
+    for(let i=0;i<9;i++){
       FX.p({ x:fv.x+(Math.random()-.5)*56, y:fv.y+16+Math.random()*20,
         vx:(Math.random()-.5)*74, vy:-185-Math.random()*225, g:-42, drag:.99,
         life:.7+Math.random()*.7, size:2+Math.random()*4.2,
         color: i%3===0 ? 'rgba(255,224,244,.92)' : 'rgba(255,255,255,.85)', type:'dot' });
     }
     /* 3) 向身后甩出的冲刺水线（前冲感） */
-    FX.burst(fv.x-24, fv.y-6, 16, { dir:Math.PI, arc:.9, speed:350, speed2:90,
+    FX.burst(fv.x-24, fv.y-6, 16, { dir:Math.PI, arc:.9, speed:350, speed2:90, rings:0,
       g:60, drag:.9, life:.45, size:2.6, type:'dot',
       colors:['#FFFFFF','#DDF4FF','#A8E4FF'] });
     /* 4) 字母路标爆开（保留原反馈并加强） */
-    FX.burst(gv.x, gv.y, 20, { speed:310, speed2:70, arc:Math.PI*2, g:520,
+    FX.burst(gv.x, gv.y, 20, { speed:310, speed2:70, arc:Math.PI*2, g:520, rings:0,
       drag:.9, life:.58, size:3.4,
       colors:['#FFD36E','#FF8FB1','#B7EEFF','#FFFFFF'] });
-    FX.splash(gv.x, gv.y, { size:1.55 });
+    FX.splash(gv.x, gv.y, { size:1.55, rings:0 });
     /* 5) 每 3 连击在她头顶飘一次字 */
     if(W.step % 3 === 0) FX.pop(fv.x, fv.y-52, W.step + ' 连击！', '#E0508C', 23);
   }catch(e){}
@@ -11960,7 +11957,7 @@ function swimPress(raw){
     try{
       const pool3=document.getElementById('pool');
       const fv2=toView(pool3, W.curX + 30, W.curY + 26);
-      FX.splash(fv2.x, fv2.y, { size:3.0 });
+      FX.splash(fv2.x, fv2.y, { size:3.0, rings:1 });
       for(let i=0;i<30;i++){
         FX.p({ x:fv2.x+(Math.random()-.5)*80, y:fv2.y+16+Math.random()*30,
           vx:(Math.random()-.5)*100, vy:-220-Math.random()*280, g:-50, drag:.99,
@@ -12030,7 +12027,7 @@ function swimLose(){
   try{
     const pool2 = document.getElementById('pool');
     const v = toView(pool2, W.curX, W.curY);
-    FX.burst(v.x, v.y + 20, 20, { dir:-Math.PI/2, arc:1.6, speed:200, speed2:60,
+    FX.burst(v.x, v.y + 20, 20, { dir:-Math.PI/2, arc:1.6, speed:200, speed2:60, rings:0,
       g:300, drag:.94, life:.8, size:4, type:'dot',
       colors:['#C9E8F5','#FFFFFF','#9FD8F0'] });
     FX.pop(v.x, v.y - 30, '沉底啦，再试一次！', '#2C74C4', 22);
@@ -12062,7 +12059,7 @@ function swimFinishDrain(){
   /* 终点大水花 */
   try{
     const v = toView(document.getElementById('pool'), W.curX, W.curY);
-    FX.splash(v.x, v.y, { size:1.6 });
+    FX.splash(v.x, v.y, { size:1.6, rings:0 });
   }catch(e){}
   sfx.shore();
   if(W.fish){
@@ -12079,7 +12076,7 @@ function stopSwimLoopOnly(){
 }
 function spawnSwimRippleNow(x, y){
   const pool = document.getElementById('pool');
-  for(let i=0;i<2;i++){
+  for(let i=0;i<1;i++){
     setTimeout(()=>{
       const r = document.createElement('div');
       r.className = 'sRipple';
@@ -14725,7 +14722,6 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 
 <style id="swSharkStyle">
 #swSharkCanvas{position:absolute;inset:0;z-index:1;pointer-events:none}
-.pool .fish{display:none !important}
 /* 第3关美术：浅水泳池 → 深海。鲨鱼才成立 */
 .pool{
   background:linear-gradient(180deg,#0a2a3d 0%,#0d3a52 34%,#0a2b40 68%,#061a28 100%) !important;
@@ -14819,9 +14815,8 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     return { x, y };
   }
 
-  let sharkImg=null, diverImg=null;
-  (function(){ const a=new Image(); a.src='assets/shark.png'; a.onload=()=>{ sharkImg=a; };
-               const b=new Image(); b.src='assets/diver.png'; b.onload=()=>{ diverImg=b; }; })();
+  let sharkImg=null;
+  (function(){ const a=new Image(); a.src='assets/shark.png'; a.onload=()=>{ sharkImg=a; }; })();
 
   function drawShark(x, y, scale, t){
     if(!sharkImg){
@@ -14925,29 +14920,6 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
       dg.addColorStop(1,'rgba(8,26,40,0)');
       ctx.fillStyle = dg;
       ctx.fillRect(0,0,Wp,Hp);
-    }
-
-    // 角色：真实潜水贴图（替换旧卡通小人）
-    if(diverImg){
-      const dh = 96, dw = diverImg.width*(dh/diverImg.height);
-      const bob = Math.sin(t*2.2)*2.2;
-      ctx.save();
-      ctx.globalAlpha = .96;
-      ctx.translate(p.x, p.y + bob);
-      ctx.drawImage(diverImg, -dw/2, -dh, dw, dh);
-      ctx.globalAlpha = .5;
-      ctx.strokeStyle='rgba(180,235,255,.75)'; ctx.lineWidth=1.4;
-      const kw = Math.sin(t*6)*4;
-      ctx.beginPath();
-      ctx.moveTo(-dw*0.46, dh*0.28 + kw);
-      ctx.lineTo(-dw*0.64, dh*0.28 + kw*1.7);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-dw*0.40, dh*0.36 - kw);
-      ctx.lineTo(-dw*0.60, dh*0.36 - kw*1.7);
-      ctx.stroke();
-      ctx.restore();
-      ctx.globalAlpha = 1;
     }
 
     // 鲨鱼
