@@ -7955,6 +7955,7 @@ const BEAT = {
   gems:[], nextSpawn:0, need:30, keys:[], stage:null
 };
 function startBeat(lv){
+  show('play');   /* 关键：先切到游戏画面，否则停在首页=打不开 */
   BEAT.on=true; BEAT.score=0; BEAT.combo=0; BEAT.maxCombo=0; beatComboRefresh(); BEAT.idx=0;
   BEAT.need = lv.need || 30;
   BEAT.keys = (lv.keys||['z','x','c','v','b','n','m']).slice();
