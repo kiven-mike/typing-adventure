@@ -4144,7 +4144,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-14 09:30 本地</div>
+  padding:2px 8px;border-radius:8px">v12-14 10:05 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -13840,9 +13840,16 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 <style id="zcStyle">
 /* 第1关 实时场景：Canvas 接管画面，旧静态层隐藏 */
 #zcCanvas{position:absolute;inset:0;z-index:3;pointer-events:none;display:block}
-#zStage .zScene,#zStage .zGrid,#zStage .zEnemy,#zStage .zClawHand{display:none !important}
+#zStage .zScene,#zStage .zGrid,#zStage .zEnemy,#zStage .zClawHand,#zStage .zGun,#zStage .zCross{display:none !important}
 #zStage::after{background:linear-gradient(180deg,rgba(6,12,20,.30),rgba(6,12,20,0) 34%,rgba(6,12,20,.55)) !important}
 #zStage{border-radius:16px}
+/* 爪痕重做：细、短、真实抓伤，不再像红色激光 */
+#zStage .zClawMarks i{width:8px;top:10%;height:70%;border-radius:2px;
+  background:linear-gradient(180deg,transparent 2%,rgba(255,244,236,.96) 20%,rgba(214,34,16,.92) 58%,rgba(90,0,0,.55) 82%,transparent);
+  filter:blur(.5px) drop-shadow(0 0 7px rgba(255,60,20,.55))}
+#zStage .zClawMarks i:nth-child(1){left:42%}
+#zStage .zClawMarks i:nth-child(2){left:52%;width:11px}
+#zStage .zClawMarks i:nth-child(3){left:61%;width:6px}
 </style>
 
 <script>
@@ -13935,13 +13942,24 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
   }
 
   /* ---------- 开枪 ---------- */
+  /* ---- 枪：以肩为轴，枪管始终指向目标 ---- */
+  const GUN = { img:null, rec:0, flash:0, t:0 };
+  (function(){ const im=new Image(); im.src='assets/gun1.png'; im.onload=()=>{ GUN.img=im; }; })();
+
+  function gunGeom(){
+    const p = targetPos();
+    const pivot = { x: W*0.93, y: H*1.16 };
+    const sway = Math.sin(GUN.t*1.6)*0.006 + Math.sin(GUN.t*0.7)*0.004;
+    const ang = Math.atan2(p.y - pivot.y, p.x - pivot.x) + sway;
+    const L = W*0.50;
+    const rec = GUN.rec;
+    const mx = pivot.x + Math.cos(ang)*(L - rec);
+    const my = pivot.y + Math.sin(ang)*(L - rec);
+    return { pivot, ang, L, mx, my, target:p };
+  }
   function muzzlePoint(){
-    const s = st(), g = document.getElementById('zGun');
-    if(!s||!g) return { x: W*0.78, y: H*0.72 };
-    try{
-      const mp = cfbMuzzlePoint(s, g);
-      return { x: mp.x, y: mp.y };
-    }catch(e){ return { x: W*0.78, y: H*0.72 }; }
+    const g = gunGeom();
+    return { x: g.mx, y: g.my, ang: g.ang };
   }
   function shoot(hit){
     if(!T || T.dead) return;
@@ -13951,6 +13969,7 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
       x:m.x, y:m.y, x0:m.x, y0:m.y, tx:p.x+rnd(-10,10), ty:p.y+rnd(-16,16),
       t:0, dur: rnd(.07,.11), hit
     });
+    GUN.rec = 18; GUN.flash = 1;
     // 枪口火星
     for(let i=0;i<7;i++){
       parts.push({x:m.x,y:m.y,vx:rnd(-2.2,2.2)+1.5,vy:rnd(-1.6,.6),life:rnd(.1,.22),t:0,c:'255,190,90',s:rnd(1,2.6),g:0});
@@ -14004,6 +14023,7 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     cam.x += cam.vx;
     cam.x = Math.max(-70, Math.min(70, cam.x));
     if(cam.shakeT>0){ cam.shakeT -= dt; if(cam.shakeT<=0) cam.shake=0; }
+    GUN.t += dt; GUN.rec *= 0.80; GUN.flash = Math.max(0, GUN.flash - dt*13);
 
     if(T){
       if(!T.dead){
@@ -14196,6 +14216,54 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     });
     ctx.globalAlpha = 1;
 
+    /* ---- 枪械本体：枪口始终对准目标 ---- */
+    (function(){
+      const im = GUN.img;
+      if(!im) return;
+      const g = gunGeom();
+      const gw = W*0.47, gh = gw*im.height/im.width;
+      ctx.save();
+      ctx.translate(g.mx, g.my);
+      ctx.rotate(g.ang + Math.PI);
+      ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=18;
+      ctx.drawImage(im, 0, -gh/2, gw, gh);
+      ctx.restore();
+
+      /* 枪口火光 */
+      if(GUN.flash > 0.02){
+        const k = GUN.flash;
+        const r = W*0.052*k;
+        const gr = ctx.createRadialGradient(g.mx,g.my,0,g.mx,g.my,r*2.3);
+        gr.addColorStop(0,'rgba(255,255,235,'+(0.95*k)+')');
+        gr.addColorStop(.30,'rgba(255,196,90,'+(0.72*k)+')');
+        gr.addColorStop(1,'rgba(255,120,20,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(g.mx,g.my,r*2.3,0,6.283); ctx.fill();
+
+        ctx.save();
+        ctx.translate(g.mx,g.my); ctx.rotate(g.ang);
+        ctx.fillStyle='rgba(255,238,190,'+(0.9*k)+')';
+        ctx.beginPath();
+        ctx.moveTo(-r*2.8,0); ctx.lineTo(0,-r*0.40); ctx.lineTo(r*1.5,0); ctx.lineTo(0,r*0.40);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      /* 准星（跟随鼠标，不在鼠标上时用目标） */
+      const cx = aim.active ? aim.x*W : g.target.x;
+      const cy = aim.active ? aim.y*H : g.target.y;
+      ctx.save();
+      ctx.strokeStyle='rgba(255,240,200,.55)'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.arc(cx,cy,9,0,6.283); ctx.stroke();
+      [[0,-1],[0,1],[-1,0],[1,0]].forEach(d=>{
+        ctx.beginPath();
+        ctx.moveTo(cx+d[0]*11, cy+d[1]*11);
+        ctx.lineTo(cx+d[0]*17, cy+d[1]*17);
+        ctx.stroke();
+      });
+      ctx.restore();
+    })();
+
     /* 屏幕暗角 + 颗粒 */
     const vg2 = ctx.createRadialGradient(W/2,H*0.5,H*0.30,W/2,H*0.5,W*0.72);
     vg2.addColorStop(0,'rgba(0,0,0,0)');
@@ -14253,6 +14321,308 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     try{ _start.apply(this, arguments); }catch(e){}
     try{ ensureDom(); T=null; lastHp=100; newTarget(); }catch(e){}
   };
+})();
+
+</script>
+
+<script>
+/* =========================================================
+   SFX 3A：整套音效重写（替换旧的全部合成音）
+   设计原则：
+   1) 每个音都有「瞬态 + 主体 + 尾巴」三层，才像真实发声体
+   2) 走一条带压缩 + 短混响的总线，声音有空间感、不干瘪
+   3) 全部用程序合成，不依赖任何外部音频文件
+   4) 通关类音效一律静音（按需求删除）
+   ========================================================= */
+(function(){
+  if(window.__sfx3a) return; window.__sfx3a = true;
+
+  let A=null, BUS=null, REV=null, REVIN=null, COMP=null;
+
+  function ctx(){
+    if(!save || !save.sound) return null;
+    if(!A){
+      try{ A = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+    }
+    if(A.state==='suspended'){ try{ A.resume(); }catch(e){} }
+    return A;
+  }
+
+  function bus(){
+    const a = ctx(); if(!a) return null;
+    if(!BUS){
+      COMP = a.createDynamicsCompressor();
+      COMP.threshold.value = -14;
+      COMP.knee.value = 8;
+      COMP.ratio.value = 5;
+      COMP.attack.value = 0.004;
+      COMP.release.value = 0.18;
+
+      BUS = a.createGain();
+      BUS.gain.value = 0.85;
+      BUS.connect(COMP);
+      COMP.connect(a.destination);
+
+      // 短混响：程序生成脉冲响应（0.45s 衰减噪声），做出"房间/街道"空间感
+      const len = Math.floor(a.sampleRate * 0.45);
+      const ir = a.createBuffer(2, len, a.sampleRate);
+      for(let c=0;c<2;c++){
+        const d = ir.getChannelData(c);
+        for(let i=0;i<len;i++){
+          const t = i/len;
+          d[i] = (Math.random()*2-1) * Math.pow(1-t, 3.2);
+        }
+      }
+      REV = a.createConvolver(); REV.buffer = ir;
+      REVIN = a.createGain(); REVIN.gain.value = 0.5;
+      REVIN.connect(REV);
+      REV.connect(BUS);
+    }
+    return BUS;
+  }
+
+  function send(node, amt){
+    if(!amt) return;
+    try{
+      const a = ctx(); if(!a) return;
+      bus();
+      const g = a.createGain(); g.gain.value = amt;
+      node.connect(g); g.connect(REVIN);
+    }catch(e){}
+  }
+
+  /* ---------- 基础发声单元 ---------- */
+  // 噪声爆：filter 从 f0 扫到 f1，typ: lowpass/highpass/bandpass
+  function nz(o){
+    const a = ctx(); if(!a) return null;
+    const out = bus(); if(!out) return null;
+    const t0 = a.currentTime + (o.delay||0);
+    const dur = o.dur || 0.15;
+    const src = a.createBufferSource();
+    const len = Math.max(1, Math.floor(a.sampleRate * (dur+0.05)));
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = Math.random()*2-1;
+    src.buffer = buf;
+
+    const f = a.createBiquadFilter();
+    f.type = o.typ || 'lowpass';
+    f.Q.value = o.q != null ? o.q : 0.8;
+    f.frequency.setValueAtTime(o.f0 || 2000, t0);
+    if(o.f1) f.frequency.exponentialRampToValueAtTime(Math.max(40,o.f1), t0 + dur*(o.sweep||0.9));
+
+    const g = a.createGain();
+    const peak = o.gain != null ? o.gain : 0.3;
+    const atk = o.atk != null ? o.atk : 0.002;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    src.connect(f); f.connect(g); g.connect(out);
+    send(g, o.rev != null ? o.rev : 0.18);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+    return { g, f, t0 };
+  }
+
+  // 振荡器：可选滑音
+  function osc(o){
+    const a = ctx(); if(!a) return null;
+    const out = bus(); if(!out) return null;
+    const t0 = a.currentTime + (o.delay||0);
+    const dur = o.dur || 0.15;
+    const os = a.createOscillator();
+    os.type = o.type || 'sine';
+    os.frequency.setValueAtTime(o.f0 || 220, t0);
+    if(o.f1) os.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1), t0 + dur*(o.sweep||0.85));
+
+    let node = os;
+    if(o.lp){
+      const f = a.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = o.lp; f.Q.value = o.q || 0.7;
+      os.connect(f); node = f;
+    }
+    const g = a.createGain();
+    const peak = o.gain != null ? o.gain : 0.2;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + (o.atk != null ? o.atk : 0.004));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    node.connect(g); g.connect(out);
+    send(g, o.rev != null ? o.rev : 0.12);
+    os.start(t0); os.stop(t0 + dur + 0.02);
+    return os;
+  }
+
+  /* ---------- 兼容旧调用签名的三个基础函数 ---------- */
+  window.tone = function(freq, dur, type, vol){
+    osc({ f0:freq, dur: dur||0.14, type: type||'sine', gain:(vol||0.13)*0.55, atk:0.004, rev:0.10 });
+  };
+  window.noise = function(dur, vol, hp){
+    nz({ dur: dur||0.14, gain:(vol||0.10)*0.7, typ:'highpass', f0: hp||900, q:0.7, rev:0.14 });
+  };
+  window.slide = function(f1, f2, dur, type, vol){
+    osc({ f0:f1, f1:f2, dur: dur||0.15, type: type||'sine', gain:(vol||0.11)*0.55, atk:0.006, rev:0.10 });
+  };
+  window.bell = function(freq, dur, vol){
+    const d = dur||0.8;
+    osc({ f0:freq, dur:d, type:'sine', gain:(vol||0.2)*0.5, atk:0.003, rev:0.4 });
+    osc({ f0:freq*2.76, dur:d*0.6, type:'sine', gain:(vol||0.2)*0.13, atk:0.003, rev:0.4 });
+  };
+  window.horn = function(freqs, dur, vol){
+    (freqs||[220]).forEach(f=>osc({ f0:f, dur:dur||0.3, type:'sawtooth', gain:(vol||0.18)*0.28, atk:0.03, lp:2200, rev:0.3 }));
+  };
+  window.lead = function(freq, dur, vol){
+    osc({ f0:freq, dur:dur||0.16, type:'square', gain:(vol||0.12)*0.45, atk:0.004, lp:3200, rev:0.1 });
+  };
+  window.drum = function(vol){
+    osc({ f0:170, f1:48, dur:0.24, type:'sine', gain:(vol||0.1)*1.5, atk:0.002, rev:0.06 });
+  };
+
+  /* ---------- 3A 具体音色 ---------- */
+  // 枪声：瞬态脆响 + 主体爆破 + 低频冲击 + 金属尾音
+  function gunshot(power){
+    const p = power==null ? 1 : power;
+    // 1) 瞬态（击针/爆音前沿）
+    nz({ dur:0.028, typ:'highpass', f0:5200, q:0.6, gain:0.42*p, atk:0.0008, rev:0.05 });
+    // 2) 主体：宽带噪声下扫
+    nz({ dur:0.11, typ:'lowpass', f0:4200, f1:520, q:0.9, gain:0.62*p, atk:0.001, rev:0.22 });
+    // 3) 低频冲击
+    osc({ f0:150, f1:44, dur:0.16, type:'sine', gain:0.55*p, atk:0.002, rev:0.06 });
+    // 4) 金属/枪机尾音
+    nz({ dur:0.20, typ:'bandpass', f0:2600, f1:1500, q:2.4, gain:0.13*p, atk:0.004, rev:0.35, delay:0.012 });
+  }
+
+  function fleshHit(){
+    nz({ dur:0.09, typ:'lowpass', f0:900, f1:260, q:1.2, gain:0.34, atk:0.001, rev:0.12 });
+    osc({ f0:120, f1:70, dur:0.11, type:'sine', gain:0.30, atk:0.001, rev:0.06 });
+  }
+
+  function metalHit(){
+    nz({ dur:0.06, typ:'highpass', f0:3000, gain:0.20, atk:0.001, rev:0.2 });
+    osc({ f0:1900, f1:1200, dur:0.12, type:'triangle', gain:0.10, atk:0.001, rev:0.3 });
+  }
+
+  function explosion(big){
+    const k = big?1.35:1;
+    nz({ dur:0.42*k, typ:'lowpass', f0:2400, f1:120, q:0.7, gain:0.55*k, atk:0.002, rev:0.5 });
+    osc({ f0:110, f1:32, dur:0.40*k, type:'sine', gain:0.55*k, atk:0.002, rev:0.3 });
+    nz({ dur:0.9*k, typ:'lowpass', f0:700, f1:180, q:0.5, gain:0.16, atk:0.05, rev:0.7, delay:0.06 });
+  }
+
+  /* ---------- 覆盖 sfx 全部音色 ---------- */
+  /* 注意：sfx 是 const 声明，不会挂到 window 上，必须用裸标识符取 */
+  const S = (typeof sfx !== 'undefined') ? sfx : null;
+  if(!S) return;
+
+  // 打字反馈：机械键盘"嗒" + 一点音高提示（听得清、不吵）
+  S.good = function(step){
+    const PENTA=[0,2,4,7,9];
+    const n = Math.min(19, step||0);
+    const oct = Math.min(2, Math.floor(n/5));
+    const base = 523.25 * Math.pow(2, oct) * Math.pow(2, PENTA[n%5]/12);
+    nz({ dur:0.018, typ:'highpass', f0:3600, q:0.8, gain:0.13, atk:0.0006, rev:0.04 });
+    osc({ f0:base, dur:0.075, type:'triangle', gain:0.075*Math.min(1, 700/base+0.35), atk:0.002, rev:0.06 });
+  };
+
+  S.bad = function(){
+    nz({ dur:0.06, typ:'lowpass', f0:520, q:1.1, gain:0.16, atk:0.001, rev:0.1 });
+    osc({ f0:150, f1:96, dur:0.14, type:'sine', gain:0.20, atk:0.002, rev:0.08 });
+  };
+
+  S.shoot = function(){ gunshot(0.9); };
+  S.cannon = function(){ gunshot(1.35); };
+  S.boom = function(){ explosion(false); };
+  S.metalBoom = function(){ explosion(true); metalHit(); };
+  S.recoil = function(){ osc({ f0:72, f1:40, dur:0.10, type:'sine', gain:0.22, atk:0.001, rev:0.05 }); };
+  S.whizz = function(){
+    nz({ dur:0.26, typ:'bandpass', f0:900, f1:2600, q:3.2, gain:0.13, atk:0.03, rev:0.3 });
+  };
+
+  // 命中反馈（新增，供各关调用）
+  S.hit = function(){ fleshHit(); };
+  S.ricochet = function(){ metalHit(); };
+  S.crit = function(){
+    gunshot(1.1); fleshHit();
+    osc({ f0:880, f1:1760, dur:0.18, type:'triangle', gain:0.10, atk:0.002, rev:0.4, delay:0.03 });
+  };
+
+  // 水
+  S.splash = function(){
+    nz({ dur:0.20, typ:'bandpass', f0:1800, f1:520, q:0.9, gain:0.30, atk:0.003, rev:0.3 });
+    nz({ dur:0.10, typ:'highpass', f0:3200, q:0.7, gain:0.12, atk:0.002, rev:0.2, delay:0.02 });
+  };
+  S.bubble = function(){
+    osc({ f0:280, f1:760, dur:0.13, type:'sine', gain:0.20, atk:0.006, rev:0.2 });
+  };
+  S.pop = function(){
+    osc({ f0:640, f1:1180, dur:0.07, type:'sine', gain:0.20, atk:0.002, rev:0.1 });
+    nz({ dur:0.03, typ:'highpass', f0:2600, gain:0.10, atk:0.001, rev:0.1 });
+  };
+  S.stroke = function(){
+    nz({ dur:0.30, typ:'bandpass', f0:1200, f1:420, q:0.8, gain:0.26, atk:0.02, rev:0.3 });
+  };
+  S.paddle = function(mult, dur){
+    const d = dur||0.34;
+    osc({ f0:90*(mult||1), f1:62, dur:d, type:'sawtooth', gain:0.12, atk:0.02, lp:420, rev:0.2 });
+    nz({ dur:d, typ:'lowpass', f0:700, f1:280, q:0.6, gain:0.10, atk:0.03, rev:0.25 });
+  };
+  S.surge = function(){ S.stroke(); S.paddle(1.6, 0.42); };
+  S.shore = function(){
+    nz({ dur:0.26, typ:'bandpass', f0:1500, f1:600, q:0.7, gain:0.26, atk:0.005, rev:0.35 });
+  };
+
+  // 近战 / 怒吼
+  S.shout = function(){
+    nz({ dur:0.30, typ:'bandpass', f0:1500, f1:700, q:1.1, gain:0.30, atk:0.02, rev:0.35 });
+    osc({ f0:180, f1:130, dur:0.28, type:'sawtooth', gain:0.16, atk:0.02, lp:900, rev:0.3 });
+  };
+  S.growl = function(){
+    osc({ f0:88, f1:64, dur:0.55, type:'sawtooth', gain:0.16, atk:0.05, lp:520, rev:0.4 });
+    nz({ dur:0.45, typ:'bandpass', f0:420, f1:260, q:1.4, gain:0.10, atk:0.06, rev:0.4 });
+  };
+  S.claw = function(){
+    nz({ dur:0.22, typ:'bandpass', f0:700, f1:2800, q:2.0, gain:0.26, atk:0.008, rev:0.3 });
+  };
+  S.hurt = function(){
+    osc({ f0:110, f1:52, dur:0.26, type:'sine', gain:0.40, atk:0.001, rev:0.15 });
+    nz({ dur:0.16, typ:'lowpass', f0:800, f1:200, q:0.9, gain:0.24, atk:0.001, rev:0.2 });
+  };
+
+  S.click = function(){
+    nz({ dur:0.014, typ:'highpass', f0:4200, q:0.7, gain:0.10, atk:0.0005, rev:0.03 });
+    osc({ f0:760, dur:0.04, type:'sine', gain:0.05, atk:0.001, rev:0.03 });
+  };
+
+  /* 其余音效同样重做 */
+  S.tick = function(){
+    nz({ dur:0.012, typ:'highpass', f0:4600, q:0.7, gain:0.09, atk:0.0004, rev:0.02 });
+  };
+  S.levelStart = function(){
+    // 入场：低频冲击 + 气流上扬，有"开场"的气势但不带旋律
+    osc({ f0:70, f1:38, dur:0.42, type:'sine', gain:0.42, atk:0.004, rev:0.35 });
+    nz({ dur:0.5, typ:'bandpass', f0:260, f1:2400, q:0.7, gain:0.16, atk:0.06, rev:0.45 });
+  };
+  S.charge = function(){
+    osc({ f0:120, f1:420, dur:0.42, type:'sawtooth', gain:0.12, atk:0.05, lp:1200, rev:0.3 });
+    nz({ dur:0.42, typ:'bandpass', f0:400, f1:1800, q:1.6, gain:0.10, atk:0.10, rev:0.35 });
+  };
+  S.ult = function(){
+    osc({ f0:160, f1:900, dur:0.30, type:'sawtooth', gain:0.16, atk:0.01, lp:2400, rev:0.35 });
+    nz({ dur:0.28, typ:'bandpass', f0:600, f1:3200, q:1.4, gain:0.18, atk:0.01, rev:0.4 });
+    explosion(false);
+  };
+  S.stamp = function(){
+    osc({ f0:120, f1:58, dur:0.14, type:'sine', gain:0.34, atk:0.001, rev:0.12 });
+    nz({ dur:0.07, typ:'lowpass', f0:1100, f1:300, q:0.8, gain:0.20, atk:0.001, rev:0.15 });
+  };
+  S.whoosh = function(){
+    nz({ dur:0.20, typ:'bandpass', f0:500, f1:2600, q:1.8, gain:0.20, atk:0.02, rev:0.25 });
+  };
+
+  /* ---------- 通关类音效：全部删除（静音占位，避免调用报错） ---------- */
+  ['win','allClear','star','check','dog','bark'].forEach(k=>{
+    S[k] = function(){ /* 按需求：通关音效全部移除 */ };
+  });
+  window.say = function(){ /* 通关语音播报一并移除 */ };
 })();
 
 </script>
