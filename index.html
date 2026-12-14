@@ -630,44 +630,51 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* —— 战士 —— */
 .lHeroWrap{position:absolute;left:4px;bottom:62px;height:250px;z-index:5;
-  transform-origin:70% 92%;animation:lHeroIdle 2.4s ease-in-out infinite}
+  transform-origin:70% 92%;animation:lHeroIdle 3.2s ease-in-out infinite}
 #lHero{height:100%;width:auto;display:block;
   filter:drop-shadow(0 8px 16px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(255,180,60,.22))}
-@keyframes lHeroIdle{0%,100%{transform:translateY(0) rotate(-1deg)}
-  50%{transform:translateY(-4px) rotate(1deg)}}
+/* 待机：持刀戒备、呼吸起伏、重心前后微移，不是站桩 */
+@keyframes lHeroIdle{
+  0%,100%{transform:translateY(0) rotate(-2deg) scaleY(.995)}
+  22%{transform:translateY(-5px) rotate(-1deg) scaleY(1.01)}
+  46%{transform:translateY(-2px) rotate(1.5deg) scaleY(.998)}
+  70%{transform:translateY(-6px) rotate(-1.5deg) scaleY(1.012)}
+  88%{transform:translateY(-1px) rotate(0.5deg) scaleY(.997)}}
 /* —— 真实三段挥刀：抬刀蓄力 → 前冲挥砍 → 收刀回位 —— */
 /* 攻杀：快速斜劈 */
-.lHeroWrap.atk{animation:lHeroAtk .36s cubic-bezier(.25,.7,.25,1)}
-@keyframes lHeroAtk{0%{transform:translateX(0) rotate(0) scale(1)}
-  18%{transform:translateX(-12px) rotate(-11deg) scale(.98)}
-  48%{transform:translateX(34px) rotate(9deg) scale(1.06);filter:brightness(1.35)}
-  74%{transform:translateX(14px) rotate(-2deg) scale(1)}
-  100%{transform:translateX(0) rotate(0) scale(1)}}
+.lHeroWrap.atk{animation:lHeroAtk .52s cubic-bezier(.22,.7,.22,1)}
+@keyframes lHeroAtk{
+  0%{transform:translateX(0) rotate(-8deg) scale(1);filter:none}
+  20%{transform:translateX(-14px) rotate(-22deg) scale(.97);filter:brightness(1.2)}
+  42%{transform:translateX(52px) rotate(16deg) scale(1.12);filter:brightness(1.5)}
+  58%{transform:translateX(30px) rotate(-6deg) scale(1.06);filter:brightness(1.3)}
+  78%{transform:translateX(8px) rotate(2deg) scale(1)}
+  100%{transform:translateX(0) rotate(0) scale(1);filter:none}}
 /* 半月弯刀：冲到教主面前 → 原地转身横扫一圈 → 退回 */
-.lHeroWrap.atkMoon{animation:lHeroMoon .82s cubic-bezier(.2,.75,.25,1)}
+.lHeroWrap.atkMoon{animation:lHeroMoon 1.1s cubic-bezier(.18,.72,.2,1)}
 @keyframes lHeroMoon{
-  0%{transform:translateX(0) rotate(0) scale(1)}
-  20%{transform:translateX(calc(var(--dashX,240px) * .55)) translateY(-6px) rotate(-8deg) scale(1.02)}
-  34%{transform:translateX(var(--dashX,320px)) rotate(-38deg) scale(1.04);filter:brightness(1.4)}
-  46%{transform:translateX(var(--dashX,320px)) rotate(34deg) scale(1.12);filter:brightness(1.8)}
-  58%{transform:translateX(var(--dashX,320px)) rotate(-30deg) scale(1.08);filter:brightness(1.7)}
-  70%{transform:translateX(var(--dashX,320px)) rotate(18deg) scale(1.04)}
-  88%{transform:translateX(18px) rotate(0) scale(1)}
-  100%{transform:translateX(0) rotate(0) scale(1)}}
+  0%{transform:translateX(0) rotate(0) scale(1);filter:none}
+  16%{transform:translateX(calc(var(--dashX,240px) * .32)) translateY(-4px) rotate(-14deg) scale(1.02)}
+  30%{transform:translateX(var(--dashX,320px)) translateY(-10px) rotate(-46deg) scale(1.06);filter:brightness(1.5)}
+  42%{transform:translateX(var(--dashX,320px)) translateY(-14px) rotate(42deg) scale(1.16);filter:brightness(2)}
+  54%{transform:translateX(var(--dashX,320px)) translateY(-6px) rotate(-38deg) scale(1.12);filter:brightness(1.8)}
+  66%{transform:translateX(var(--dashX,320px)) translateY(0) rotate(20deg) scale(1.06);filter:brightness(1.4)}
+  82%{transform:translateX(24px) rotate(4deg) scale(1)}
+  100%{transform:translateX(0) rotate(0) scale(1);filter:none}}
 /* 烈火剑法：冲到教主面前 → 高举屠龙刀蓄火 → 近身猛劈 → 退回 */
-.lHeroWrap.atkFire{animation:lHeroFire 1.1s cubic-bezier(.18,.72,.2,1)}
+.lHeroWrap.atkFire{animation:lHeroFire 1.4s cubic-bezier(.16,.7,.18,1)}
 @keyframes lHeroFire{
-  0%{transform:translateX(0) rotate(0) scale(1)}
-  18%{transform:translateX(calc(var(--dashX,240px) * .6)) translateY(-8px) rotate(-12deg) scale(1.02)}
-  30%{transform:translateX(var(--dashX,320px)) translateY(-26px) rotate(-40deg) scale(1.04);
-      filter:brightness(1.5) sepia(.35)}
-  42%{transform:translateX(var(--dashX,320px)) translateY(-30px) rotate(-46deg) scale(1.06);
-      filter:brightness(1.9) sepia(.5)}
-  55%{transform:translateX(var(--dashX,320px)) translateY(6px) rotate(26deg) scale(1.18);
-      filter:brightness(2.3) sepia(.6)}
-  66%{transform:translateX(var(--dashX,320px)) translateY(0) rotate(14deg) scale(1.12);filter:brightness(1.7)}
-  86%{transform:translateX(22px) rotate(0) scale(1)}
-  100%{transform:translateX(0) rotate(0) scale(1)}}
+  0%{transform:translateX(0) rotate(0) scale(1);filter:none}
+  14%{transform:translateX(calc(var(--dashX,240px) * .30)) translateY(-6px) rotate(-16deg) scale(1.02)}
+  28%{transform:translateX(var(--dashX,320px)) translateY(-30px) rotate(-52deg) scale(1.08);
+      filter:brightness(1.6) sepia(.4)}
+  40%{transform:translateX(var(--dashX,320px)) translateY(-38px) rotate(-58deg) scale(1.12);
+      filter:brightness(2.1) sepia(.6)}
+  54%{transform:translateX(var(--dashX,320px)) translateY(8px) rotate(30deg) scale(1.22);
+      filter:brightness(2.6) sepia(.7)}
+  66%{transform:translateX(var(--dashX,320px)) translateY(2px) rotate(16deg) scale(1.14);filter:brightness(1.9) sepia(.5)}
+  84%{transform:translateX(26px) rotate(5deg) scale(1.04)}
+  100%{transform:translateX(0) rotate(0) scale(1);filter:none}}
 /* 刀身燃烧的火焰（跟着人物一起挥） */
 .lBladeFire{position:absolute;left:58%;top:2%;width:78px;height:168px;z-index:2;
   pointer-events:none;opacity:0;transform-origin:50% 100%;
@@ -715,15 +722,21 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* —— 教主 —— */
 .lBossWrap{position:absolute;right:6%;bottom:84px;height:250px;z-index:4;
-  transform-origin:50% 90%;animation:lBossIdle 2.8s ease-in-out infinite}
+  transform-origin:50% 90%;animation:lBossIdle 3.6s ease-in-out infinite}
 #lBoss{height:100%;width:auto;display:block;
-  filter:drop-shadow(0 10px 18px rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(255,70,20,.28))}
-@keyframes lBossIdle{0%,100%{transform:translate(0,0) scale(1)}
-  35%{transform:translate(-4px,-5px) scale(1.014)}
-  70%{transform:translate(4px,-1px) scale(1.006)}}
-.lBossWrap.hit{animation:lBossHit .24s ease-out}
-@keyframes lBossHit{0%{transform:translateX(14px) rotate(3deg);filter:brightness(2.4) saturate(.4)}
-  100%{transform:translateX(0) rotate(0)}}
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.9)) drop-shadow(0 0 16px rgba(255,70,20,.4))}
+/* 教主待机：阴暗的压迫感，缓慢起伏+轻微前倾，随时要出手 */
+@keyframes lBossIdle{
+  0%,100%{transform:translate(0,0) scale(1) rotate(0)}
+  30%{transform:translate(-5px,-6px) scale(1.02) rotate(-2deg)}
+  62%{transform:translate(5px,-2px) scale(1.008) rotate(2deg)}
+  86%{transform:translate(-3px,-4px) scale(1.014) rotate(-1deg)}}
+.lBossWrap.hit{animation:lBossHit .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes lBossHit{
+  0%{transform:translateX(16px) rotate(4deg) scale(1.04);filter:brightness(2.8) saturate(.3)}
+  30%{transform:translateX(-14px) rotate(-6deg) scale(.98);filter:brightness(1.8) saturate(.5)}
+  60%{transform:translateX(6px) rotate(2deg) scale(1.01);filter:brightness(1.4) saturate(.6)}
+  100%{transform:translateX(0) rotate(0) scale(1);filter:brightness(1) saturate(1)}}
 .lBossWrap.lunge{animation:lBossLunge .52s ease-out}
 @keyframes lBossLunge{0%{transform:scale(1) translate(0,0)}
   28%{transform:scale(1.2) translate(-34px,18px);filter:brightness(1.4)}
@@ -972,25 +985,25 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   20%{opacity:1}100%{opacity:0;transform:translateX(-190px) scaleX(1.5)}}
 .kStream.big{height:3px;background:linear-gradient(90deg,rgba(255,255,255,0),#FFF,#8FE6FF)}
 /* —— 赛车 —— */
-.kCar{position:absolute;z-index:6;width:178px;
-  transition:left .3s cubic-bezier(.3,.8,.4,1)}
-.kCar img{width:100%;display:block;
-  filter:drop-shadow(0 7px 10px rgba(0,0,0,.65))}
-.kCar::after{content:'';position:absolute;left:12%;right:12%;bottom:-7px;height:12px;
-  border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,0) 72%)}
-#kMe{left:24%;bottom:104px}
-#kMe img{transform:scaleX(-1);animation:kBob var(--bobDur,.42s) ease-in-out infinite}
-#kFoe{left:70%;bottom:118px;width:156px;z-index:5}
-#kFoe img{transform:scaleX(-1);animation:kBob var(--bobDur,.55s) ease-in-out infinite -.2s}
-/* 真实跑动：车身高频颠簸 + 左右过弯摇摆，节奏随车速变 */
-@keyframes kBob{0%,100%{transform:scaleX(-1) translateY(0) rotate(-2deg)}
-  28%{transform:scaleX(-1) translateY(-6px) rotate(2deg)}
-  58%{transform:scaleX(-1) translateY(2px) rotate(-3deg)}
-  82%{transform:scaleX(-1) translateY(-3px) rotate(1deg)}}
+.kCar{position:absolute;z-index:6;width:238px;
+  transition:left .28s cubic-bezier(.3,.8,.4,1)}
+.kCar img{width:100%;display:block;height:auto;
+  filter:drop-shadow(0 9px 12px rgba(0,0,0,.7)) drop-shadow(0 0 8px rgba(255,140,40,.15))}
+.kCar::after{content:'';position:absolute;left:10%;right:10%;bottom:-10px;height:16px;
+  border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.6),rgba(0,0,0,0) 70%)}
+#kMe{left:20%;bottom:96px}
+#kMe img{transform:scaleX(-1) translateZ(0);animation:kBob var(--bobDur,.30s) ease-in-out infinite}
+#kFoe{left:64%;bottom:112px;width:206px;z-index:5}
+#kFoe img{transform:scaleX(-1) translateZ(0);animation:kBob var(--bobDur,.46s) ease-in-out infinite -.2s}
+/* 真实跑动：车身高频颠簸 + 过弯侧倾，节奏随车速变 */
+@keyframes kBob{0%,100%{transform:scaleX(-1) translateY(0) rotate(-2.5deg) scaleY(.99)}
+  24%{transform:scaleX(-1) translateY(-7px) rotate(2.5deg) scaleY(1.01)}
+  52%{transform:scaleX(-1) translateY(2px) rotate(-3.5deg) scaleY(.99)}
+  78%{transform:scaleX(-1) translateY(-4px) rotate(1.5deg) scaleY(1.005)}}
 /* 车轮飞转（转速由 JS 按车速设置 --wheelDur） */
-.kWheels{position:absolute;left:12%;right:10%;bottom:-8px;height:24px;z-index:3;pointer-events:none}
-.kWheels i{position:absolute;bottom:0;width:28px;height:28px;border-radius:50%;
-  background:radial-gradient(circle,#454B57 0 22%,#12151B 24% 50%,#2C313C 52% 100%);
+.kWheels{display:none !important}
+.kWheels i{position:absolute;bottom:0;width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle,#5A6270 0 20%,#10141A 24% 50%,#333A48 54% 100%);
   border:2px solid #080A0E;box-shadow:0 0 8px rgba(0,0,0,.9),inset 0 0 6px #000;
   animation:kWheelSpin var(--wheelDur,.32s) linear infinite}
 .kWheels i:first-child{left:6%}
@@ -1252,7 +1265,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bGun{position:absolute;right:-36px;bottom:14px;width:340px;z-index:8;pointer-events:none;
   transform:rotate(13deg);transform-origin:78% 78%;
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.85));transition:transform .06s ease}
-.bGun.kick{transform:rotate(20deg) translate(-13px,-8px)}
+.bGun.kick{filter:brightness(1.15) saturate(1.1)}
 /* —— 枪口火光：大号星芒 + 光晕，持续 0.26s 看得清 —— */
 .bMuzzle{position:absolute;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;
   z-index:11;border-radius:50%;opacity:0;pointer-events:none;
@@ -7785,7 +7798,7 @@ function lStrike(hit){
     else if(isCrescent) lCastCrescent(dmg);
     else lNormalHit(dmg);
     if(LG.hp<=0) lWin();
-  }, isFire ? 480 : (isCrescent ? 320 : 90));
+  }, isFire ? 620 : (isCrescent ? 480 : 140));
 }
 
 /* 普通命中 */
@@ -14712,6 +14725,7 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 
 <style id="swSharkStyle">
 #swSharkCanvas{position:absolute;inset:0;z-index:1;pointer-events:none}
+.pool .fish{display:none !important}
 /* 第3关美术：浅水泳池 → 深海。鲨鱼才成立 */
 .pool{
   background:linear-gradient(180deg,#0a2a3d 0%,#0d3a52 34%,#0a2b40 68%,#061a28 100%) !important;
@@ -14805,8 +14819,13 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     return { x, y };
   }
 
+  let sharkImg=null, diverImg=null;
+  (function(){ const a=new Image(); a.src='assets/shark.png'; a.onload=()=>{ sharkImg=a; };
+               const b=new Image(); b.src='assets/diver.png'; b.onload=()=>{ diverImg=b; }; })();
+
   function drawShark(x, y, scale, t){
-    // 身体
+    if(!sharkImg){
+    // 贴图未就绪时的程序化兜底
     const L = 150*scale, Hh = 46*scale;
     ctx.save();
     ctx.translate(x, y);
@@ -14879,6 +14898,17 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     ctx.beginPath(); ctx.arc(-L*0.34, -Hh*0.12, 1.4*scale, 0, 6.283); ctx.fill();
 
     ctx.restore();
+    return;
+    }
+    /* 真实鲨鱼贴图 */
+    const ih = 100*scale;
+    const iw = sharkImg.width * (ih / sharkImg.height);
+    const wag = Math.sin(t*6)*0.03;
+    ctx.save();
+    ctx.translate(x + iw*0.08, y);
+    ctx.rotate(wag);
+    ctx.drawImage(sharkImg, -iw*0.08, -ih*0.5, iw, ih);
+    ctx.restore();
   }
 
   function draw(t){
@@ -14895,6 +14925,29 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
       dg.addColorStop(1,'rgba(8,26,40,0)');
       ctx.fillStyle = dg;
       ctx.fillRect(0,0,Wp,Hp);
+    }
+
+    // 角色：真实潜水贴图（替换旧卡通小人）
+    if(diverImg){
+      const dh = 96, dw = diverImg.width*(dh/diverImg.height);
+      const bob = Math.sin(t*2.2)*2.2;
+      ctx.save();
+      ctx.globalAlpha = .96;
+      ctx.translate(p.x, p.y + bob);
+      ctx.drawImage(diverImg, -dw/2, -dh, dw, dh);
+      ctx.globalAlpha = .5;
+      ctx.strokeStyle='rgba(180,235,255,.75)'; ctx.lineWidth=1.4;
+      const kw = Math.sin(t*6)*4;
+      ctx.beginPath();
+      ctx.moveTo(-dw*0.46, dh*0.28 + kw);
+      ctx.lineTo(-dw*0.64, dh*0.28 + kw*1.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-dw*0.40, dh*0.36 - kw);
+      ctx.lineTo(-dw*0.60, dh*0.36 - kw*1.7);
+      ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha = 1;
     }
 
     // 鲨鱼
@@ -15017,6 +15070,54 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
   if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
 })();
 
+</script>
+
+<script>
+/* ===== 第4关：枪口实时瞄准 BOSS（枪身以枪托为轴，枪管永远指向暴君） ===== */
+(function(){
+  if(window.__cfbGun) return; window.__cfbGun = true;
+  let raf=0, rec=0, last=0;
+
+  function aimGun(){
+    try{
+      const st=document.getElementById('bStage'), gun=document.getElementById('bGun');
+      if(!st||!gun) return;
+      if(!CFB || !CFB.aim) return;
+      const gr=gun.getBoundingClientRect(), sr=st.getBoundingClientRect();
+      const gw=gr.width, gh=gr.height;
+      const gx=gr.left-sr.left, gy=gr.top-sr.top;
+      /* 枪托在右侧，枪管朝左；以枪托为旋转原点 */
+      const sx=gx+gw*0.96, sy=gy+gh*0.52;
+      const ang=Math.atan2(CFB.aim.y-sy, CFB.aim.x-sx) + Math.PI;
+      gun.style.transformOrigin='100% 50%';
+      gun.style.transform='rotate('+ang.toFixed(4)+'rad) translate('+(-rec*9).toFixed(1)+'px,'+(-rec*5).toFixed(1)+'px)';
+    }catch(e){}
+  }
+
+  function loop(ts){
+    raf=requestAnimationFrame(loop);
+    const st=document.getElementById('bStage');
+    if(!st || getComputedStyle(st).display==='none'){ last=ts; return; }
+    const dt=Math.min(0.05,(ts-last)/1000||0.016); last=ts;
+    rec*=0.86;
+    /* 准星跟着 BOSS 走 + 枪身同步旋转 */
+    if(typeof cfbAim==='function') cfbAim();
+    aimGun();
+  }
+
+  /* 开火瞬间加后坐 */
+  const _shot=window.cfbShotFx;
+  window.cfbShotFx=function(){
+    try{ _shot.apply(this, arguments); }catch(e){}
+    try{ rec=1; }catch(e){}
+  };
+
+  function boot(){
+    last=performance.now();
+    if(!raf) raf=requestAnimationFrame(loop);
+  }
+  if(document.readyState==='complete') boot(); else window.addEventListener('load',boot);
+})();
 </script>
 </body>
 </html>
