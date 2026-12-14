@@ -1595,7 +1595,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 }
 
 /* ===== 第 1 关 · 生化来袭（真实游戏图 + 枪 + 掉血）===== */
-.prompt.zMode{background:#0d1218;padding:0;height:352px;box-shadow:0 10px 30px rgba(10,20,30,.32);border:2px solid #2a3644}
+.prompt.zMode{background:#0d1218;padding:0;height:440px;box-shadow:0 10px 30px rgba(10,20,30,.32);border:2px solid #2a3644}
 .prompt.zMode .magicCircle,.prompt.zMode .target,.prompt.zMode .hands,
 .prompt.zMode .pyhint,.prompt.zMode .pyScene{display:none}
 .prompt.zMode .hint{position:absolute;left:0;right:0;bottom:10px;margin:0;z-index:9;
@@ -4144,7 +4144,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-13 19:12</div>
+  padding:2px 8px;border-radius:8px">v12-14 09:30 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -13835,6 +13835,426 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 ['pointerdown','keydown','touchstart'].forEach(evt=>{
   document.addEventListener(evt, ()=>{ try{ ac(); }catch(e){} }, { once:true, passive:true });
 });
+</script>
+
+<style id="zcStyle">
+/* 第1关 实时场景：Canvas 接管画面，旧静态层隐藏 */
+#zcCanvas{position:absolute;inset:0;z-index:3;pointer-events:none;display:block}
+#zStage .zScene,#zStage .zGrid,#zStage .zEnemy,#zStage .zClawHand{display:none !important}
+#zStage::after{background:linear-gradient(180deg,rgba(6,12,20,.30),rgba(6,12,20,0) 34%,rgba(6,12,20,.55)) !important}
+#zStage{border-radius:16px}
+</style>
+
+<script>
+/* ===== 第1关 实时互动场景引擎（Canvas） ===== */
+(function(){
+  if(window.__zcBooted) return; window.__zcBooted = true;
+
+  const st = () => document.getElementById('zStage');
+  let cv=null, ctx=null, W=0, H=0, DPR=1, raf=0, last=0;
+  let bg=null, bgReady=false;
+  const sprites = {};
+  ['zombie1','zombie2','zombie3','zombie4'].forEach(n=>{
+    const im = new Image(); im.src='assets/'+n+'.png';
+    im.onload = ()=>{ sprites[n]=im; };
+  });
+  bg = new Image(); bg.src='assets/zscene.png'; bg.onload=()=>{ bgReady=true; };
+
+  // 摄像机 / 玩家
+  const cam = { x:0, vx:0, shake:0, shakeT:0 };
+  const aim = { x:0.5, y:0.5, active:false };
+
+  // 目标僵尸
+  let T = null;
+  // 环境僵尸（氛围，不可打）
+  let ambient = [];
+  // 子弹 / 粒子 / 伤害数字
+  let bullets = [], parts = [], nums = [], embers = [], casings = [];
+
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  function pick(a){ return a[(Math.random()*a.length)|0]; }
+
+  function sizeCanvas(){
+    const s = st(); if(!s||!cv) return;
+    const r = s.getBoundingClientRect();
+    DPR = Math.min(2, window.devicePixelRatio||1);
+    W = Math.max(320, Math.round(r.width));
+    H = Math.max(220, Math.round(r.height));
+    cv.width = W*DPR; cv.height = H*DPR;
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  function ensureDom(){
+    const s = st(); if(!s) return false;
+    if(!cv){
+      cv = document.createElement('canvas');
+      cv.id = 'zcCanvas';
+      s.insertBefore(cv, s.firstChild);
+      ctx = cv.getContext('2d');
+      sizeCanvas();
+      window.addEventListener('resize', ()=>{ sizeCanvas(); });
+      // 鼠标瞄准
+      s.addEventListener('mousemove', e=>{
+        const r = s.getBoundingClientRect();
+        aim.x = (e.clientX-r.left)/r.width;
+        aim.y = (e.clientY-r.top)/r.height;
+        aim.active = true;
+      });
+      s.addEventListener('mouseleave', ()=>{ aim.active=false; });
+      initEmbers();
+      initAmbient();
+    }
+    return true;
+  }
+
+  function initEmbers(){
+    embers = [];
+    for(let i=0;i<46;i++){
+      embers.push({ x:Math.random(), y:Math.random(), s:rnd(.6,2.1), sp:rnd(.008,.03), sw:rnd(.4,1.4), ph:Math.random()*6.28 });
+    }
+  }
+  function initAmbient(){
+    ambient = [];
+    const n = 5;
+    for(let i=0;i<n;i++){
+      ambient.push({
+        d: rnd(.05,.42),
+        x: rnd(-.15,1.15),
+        sp: rnd(.012,.032),
+        name: pick(['zombie1','zombie2','zombie3','zombie4']),
+        ph: Math.random()*6.28
+      });
+    }
+  }
+
+  /* ---------- 目标僵尸：随关卡刷怪同步 ---------- */
+  function newTarget(){
+    const name = (typeof Z_SKINS!=='undefined') ? Z_SKINS[(Z.taskIdx||0)%Z_SKINS.length].replace('.png','') : 'zombie1';
+    T = { name, d:0.10, walk:0, hit:0, knock:0, dead:false, deadT:0, lunge:0, alpha:1, xw:(Math.random()<.5?-1:1)*rnd(.14,.20) };
+  }
+
+  /* ---------- 开枪 ---------- */
+  function muzzlePoint(){
+    const s = st(), g = document.getElementById('zGun');
+    if(!s||!g) return { x: W*0.78, y: H*0.72 };
+    try{
+      const mp = cfbMuzzlePoint(s, g);
+      return { x: mp.x, y: mp.y };
+    }catch(e){ return { x: W*0.78, y: H*0.72 }; }
+  }
+  function shoot(hit){
+    if(!T || T.dead) return;
+    const m = muzzlePoint();
+    const p = targetPos();
+    bullets.push({
+      x:m.x, y:m.y, x0:m.x, y0:m.y, tx:p.x+rnd(-10,10), ty:p.y+rnd(-16,16),
+      t:0, dur: rnd(.07,.11), hit
+    });
+    // 枪口火星
+    for(let i=0;i<7;i++){
+      parts.push({x:m.x,y:m.y,vx:rnd(-2.2,2.2)+1.5,vy:rnd(-1.6,.6),life:rnd(.1,.22),t:0,c:'255,190,90',s:rnd(1,2.6),g:0});
+    }
+    cam.shake = Math.max(cam.shake, hit?3.4:2.2); cam.shakeT = 0.12;
+  }
+
+  function targetPos(){
+    const d = T ? T.d : 0.3;
+    const sc = 0.34 + d*0.72;
+    const baseY = H*0.40 + d*(H*0.42);
+    const x = W*0.5 + (T?T.xw:0)*W + cam.x*0.35;
+    return { x, y: baseY - H*0.26*sc, sc, baseY };
+  }
+
+  function impact(hit){
+    const p = targetPos();
+    if(hit){
+      for(let i=0;i<16;i++){
+        parts.push({x:p.x+rnd(-14,14), y:p.y+rnd(-26,26), vx:rnd(-3.4,3.4), vy:rnd(-4.2,-.4), life:rnd(.32,.72), t:0, c:'190,18,26', s:rnd(1.4,3.6), g:1});
+      }
+      for(let i=0;i<6;i++){
+        parts.push({x:p.x+rnd(-10,10), y:p.y+rnd(-20,20), vx:rnd(-1.2,1.2), vy:rnd(-2.2,-.2), life:rnd(.2,.4), t:0, c:'255,220,150', s:rnd(1,2.2), g:0});
+      }
+      if(T){ T.hit = .18; T.knock = .05; }
+      nums.push({ x:p.x+rnd(-8,8), y:p.y-rnd(6,26), t:0, life:.75, v:'-'+Math.max(1,Math.round(100/((Z.seq||[]).length||10))) });
+    }else{
+      for(let i=0;i<9;i++){
+        parts.push({x:p.x+rnd(30,70), y:p.y+rnd(-10,40), vx:rnd(-1,3), vy:rnd(-2,.6), life:rnd(.2,.45), t:0, c:'150,150,160', s:rnd(1,2.2), g:0});
+      }
+    }
+    cam.shake = Math.max(cam.shake, hit?5.5:2); cam.shakeT = hit?.16:.1;
+  }
+
+  /* ---------- 主循环 ---------- */
+  function loop(ts){
+    raf = requestAnimationFrame(loop);
+    if(!ensureDom()) return;
+    const s = st();
+    if(!s || getComputedStyle(s).display === 'none'){ last = ts; return; }
+    const rr = s.getBoundingClientRect();
+    if(Math.abs(rr.width - W) > 1 || Math.abs(rr.height - H) > 1) sizeCanvas();
+    const dt = Math.min(0.05, (ts - last)/1000 || 0.016); last = ts;
+    update(dt);
+    draw(dt);
+  }
+
+  function update(dt){
+    // 移动：方向键左右平移视角
+    cam.vx *= 0.86;
+    cam.x += cam.vx;
+    cam.x = Math.max(-70, Math.min(70, cam.x));
+    if(cam.shakeT>0){ cam.shakeT -= dt; if(cam.shakeT<=0) cam.shake=0; }
+
+    if(T){
+      if(!T.dead){
+        T.walk += dt*4.2;
+        // 逼近：只有在待机/受击时前进，抬爪时不前进（它已经贴脸）
+        const phase = (typeof Z!=='undefined') ? Z.phase : 'idle';
+        const moving = (phase==='idle' || phase==='hit');
+        if(moving){ T.d = Math.min(0.94, T.d + dt*0.055); }
+        T.hit = Math.max(0, T.hit - dt);
+        T.knock *= 0.9;
+        if(phase==='claw' || phase==='lunge'){ T.lunge = Math.min(1, T.lunge + dt*4); }
+        else { T.lunge *= 0.9; }
+      } else {
+        T.deadT += dt;
+        T.alpha = Math.max(0, 1 - T.deadT*0.55);
+      }
+    }
+
+    ambient.forEach(a=>{
+      a.d += a.sp*dt*0.6;
+      a.x += Math.sin(a.d*9+a.ph)*0.0006;
+      if(a.d>0.55){ a.d = rnd(.04,.16); a.x = rnd(-.15,1.15); a.name = pick(['zombie1','zombie2','zombie3','zombie4']); }
+    });
+
+    bullets.forEach(b=>{ b.t += dt; });
+    bullets = bullets.filter(b=>{
+      if(b.t >= b.dur){ impact(b.hit); return false; }
+      return true;
+    });
+
+    parts.forEach(p=>{ p.t += dt; p.x += p.vx; p.y += p.vy; p.vy += (p.g?0.16:0.03); p.vx*=0.985; });
+    parts = parts.filter(p=>p.t < p.life);
+
+    nums.forEach(n=>{ n.t += dt; n.y -= 34*dt; });
+    nums = nums.filter(n=>n.t < n.life);
+
+    embers.forEach(e=>{
+      e.y -= e.sp*dt*10;
+      if(e.y < -0.05){ e.y = 1.05; e.x = Math.random(); }
+    });
+  }
+
+  function draw(dt){
+    const sh = cam.shake;
+    const ox = sh? rnd(-sh,sh) : 0, oy = sh? rnd(-sh,sh) : 0;
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.clearRect(-20,-20,W+40,H+40);
+
+    /* 背景：视差 */
+    if(bgReady){
+      const px = cam.x*0.55;
+      const scale = Math.max(W/bg.width, H/bg.height)*1.12;
+      const bw = bg.width*scale, bh = bg.height*scale;
+      const bx = (W-bw)/2 - px;
+      const by = (H-bh)/2 - H*0.04;
+      ctx.drawImage(bg, bx, by, bw, bh);
+    } else {
+      ctx.fillStyle='#0d131b'; ctx.fillRect(0,0,W,H);
+    }
+
+    /* 天光/雾气叠层 */
+    let g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'rgba(10,14,22,.55)');
+    g.addColorStop(.42,'rgba(12,16,24,.10)');
+    g.addColorStop(1,'rgba(6,9,14,.86)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    // 地平线暖光
+    const hg = ctx.createRadialGradient(W*0.5, H*0.34, 10, W*0.5, H*0.34, W*0.55);
+    hg.addColorStop(0,'rgba(255,120,50,.20)');
+    hg.addColorStop(.5,'rgba(180,60,20,.07)');
+    hg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=hg; ctx.fillRect(0,0,W,H);
+
+    /* 地面压暗：让脚真正落在地上 */
+    const gg = ctx.createLinearGradient(0,H*0.62,0,H);
+    gg.addColorStop(0,'rgba(4,6,10,0)');
+    gg.addColorStop(1,'rgba(2,3,6,.82)');
+    ctx.fillStyle=gg; ctx.fillRect(0,H*0.62,W,H*0.38);
+
+    /* 环境僵尸 */
+    ambient.slice().sort((a,b)=>a.d-b.d).forEach(a=>{
+      const sc = 0.16 + a.d*0.85;
+      const hh = H*0.46*sc;
+      const y = H*0.34 + a.d*(H*0.52);
+      const x = W*a.x - cam.x*0.25*a.d;
+      const im = sprites[a.name];
+      if(!im) return;
+      ctx.save();
+      ctx.globalAlpha = 0.30 + a.d*0.35;
+      ctx.filter = 'brightness(.42) blur(.4px)';
+      const bob = Math.sin(a.d*22 + a.ph)*hh*0.012;
+      ctx.drawImage(im, x-im.width*(hh/im.height)/2, y-hh+bob, im.width*(hh/im.height), hh);
+      ctx.restore();
+    });
+
+    /* 目标僵尸 */
+    if(T){
+      const p = targetPos();
+      const im = sprites[T.name];
+      if(im){
+        const hh = H*0.62*p.sc;
+        const ww = im.width*(hh/im.height);
+        const bob = Math.sin(T.walk)*hh*0.018;
+        const lunge = T.lunge*hh*0.10;
+        const x = p.x + (T.knock? -T.knock*W:0);
+        const y = p.baseY + bob + lunge;
+
+        // 地面投影
+        ctx.save();
+        ctx.globalAlpha = .55*T.alpha;
+        ctx.fillStyle='#000';
+        ctx.beginPath();
+        ctx.ellipse(x, p.baseY+hh*0.02, ww*0.42, hh*0.045, 0, 0, 6.283);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = T.alpha;
+        ctx.translate(x, y);
+        if(T.dead){
+          const k = Math.min(1, T.deadT*1.7);
+          ctx.rotate(k*1.35);
+          ctx.translate(0, k*hh*0.10);
+        }
+        ctx.drawImage(im, -ww/2, -hh, ww, hh);
+        // 受击白闪
+        if(T.hit>0){
+          ctx.globalAlpha = T.hit*2.6;
+          ctx.filter = 'brightness(2.6) saturate(.2)';
+          ctx.drawImage(im, -ww/2, -hh, ww, hh);
+          ctx.filter = 'none';
+        }
+        ctx.restore();
+
+        // 距离提示：贴脸时红色边缘
+        if(!T.dead && T.d>0.78){
+          const a = (T.d-0.78)/0.22;
+          const vg = ctx.createRadialGradient(W/2,H/2,H*0.18,W/2,H/2,W*0.62);
+          vg.addColorStop(0,'rgba(120,0,0,0)');
+          vg.addColorStop(1,'rgba(150,0,0,'+(0.42*a).toFixed(3)+')');
+          ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+        }
+      }
+    }
+
+    /* 子弹 */
+    bullets.forEach(b=>{
+      const k = b.t/b.dur;
+      const x = b.x0 + (b.tx-b.x0)*k, y = b.y0 + (b.ty-b.y0)*k;
+      const tx = b.x0 + (b.tx-b.x0)*Math.max(0,k-0.34), ty = b.y0 + (b.ty-b.y0)*Math.max(0,k-0.34);
+      ctx.save();
+      ctx.strokeStyle='rgba(255,236,170,.95)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+      ctx.shadowColor='rgba(255,190,80,.95)'; ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(x,y); ctx.stroke();
+      ctx.restore();
+    });
+
+    /* 粒子 */
+    parts.forEach(p=>{
+      const a = 1 - p.t/p.life;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba('+p.c+',1)';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.s*(0.5+a*0.7),0,6.283); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    /* 伤害数字 */
+    nums.forEach(n=>{
+      const a = 1 - n.t/n.life;
+      ctx.globalAlpha = a;
+      ctx.font = '900 22px system-ui,sans-serif';
+      ctx.textAlign='center';
+      ctx.lineWidth = 4; ctx.strokeStyle='rgba(0,0,0,.75)';
+      ctx.strokeText(n.v, n.x, n.y);
+      ctx.fillStyle = '#FFD34D';
+      ctx.fillText(n.v, n.x, n.y);
+    });
+    ctx.globalAlpha = 1;
+
+    /* 火星 */
+    embers.forEach(e=>{
+      const a = 0.25 + 0.5*Math.abs(Math.sin(e.ph + e.y*7));
+      ctx.globalAlpha = a;
+      ctx.fillStyle='rgba(255,150,60,1)';
+      ctx.beginPath();
+      ctx.arc(e.x*W + Math.sin(e.ph+e.y*4)*8, e.y*H, e.s, 0, 6.283);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    /* 屏幕暗角 + 颗粒 */
+    const vg2 = ctx.createRadialGradient(W/2,H*0.5,H*0.30,W/2,H*0.5,W*0.72);
+    vg2.addColorStop(0,'rgba(0,0,0,0)');
+    vg2.addColorStop(1,'rgba(0,0,0,.72)');
+    ctx.fillStyle=vg2; ctx.fillRect(0,0,W,H);
+
+    ctx.restore();
+  }
+
+  /* ---------- 与既有逻辑对接 ---------- */
+  const _fireShot = window.fireShot;
+  window.fireShot = function(hit){
+    try{ _fireShot.apply(this, arguments); }catch(e){}
+    try{ shoot(hit); }catch(e){}
+  };
+
+  const _spawn = window.spawnZombie;
+  window.spawnZombie = function(){
+    try{ _spawn.apply(this, arguments); }catch(e){}
+    try{ newTarget(); }catch(e){}
+  };
+
+  const _upd = window.updateZUi;
+  let lastHp = 100;
+  window.updateZUi = function(){
+    try{ _upd.apply(this, arguments); }catch(e){}
+    try{
+      if(typeof Z!=='undefined'){
+        if(Z.hp < lastHp - 0.5 && T && !T.dead){
+          // 僵尸被打
+        }
+        if(Z.hp <= 0 && T && !T.dead){ T.dead = true; T.deadT = 0; }
+        lastHp = Z.hp;
+      }
+    }catch(e){}
+  };
+
+  // 方向键平移视角
+  document.addEventListener('keydown', e=>{
+    const s = st(); if(!s || getComputedStyle(s).display==='none') return;
+    if(e.key==='ArrowLeft'){ cam.vx -= 1.5; e.preventDefault(); }
+    if(e.key==='ArrowRight'){ cam.vx += 1.5; e.preventDefault(); }
+  });
+
+  // 启动
+  function boot(){
+    ensureDom();
+    last = performance.now();
+    if(!raf) raf = requestAnimationFrame(loop);
+  }
+  if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
+  // 关卡切换时重置
+  const _start = window.startLevel;
+  window.startLevel = function(){
+    try{ _start.apply(this, arguments); }catch(e){}
+    try{ ensureDom(); T=null; lastHp=100; newTarget(); }catch(e){}
+  };
+})();
+
 </script>
 </body>
 </html>
