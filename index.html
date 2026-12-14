@@ -8089,6 +8089,7 @@ const CLIMB = {
   cliffs:[], lava:0, target:0, keys:[], need:14, stage:null
 };
 function startClimb(lv){
+  show('play');   /* 关键：先切到游戏画面，否则停在首页=打不开 */
   CLIMB.on=true; CLIMB.score=0; CLIMB.combo=0; CLIMB.maxCombo=0; CLIMB.idx=0;
   CLIMB.need = lv.need || 14;
   CLIMB.keys = (lv.keys||['a','s','d','f','g','h','j','k','l']).slice();
