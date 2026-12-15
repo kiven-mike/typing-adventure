@@ -4220,7 +4220,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-15 18:55 本地</div>
+  padding:2px 8px;border-radius:8px">v12-15 19:15 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4816,7 +4816,7 @@ const LEVELS = [
   { id:9, mode:'pyword', em:'⭐', name:'第 9 关 · 词语进阶', desc:'打字点亮魔法宝石，整词收集成星星；连对 3 词触发魔法连击爆发！', stars:3,
     how:['💎','打对点亮宝石，整词收星，连对 3 词魔法爆发'], skill:'长词拼音', pool:'WORDS_MID' },
   { id:10, mode:'beat', em:'🥁', name:'第 10 关 · 节奏击鼓', desc:'字母砸向鼓面！只有在判定圈里敲对才算数——早按晚按都MISS。5颗心，MISS扣血，连击越高分越高，通关还有S/A/B/C评级！', stars:3,
-    keyset:'zxcvbnm', how:['🥁','只在判定圈内按对字母！PERFECT±18px / GREAT±40 / GOOD±70，按错扣心'], keys:['z','x','c','v','b','n','m'], need:30 },
+    keyset:'zxcvbnm', how:['🥁','只在判定圈内按对字母！PERFECT±24px / GREAT±55 / GOOD±90，漏音符扣心'], keys:['z','x','c','v','b','n','m'], need:30 },
   { id:11, mode:'climb', em:'🧗', name:'第 11 关 · 键盘攀爬', desc:'岩壁上每格都有字母！打对字母就起跳爬上去，躲开底下的岩浆冲顶。', stars:3,
     keyset:'asdfghjklqwertyuiopzxcvbnm', how:['🧗','按对岩壁上的字母→起跳，别让岩浆追上'], keys:['a','s','d','f','g','h','j','k','l','q','w','e','r','t','y','u','i','o','p','z','x','c','v','b','n','m'], need:14 },
   { id:12, mode:'build', em:'🏙️', name:'第 12 关 · 太空建城', desc:'在太空星球上，每打对一个词就盖起一栋楼！把城市建满就毕业。', stars:3,
@@ -8109,10 +8109,10 @@ function beatPress(k){
   k=String(k).toLowerCase();
   /* 只找判定区内的音符；按错/按早/按晚都算 MISS */
   const HIT=280;
-  const gem=BEAT.gems.find(g=>g.k===k && Math.abs(g.top-HIT)<=70);
+  const gem=BEAT.gems.find(g=>g.k===k && Math.abs(g.top-HIT)<=90);
   if(gem){
     const dist=Math.abs(gem.top-HIT);
-    const judge = dist<=18?'PERFECT':(dist<=40?'GREAT':'GOOD');
+    const judge = dist<=24?'PERFECT':(dist<=55?'GREAT':'GOOD');
     BEAT.lastJudge=judge;
     if(judge==='PERFECT') BEAT.perfect++; else BEAT.good++;
     /* 连击加成：分数 = 基础 ×(1+连击/10) */
@@ -8159,9 +8159,12 @@ function beatPress(k){
     }catch(e){}
     if(BEAT.idx>=BEAT.need) beatWin();
   } else {
-    /* 按错/按早 → MISS扣血 */
-    BEAT.lastJudge='MISS'; BEAT.miss++;
-    beatLoseHp('按错！');
+    /* 空敲/按早：只断连击+轻提示，不扣血不记MISS。
+       真音游惯例——只有音符漏过判定区才算MISS扣血，
+       避免按早一次扣血、补按再扣一次（按两次才能消还掉2血） */
+    if(BEAT.combo>0){ BEAT.combo=0; beatComboRefresh(); }
+    const vg=document.getElementById('btVignette');
+    if(vg){ vg.classList.remove('early'); void vg.offsetWidth; vg.classList.add('early'); }
   }
 }
 /* 扣血通用 */
@@ -15763,6 +15766,7 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 #btStage .btTracks,#btStage .btJudge,#btStage .btBg,#btStage .btGlow{display:none !important}
 #beatFx{z-index:2}
 #btStage .btScore,#btStage .btComboH{z-index:20 !important}
+.prompt.kMode #hint{display:none !important}
 .btHp{position:absolute;left:14px;top:36px;z-index:20;font:900 20px/1 system-ui,sans-serif;
   color:#FF5A7A;text-shadow:0 2px 6px #000,0 0 14px rgba(255,60,100,.8);letter-spacing:2px}
 .btRank{position:absolute;right:14px;top:36px;z-index:20;font:900 16px/1 system-ui,sans-serif;
@@ -15875,21 +15879,33 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     ctx.globalAlpha=1;
     ctx.restore();
 
-    // 判定线
+    // 判定区高亮带：±90px窗口对应的屏幕区域，脉冲发光，一眼看清"按这里"
     const jy=laneY(1);
+    const bandTop=laneY(1-90/326), bandBot=laneY(Math.min(1.12,1+90/326));
+    ctx.save();
+    const pulse=.5+.5*Math.sin(t*0.005);
+    const hg=ctx.createLinearGradient(0,bandTop,0,bandBot);
+    hg.addColorStop(0,'rgba(255,210,80,0.05)');
+    hg.addColorStop(.5,'rgba(255,210,80,'+(0.30+pulse*0.22).toFixed(3)+')');
+    hg.addColorStop(1,'rgba(255,120,40,0.08)');
+    ctx.fillStyle=hg;
+    const bx1=laneX(1,-0.5),bx2=laneX(1,0.5);
+    ctx.fillRect(bx1,bandTop,bx2-bx1,bandBot-bandTop);
+    /* 判定区上下边框：明确的"夹击区" */
+    ctx.strokeStyle='rgba(255,224,120,'+(0.5+pulse*0.4).toFixed(2)+')';
+    ctx.lineWidth=2;ctx.setLineDash([8,6]);
+    ctx.beginPath();ctx.moveTo(bx1,bandTop);ctx.lineTo(bx2,bandTop);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx1,bandBot);ctx.lineTo(bx2,bandBot);ctx.stroke();
+    ctx.setLineDash([]);
+    /* 中央"HIT ZONE"提示 */
+    ctx.fillStyle='rgba(255,230,150,'+(0.35+pulse*0.3).toFixed(2)+')';
+    ctx.font='900 13px system-ui';ctx.textAlign='center';
+    ctx.fillText('▼ 判定区 HIT ZONE ▼',(bx1+bx2)/2,bandTop+16);
+    ctx.restore();
     ctx.save();
     ctx.shadowColor=feverOn?'#FFD24A':'#B98AFF';ctx.shadowBlur=feverOn?28:16;
     ctx.strokeStyle=feverOn?'#FFE36A':'#D0AFFF';ctx.lineWidth=feverOn?5:3;
     ctx.beginPath();ctx.moveTo(laneX(1,-0.5),jy);ctx.lineTo(laneX(1,0.5),jy);ctx.stroke();
-    // 7个判定鼓面
-    for(let i=0;i<7;i++){
-      const x=laneX(1,(i+0.5)/7-0.5), w=laneW(1)*0.8;
-      ctx.fillStyle='rgba(180,130,255,.18)';
-      ctx.beginPath();ctx.ellipse(x,jy+8,w/2,8,0,0,6.283);ctx.fill();
-      ctx.fillStyle='rgba(220,190,255,.5)';
-      ctx.font='900 '+Math.max(12,w*0.32)+'px Consolas';ctx.textAlign='center';
-      ctx.fillText(KEY_LABELS[i],x,jy+30);
-    }
     ctx.restore();
   }
 
@@ -16020,8 +16036,8 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
       // 判定精度：找刚命中的音符，用其 top 距判定线280的差
       const dist=(typeof lastBeatTop==='number')?Math.abs(lastBeatTop-280):40;
       let judge='GOOD',color='#9BE8FF',pts=1;
-      if(dist<14){judge='PERFECT';color='#FFE36A';pts=3;}
-      else if(dist<38){judge='GREAT';color='#B98AFF';pts=2;}
+      if(dist<24){judge='PERFECT';color='#FFE36A';pts=3;}
+      else if(dist<55){judge='GREAT';color='#B98AFF';pts=2;}
       judgeText=judge+'!';judgeColor=color;judgeT=1;
       comboPop=1;shake=judge==='PERFECT'?0.8:0.4;flash=judge==='PERFECT'?0.7:0.3;
       fever=Math.min(100,fever+pts*4);
