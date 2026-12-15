@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>小猫打字屋 · 8岁打字练习</title>
+<script src="assets/three.min.js"></script>
 <script>
 /* 手机端识别：UA / 触屏+小屏 / ?mobile=1 手动预览。尽早打标记，避免首屏闪动 */
 (function(){
@@ -4219,7 +4220,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-15 17:50 本地</div>
+  padding:2px 8px;border-radius:8px">v12-15 18:40 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -16006,6 +16007,629 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
   function boot(){ensure();last=performance.now();if(!raf)raf=requestAnimationFrame(frame);}
   if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
 })();
+</script>
+<script>
+/* =========================================================
+   第10关 · Three.js 真3D演唱会舞台
+   叠加在 #btStage 底层，2D判定层照常工作
+   ========================================================= */
+(function(){
+  if(!window.THREE || window.__beat3d) return; window.__beat3d=true;
+
+  const stage=()=>document.getElementById('btStage');
+  let renderer,scene,camera,raf=0,W=0,H=0,last=0;
+  let spotlights=[],crowd=[],beatNotes=[],sparkles=[];
+  let camShake=0,lightFlash=0,t=0;
+
+  function size(){
+    const s=stage(); if(!s||!renderer) return;
+    W=s.clientWidth;H=s.clientHeight;
+    renderer.setSize(W,H,false);
+    camera.aspect=W/H;camera.updateProjectionMatrix();
+  }
+
+  function build(){
+    const s=stage(); if(!s) return false;
+    scene=new THREE.Scene();
+    scene.fog=new THREE.FogExp2(0x0a0612,0.022);
+
+    camera=new THREE.PerspectiveCamera(58,W/H,0.1,300);
+    camera.position.set(0,7,26);
+    camera.lookAt(0,3,0);
+
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    renderer.setSize(W,H,false);
+    renderer.domElement.id='beat3dCanvas';
+    renderer.domElement.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none';
+    s.insertBefore(renderer.domElement,s.firstChild);
+    window.addEventListener('resize',size);
+
+    // 环境光
+    scene.add(new THREE.AmbientLight(0x404060,0.7));
+
+    // 舞台地板
+    const floor=new THREE.Mesh(
+      new THREE.PlaneGeometry(60,40),
+      new THREE.MeshStandardMaterial({color:0x0A0616,roughness:.8,metalness:.2}));
+    floor.rotation.x=-Math.PI/2;floor.position.y=0;
+    scene.add(floor);
+
+    // 舞台后方桁架墙（网格感）
+    const trussMat=new THREE.MeshStandardMaterial({color:0x2A2040,roughness:.6,metalness:.7});
+    for(let i=0;i<9;i++){
+      const bar=new THREE.Mesh(new THREE.BoxGeometry(0.3,16,0.3),trussMat);
+      bar.position.set(-16+i*4,8,-8);scene.add(bar);
+    }
+    const topbar=new THREE.Mesh(new THREE.BoxGeometry(36,0.3,0.3),trussMat);
+    topbar.position.set(0,16,-8);scene.add(topbar);
+
+    // 聚光灯：彩色圆锥体积光
+    const spotColors=[0xFFD24A,0xFF4A8A,0x6FB6FF,0xB98AFF,0xFF8A2B];
+    for(let i=0;i<5;i++){
+      const color=spotColors[i];
+      const cone=new THREE.Mesh(
+        new THREE.ConeGeometry(3.4,20,20,1,true),
+        new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.10,
+          side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+      cone.position.set(-12+i*6,10,-4);
+      cone.rotation.z=(i-2)*0.13;
+      scene.add(cone);
+      // 灯头
+      const head=new THREE.Mesh(new THREE.CylinderGeometry(.55,.8,1.2,10),
+        new THREE.MeshStandardMaterial({color:0x333344,metalness:.9,roughness:.2,
+          emissive:color,emissiveIntensity:.5}));
+      head.position.set(-12+i*6,19,-8);scene.add(head);
+      // 真实聚光灯光源
+      const light=new THREE.SpotLight(color,1.3,60,Math.PI/7,.5,1.5);
+      light.position.set(-12+i*6,19,-6);
+      light.target.position.set(-12+i*6,0,0);
+      scene.add(light);scene.add(light.target);
+      spotlights.push({cone,light,head,base:-12+i*6,phase:i*1.3});
+    }
+
+    // 观众群：instanced 低模人形（头+身）
+    const crowdGeo=new THREE.SphereGeometry(.42,6,5);
+    const crowdMat=new THREE.MeshStandardMaterial({color:0x1A1830,roughness:1});
+    const inst=new THREE.InstancedMesh(crowdGeo,crowdMat,120);
+    const dummy=new THREE.Object3D();
+    for(let i=0;i<120;i++){
+      const row=Math.floor(i/30),col=i%30;
+      dummy.position.set(-18+col*1.25+Math.random()*.3, 1.0+row*.35, 11+row*1.6+Math.random()*.4);
+      dummy.scale.setScalar(.8+Math.random()*.4);
+      dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);
+    }
+    scene.add(inst);crowd.push(inst);
+
+    // 舞台大屏（发光面板）
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(20,8),
+      new THREE.MeshBasicMaterial({color:0x2A1040,transparent:true,opacity:.55}));
+    screen.position.set(0,9,-9.6);scene.add(screen);
+
+    // 3D 音符（跟随 BEAT.gems）
+    for(let i=0;i<3;i++){
+      const gem=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),
+        new THREE.MeshStandardMaterial({color:0xFFC24A,emissive:0xFF8A1E,emissiveIntensity:.8,
+          metalness:.4,roughness:.25}));
+      gem.visible=false;scene.add(gem);beatNotes.push(gem);
+    }
+
+    // 空中浮尘
+    const dustGeo=new THREE.BufferGeometry();
+    const pos=new Float32Array(160*3);
+    for(let i=0;i<160;i++){
+      pos[i*3]=(Math.random()-.5)*44;
+      pos[i*3+1]=Math.random()*20;
+      pos[i*3+2]=(Math.random()-.5)*30;
+    }
+    dustGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xFFD9A0,size:.14,
+      transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));
+    scene.add(dust);sparkles.push(dust);
+
+    size();
+    return true;
+  }
+
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const s=stage();
+    if(!s||getComputedStyle(s).display==='none'||!renderer){last=ts;return;}
+    const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;t+=dt;
+
+    // 聚光灯摆动
+    spotlights.forEach(sp=>{
+      const sw=Math.sin(t*0.9+sp.phase)*4;
+      sp.cone.rotation.z=sw*0.045;
+      sp.light.target.position.x=sp.base+sw*1.6;
+      sp.light.intensity=1.1+Math.sin(t*2+sp.phase)*.35+(lightFlash>0?2.2:0);
+      sp.head.material.emissiveIntensity=.5+(lightFlash>0?2:0);
+    });
+    if(lightFlash>0)lightFlash-=dt*2;
+
+    // 观众起伏
+    if(crowd[0]){
+      const dummy=new THREE.Object3D();
+      const m=crowd[0].matrixWorld;
+      // 轻度整体上下起伏
+      crowd[0].position.y=Math.sin(t*2)*0.15;
+    }
+
+    // 3D音符：用 BEAT.gems 的 track/top 映射到舞台空间
+    const gems=(typeof BEAT!=='undefined'&&BEAT.gems)?BEAT.gems:[];
+    beatNotes.forEach((mesh,i)=>{
+      if(i<gems.length){
+        const g=gems[i];
+        mesh.visible=false; /* 3D音符关掉，2D判定层已有，避免双轨混叠 */
+        // track 0..6 -> x -9..9; top -46..280 -> z -6..12
+        const x=((g.track||0)-3)*3.1;
+        const prog=Math.max(0,Math.min(1,(g.top+46)/326));
+        const z=-6+prog*16;
+        mesh.position.set(x,1.6+Math.sin(t*4+i)*.25,z);
+        mesh.rotation.y+=dt*2;mesh.rotation.x+=dt*1.3;
+        mesh.material.emissiveIntensity=.7+prog*.7;
+      } else mesh.visible=false;
+    });
+
+    // 浮尘旋转
+    if(sparkles[0]) sparkles[0].rotation.y+=dt*0.02;
+
+    // 镜头：轻微摇移 + 命中震屏
+    const camX=Math.sin(t*.35)*1.6+(camShake>0?(Math.random()-.5)*camShake*1.4:0);
+    const camY=7+Math.sin(t*.5)*.4+(camShake>0?(Math.random()-.5)*camShake:0);
+    camera.position.x=camX;camera.position.y=camY;
+    camera.lookAt(0,3,-2);
+    if(camShake>0)camShake-=dt*3;
+
+    renderer.render(scene,camera);
+  }
+
+  // 挂接命中：镜头震+灯闪
+  const _press=window.beatPress;
+  window.beatPress=function(){
+    const before=BEAT.idx||0;
+    try{_press.apply(this,arguments);}catch(e){}
+    if((BEAT.idx||0)>before){ camShake=1; lightFlash=1; }
+  };
+  const _miss=window.missBeat;
+  if(typeof _miss==='function') window.missBeat=function(){ try{_miss.apply(this,arguments);}catch(e){} camShake=.4; };
+
+  function boot(){ if(build()){ last=performance.now(); if(!raf) raf=requestAnimationFrame(frame); } }
+  if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
+})();
+
+</script>
+<script>
+/* =========================================================
+   第11关 · Three.js 真3D熔岩洞窟（环境层）
+   3D岩壁/石笋/熔岩池/火光/雾 + 镜头缓动
+   角色与Boss仍由2D引擎绘制（与判定绑定），3D作环境纵深
+   ========================================================= */
+(function(){
+  if(!window.THREE || window.__climb3d) return; window.__climb3d=true;
+
+  const stage=()=>document.getElementById('clStage');
+  let renderer,scene,camera,raf=0,W=0,H=0,last=0,t=0;
+  let lavaMesh,lavaLight,rocks=[],embers=[];
+
+  function size(){
+    const s=stage();if(!s||!renderer)return;
+    W=s.clientWidth;H=s.clientHeight;
+    renderer.setSize(W,H,false);
+    camera.aspect=W/H;camera.updateProjectionMatrix();
+  }
+
+  function build(){
+    const s=stage();if(!s)return false;
+    W=s.clientWidth||800;H=s.clientHeight||360;
+    scene=new THREE.Scene();
+    scene.fog=new THREE.FogExp2(0x1A0806,0.035);
+
+    camera=new THREE.PerspectiveCamera(62,W/H,0.1,200);
+    camera.position.set(0,6,24);
+    camera.lookAt(0,5,0);
+
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    renderer.setSize(W,H,false);
+    renderer.domElement.id='climb3dCanvas';
+    renderer.domElement.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none';
+    s.insertBefore(renderer.domElement,s.firstChild);
+    window.addEventListener('resize',size);
+
+    // 暗红环境光 + 底部熔岩光
+    scene.add(new THREE.AmbientLight(0x3A1410,0.8));
+    lavaLight=new THREE.PointLight(0xFF5A12,2.2,60);
+    lavaLight.position.set(0,-2,4);scene.add(lavaLight);
+
+    // 洞窟后壁：暗色起伏平面（顶点扰动）
+    const wallGeo=new THREE.PlaneGeometry(70,44,30,20);
+    const pos=wallGeo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),y=pos.getY(i);
+      pos.setZ(i, Math.sin(x*.4)*1.2 + Math.cos(y*.5)*1.0 + Math.random()*.6);
+    }
+    wallGeo.computeVertexNormals();
+    const wall=new THREE.Mesh(wallGeo,new THREE.MeshStandardMaterial({
+      color:0x2A1010,roughness:1,flatShading:true,side:THREE.DoubleSide}));
+    wall.position.set(0,10,-14);scene.add(wall);
+
+    // 两侧岩柱
+    for(let side=-1;side<=1;side+=2){
+      for(let i=0;i<4;i++){
+        const h=12+Math.random()*14;
+        const rock=new THREE.Mesh(new THREE.CylinderGeometry(1.2+Math.random(),2+Math.random(),h,7),
+          new THREE.MeshStandardMaterial({color:0x24100E,roughness:1,flatShading:true}));
+        rock.position.set(side*(9+i*3.2), h/2-2, -8-i*2);
+        rock.rotation.z=side*(0.06+Math.random()*.08);
+        scene.add(rock);rocks.push(rock);
+      }
+    }
+
+    // 熔岩池：波动平面（顶点动画）
+    lavaMesh=new THREE.Mesh(new THREE.PlaneGeometry(80,30,40,14),
+      new THREE.MeshStandardMaterial({color:0xFF5A0E,emissive:0xFF3A00,emissiveIntensity:.9,
+        roughness:.5,metalness:.1,flatShading:true}));
+    lavaMesh.rotation.x=-Math.PI/2;
+    lavaMesh.position.set(0,-3,4);
+    scene.add(lavaMesh);
+
+    // 火星粒子
+    const eg=new THREE.BufferGeometry();
+    const ep=new Float32Array(140*3);
+    for(let i=0;i<140;i++){
+      ep[i*3]=(Math.random()-.5)*40;ep[i*3+1]=Math.random()*18-2;ep[i*3+2]=(Math.random()-.5)*20;
+    }
+    eg.setAttribute('position',new THREE.BufferAttribute(ep,3));
+    const pts=new THREE.Points(eg,new THREE.PointsMaterial({color:0xFFB347,size:.22,
+      transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));
+    scene.add(pts);embers.push(pts);
+
+    size();return true;
+  }
+
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const s=stage();
+    if(!s||getComputedStyle(s).display==='none'||!renderer){last=ts;return;}
+    const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;t+=dt;
+
+    // 熔岩波动
+    if(lavaMesh){
+      const p=lavaMesh.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),y=p.getY(i);
+        p.setZ(i,Math.sin(x*.3+t*1.6)*.4+Math.cos(y*.5+t*1.1)*.35);
+      }
+      p.needsUpdate=true;
+    }
+    // 火光跳动
+    lavaLight.intensity=1.8+Math.sin(t*3)*.5+Math.sin(t*7)*.25;
+    // 火星上升
+    if(embers[0]){
+      const p=embers[0].geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        let y=p.getY(i)+dt*(1+Math.random()*1.5);
+        if(y>18)y=-2;
+        p.setY(i,y);
+      }
+      p.needsUpdate=true;
+    }
+    // 镜头缓动
+    camera.position.x=Math.sin(t*.4)*1.4;
+    camera.position.y=6+Math.sin(t*.6)*.3;
+    camera.lookAt(0,5,0);
+
+    renderer.render(scene,camera);
+  }
+
+  function boot(){if(build()){last=performance.now();if(!raf)raf=requestAnimationFrame(frame);}}
+  if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
+})();
+
+</script>
+<script>
+/* =========================================================
+   第11关 · Three.js 真3D熔岩洞窟（环境层）
+   3D岩壁/石笋/熔岩池/火光/雾 + 镜头缓动
+   角色与Boss仍由2D引擎绘制（与判定绑定），3D作环境纵深
+   ========================================================= */
+(function(){
+  if(!window.THREE || window.__climb3d) return; window.__climb3d=true;
+
+  const stage=()=>document.getElementById('clStage');
+  let renderer,scene,camera,raf=0,W=0,H=0,last=0,t=0;
+  let lavaMesh,lavaLight,rocks=[],embers=[];
+
+  function size(){
+    const s=stage();if(!s||!renderer)return;
+    W=s.clientWidth;H=s.clientHeight;
+    renderer.setSize(W,H,false);
+    camera.aspect=W/H;camera.updateProjectionMatrix();
+  }
+
+  function build(){
+    const s=stage();if(!s)return false;
+    W=s.clientWidth||800;H=s.clientHeight||360;
+    scene=new THREE.Scene();
+    scene.fog=new THREE.FogExp2(0x1A0806,0.035);
+
+    camera=new THREE.PerspectiveCamera(62,W/H,0.1,200);
+    camera.position.set(0,6,24);
+    camera.lookAt(0,5,0);
+
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    renderer.setSize(W,H,false);
+    renderer.domElement.id='climb3dCanvas';
+    renderer.domElement.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none';
+    s.insertBefore(renderer.domElement,s.firstChild);
+    window.addEventListener('resize',size);
+
+    // 暗红环境光 + 底部熔岩光
+    scene.add(new THREE.AmbientLight(0x3A1410,0.8));
+    lavaLight=new THREE.PointLight(0xFF5A12,2.2,60);
+    lavaLight.position.set(0,-2,4);scene.add(lavaLight);
+
+    // 洞窟后壁：暗色起伏平面（顶点扰动）
+    const wallGeo=new THREE.PlaneGeometry(70,44,30,20);
+    const pos=wallGeo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),y=pos.getY(i);
+      pos.setZ(i, Math.sin(x*.4)*1.2 + Math.cos(y*.5)*1.0 + Math.random()*.6);
+    }
+    wallGeo.computeVertexNormals();
+    const wall=new THREE.Mesh(wallGeo,new THREE.MeshStandardMaterial({
+      color:0x2A1010,roughness:1,flatShading:true,side:THREE.DoubleSide}));
+    wall.position.set(0,10,-14);scene.add(wall);
+
+    // 两侧岩柱
+    for(let side=-1;side<=1;side+=2){
+      for(let i=0;i<4;i++){
+        const h=12+Math.random()*14;
+        const rock=new THREE.Mesh(new THREE.CylinderGeometry(1.2+Math.random(),2+Math.random(),h,7),
+          new THREE.MeshStandardMaterial({color:0x24100E,roughness:1,flatShading:true}));
+        rock.position.set(side*(9+i*3.2), h/2-2, -8-i*2);
+        rock.rotation.z=side*(0.06+Math.random()*.08);
+        scene.add(rock);rocks.push(rock);
+      }
+    }
+
+    // 熔岩池：波动平面（顶点动画）
+    lavaMesh=new THREE.Mesh(new THREE.PlaneGeometry(80,30,40,14),
+      new THREE.MeshStandardMaterial({color:0xFF5A0E,emissive:0xFF3A00,emissiveIntensity:.9,
+        roughness:.5,metalness:.1,flatShading:true}));
+    lavaMesh.rotation.x=-Math.PI/2;
+    lavaMesh.position.set(0,-3,4);
+    scene.add(lavaMesh);
+
+    // 火星粒子
+    const eg=new THREE.BufferGeometry();
+    const ep=new Float32Array(140*3);
+    for(let i=0;i<140;i++){
+      ep[i*3]=(Math.random()-.5)*40;ep[i*3+1]=Math.random()*18-2;ep[i*3+2]=(Math.random()-.5)*20;
+    }
+    eg.setAttribute('position',new THREE.BufferAttribute(ep,3));
+    const pts=new THREE.Points(eg,new THREE.PointsMaterial({color:0xFFB347,size:.22,
+      transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));
+    scene.add(pts);embers.push(pts);
+
+    size();return true;
+  }
+
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const s=stage();
+    if(!s||getComputedStyle(s).display==='none'||!renderer){last=ts;return;}
+    const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;t+=dt;
+
+    // 熔岩波动
+    if(lavaMesh){
+      const p=lavaMesh.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),y=p.getY(i);
+        p.setZ(i,Math.sin(x*.3+t*1.6)*.4+Math.cos(y*.5+t*1.1)*.35);
+      }
+      p.needsUpdate=true;
+    }
+    // 火光跳动
+    lavaLight.intensity=1.8+Math.sin(t*3)*.5+Math.sin(t*7)*.25;
+    // 火星上升
+    if(embers[0]){
+      const p=embers[0].geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        let y=p.getY(i)+dt*(1+Math.random()*1.5);
+        if(y>18)y=-2;
+        p.setY(i,y);
+      }
+      p.needsUpdate=true;
+    }
+    // 镜头缓动
+    camera.position.x=Math.sin(t*.4)*1.4;
+    camera.position.y=6+Math.sin(t*.6)*.3;
+    camera.lookAt(0,5,0);
+
+    renderer.render(scene,camera);
+  }
+
+  function boot(){if(build()){last=performance.now();if(!raf)raf=requestAnimationFrame(frame);}}
+  if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
+})();
+
+</script>
+<script>
+/* =========================================================
+   第12关 · Three.js 真3D太空城市（背景+建筑3D）
+   打字建楼时同步生成3D建筑，镜头可拖拽旋转，昼夜光照，飞艇
+   ========================================================= */
+(function(){
+  if(!window.THREE || window.__build3d) return; window.__build3d=true;
+
+  const stage=()=>document.getElementById('bdStage');
+  let renderer,scene,camera,raf=0,W=0,H=0,last=0,t=0;
+  let buildings=[],starfield,planet,ship,dirLight,autoRot=true,drag=false,lastX=0,orbit=0.3;
+
+  function size(){
+    const s=stage();if(!s||!renderer)return;
+    W=s.clientWidth;H=s.clientHeight;
+    renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
+  }
+
+  function makeBuilding(type,idx){
+    const conf={
+      house:{h:6,w:2.2,c:0x4A8FE0,e:0x1A3A6A},
+      power:{h:9,w:2.6,c:0xE0B04A,e:0x6A3A0A},
+      landmark:{h:13,w:3.0,c:0xE05AC0,e:0x5A0A6A}
+    }[type]||{h:6,w:2.2,c:0x4A8FE0,e:0x1A3A6A};
+    const grp=new THREE.Group();
+    // 楼体
+    const body=new THREE.Mesh(new THREE.BoxGeometry(conf.w,conf.h,conf.w),
+      new THREE.MeshStandardMaterial({color:conf.c,metalness:.6,roughness:.35,
+        emissive:conf.e,emissiveIntensity:.3}));
+    body.position.y=conf.h/2;grp.add(body);
+    // 窗户（发光点）
+    const rows=Math.floor(conf.h/1.5);
+    for(let r=0;r<rows;r++){
+      for(let f=0;f<3;f++){
+        const win=new THREE.Mesh(new THREE.PlaneGeometry(.35,.5),
+          new THREE.MeshBasicMaterial({color:(r+f)%3===0?0xFFE36A:0x9BE8FF}));
+        win.position.set((f-1)*conf.w*.28, .9+r*1.4, conf.w/2+.01);
+        grp.add(win);
+      }
+    }
+    // 楼顶灯
+    const beacon=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),
+      new THREE.MeshBasicMaterial({color:type==='landmark'?0xFF5AE0:0xFFD24A}));
+    beacon.position.y=conf.h+.3;grp.add(beacon);
+    // 位置：环形排布
+    const ang=idx*0.85,rad=4+Math.floor(idx/6)*3.5;
+    grp.position.set(Math.cos(ang)*rad,0,Math.sin(ang)*rad);
+    grp.scale.y=0.01; // 生长动画起点
+    grp.userData={targetY:1,grow:0,beacon};
+    return grp;
+  }
+
+  function build(){
+    const s=stage();if(!s)return false;
+    W=s.clientWidth||800;H=s.clientHeight||360;
+    scene=new THREE.Scene();
+    scene.fog=new THREE.FogExp2(0x05081A,0.012);
+
+    camera=new THREE.PerspectiveCamera(55,W/H,0.1,500);
+    camera.position.set(14,12,22);
+    camera.lookAt(0,3,0);
+
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    renderer.setSize(W,H,false);
+    renderer.domElement.id='build3dCanvas';
+    renderer.domElement.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none';
+    s.insertBefore(renderer.domElement,s.firstChild);
+    window.addEventListener('resize',size);
+
+    // 拖拽旋转镜头（不阻止打字）
+    s.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;autoRot=false;});
+    window.addEventListener('pointerup',()=>{drag=false;});
+    window.addEventListener('pointermove',e=>{ if(drag){ orbit+=(e.clientX-lastX)*0.008; lastX=e.clientX; } });
+
+    scene.add(new THREE.AmbientLight(0x2A3A6A,0.9));
+    dirLight=new THREE.DirectionalLight(0xFFF0C0,1.4);
+    dirLight.position.set(10,20,8);scene.add(dirLight);
+    // 城市底部辉光
+    const glow=new THREE.PointLight(0x4A9EFF,1.5,50);
+    glow.position.set(0,2,0);scene.add(glow);
+
+    // 星球地面
+    planet=new THREE.Mesh(new THREE.CylinderGeometry(18,19,1.2,48),
+      new THREE.MeshStandardMaterial({color:0x14203A,metalness:.3,roughness:.8}));
+    planet.position.y=-.6;scene.add(planet);
+    // 地面网格环
+    for(let r=4;r<=16;r+=4){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.04,4,64),
+        new THREE.MeshBasicMaterial({color:0x2A5A9A,transparent:true,opacity:.35}));
+      ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
+    }
+
+    // 星空
+    const sg=new THREE.BufferGeometry();const sp=new Float32Array(700*3);
+    for(let i=0;i<700;i++){
+      const r=80+Math.random()*120,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);
+      sp[i*3]=r*Math.sin(ph)*Math.cos(th);
+      sp[i*3+1]=Math.abs(r*Math.cos(ph))*.6+5;
+      sp[i*3+2]=r*Math.sin(ph)*Math.sin(th);
+    }
+    sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+    starfield=new THREE.Points(sg,new THREE.PointsMaterial({color:0xFFFFFF,size:.5,
+      transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+    scene.add(starfield);
+
+    // 飞艇
+    ship=new THREE.Group();
+    const hull=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),
+      new THREE.MeshStandardMaterial({color:0xC0D0E0,metalness:.6,roughness:.3}));
+    hull.scale.set(2.6,1,1);ship.add(hull);
+    const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.2,.6,.8),
+      new THREE.MeshStandardMaterial({color:0x3A5A8A}));
+    cabin.position.y=-1.4;ship.add(cabin);
+    ship.position.set(-20,12,-10);scene.add(ship);
+
+    size();return true;
+  }
+
+  // 挂钩 buildChoose：同步建3D楼
+  const _choose=window.buildChoose;
+  window.buildChoose=function(type){
+    const before=BUILD.idx||0;
+    try{_choose.apply(this,arguments);}catch(e){}
+    if((BUILD.idx||0)>before && scene){
+      const grp=makeBuilding(type,BUILD.idx-1);
+      scene.add(grp);buildings.push(grp);
+    }
+  };
+  // startBuild 重置3D建筑
+  const _start=window.startBuild;
+  window.startBuild=function(){
+    try{_start.apply(this,arguments);}catch(e){}
+    if(scene){ buildings.forEach(b=>scene.remove(b)); buildings=[]; orbit=0.3; autoRot=true; }
+  };
+
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const s=stage();
+    if(!s||getComputedStyle(s).display==='none'||!renderer){last=ts;return;}
+    const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;t+=dt;
+
+    // 建筑生长
+    buildings.forEach((b,i)=>{
+      const u=b.userData;
+      if(u.grow<1){ u.grow=Math.min(1,u.grow+dt*1.2);
+        const e=1-Math.pow(1-u.grow,3);
+        b.scale.y=0.01+e*.99;
+      }
+      if(u.beacon) u.beacon.material.color.setHSL((t*.3+i*.1)%1,1,.6);
+    });
+    // 昼夜循环：光照颜色/强度变化
+    const day=(Math.sin(t*.12)+1)/2;
+    dirLight.intensity=.5+day*1.2;
+    dirLight.color.setHSL(0.1-day*.06,.4,.6+day*.35);
+
+    // 飞艇巡航
+    if(ship){ ship.position.x=((t*2.5)%70)-30; ship.position.y=12+Math.sin(t*.5)*1.2; }
+    // 星空缓转
+    if(starfield) starfield.rotation.y+=dt*.006;
+    // 镜头
+    if(autoRot) orbit+=dt*.08;
+    const r=26;
+    camera.position.set(Math.sin(orbit)*r, 12+Math.sin(t*.3)*1.5, Math.cos(orbit)*r);
+    camera.lookAt(0,3,0);
+
+    renderer.render(scene,camera);
+  }
+
+  function boot(){if(build()){last=performance.now();if(!raf)raf=requestAnimationFrame(frame);}}
+  if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
+})();
+
 </script>
 </body>
 </html>
