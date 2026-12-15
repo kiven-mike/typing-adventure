@@ -4220,7 +4220,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-15 18:40 本地</div>
+  padding:2px 8px;border-radius:8px">v12-15 18:55 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4384,6 +4384,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         </div>
         <div class="btScore" id="btScore">0</div>
         <div class="btFever" id="btFever">0%</div>
+        <div class="btHp" id="btHp">♥♥♥♥♥</div>
+        <div class="btRank" id="btRank"></div>
         <div class="btCombo" id="btCombo"></div>
         <div class="btBanner" id="btBanner">PERFECT！</div>
         <div class="btVignette" id="btVignette"></div>
@@ -4813,8 +4815,8 @@ const LEVELS = [
     keyset:'zxcvbnm', how:['🔨','地鼠探头就按它的字母 → 一锤敲下去'], keys:['z','x','c','v','b','n','m'], need:12, misses:3 },
   { id:9, mode:'pyword', em:'⭐', name:'第 9 关 · 词语进阶', desc:'打字点亮魔法宝石，整词收集成星星；连对 3 词触发魔法连击爆发！', stars:3,
     how:['💎','打对点亮宝石，整词收星，连对 3 词魔法爆发'], skill:'长词拼音', pool:'WORDS_MID' },
-  { id:10, mode:'beat', em:'🥁', name:'第 10 关 · 节奏击鼓', desc:'下排字母从轨道滑下来！在鼓面碰到的瞬间敲对字母，敲出整支鼓曲。', stars:2,
-    keyset:'zxcvbnm', how:['🥁','字母滑到鼓面时按对字母，越准越好'], keys:['z','x','c','v','b','n','m'], need:30 },
+  { id:10, mode:'beat', em:'🥁', name:'第 10 关 · 节奏击鼓', desc:'字母砸向鼓面！只有在判定圈里敲对才算数——早按晚按都MISS。5颗心，MISS扣血，连击越高分越高，通关还有S/A/B/C评级！', stars:3,
+    keyset:'zxcvbnm', how:['🥁','只在判定圈内按对字母！PERFECT±18px / GREAT±40 / GOOD±70，按错扣心'], keys:['z','x','c','v','b','n','m'], need:30 },
   { id:11, mode:'climb', em:'🧗', name:'第 11 关 · 键盘攀爬', desc:'岩壁上每格都有字母！打对字母就起跳爬上去，躲开底下的岩浆冲顶。', stars:3,
     keyset:'asdfghjklqwertyuiopzxcvbnm', how:['🧗','按对岩壁上的字母→起跳，别让岩浆追上'], keys:['a','s','d','f','g','h','j','k','l','q','w','e','r','t','y','u','i','o','p','z','x','c','v','b','n','m'], need:14 },
   { id:12, mode:'build', em:'🏙️', name:'第 12 关 · 太空建城', desc:'在太空星球上，每打对一个词就盖起一栋楼！把城市建满就毕业。', stars:3,
@@ -8026,11 +8028,14 @@ function lLose(){
    ========================================================== */
 const BEAT = {
   on:false, score:0, combo:0, maxCombo:0, idx:0, raf:0, last:0,
-  gems:[], nextSpawn:0, need:30, keys:[], stage:null
+  gems:[], nextSpawn:0, need:30, keys:[], stage:null,
+  hp:5, maxHp:5, perfect:0, good:0, miss:0, lastJudge:'', dense:false
 };
 function startBeat(lv){
   show('play');   /* 关键：先切到游戏画面，否则停在首页=打不开 */
   BEAT.on=true; BEAT.score=0; BEAT.combo=0; BEAT.maxCombo=0; beatComboRefresh(); BEAT.idx=0;
+  BEAT.hp=5; BEAT.maxHp=5; BEAT.perfect=0; BEAT.good=0; BEAT.miss=0; BEAT.lastJudge='';
+  const bh=document.getElementById('btHp'); if(bh) bh.textContent='♥'.repeat(BEAT.hp);
   BEAT.need = lv.need || 30;
   BEAT.keys = (lv.keys||['z','x','c','v','b','n','m']).slice();
   BEAT.gems=[]; BEAT.nextSpawn=performance.now()+500;
@@ -8058,7 +8063,9 @@ function beatLoop(now){
   if(!BEAT.on) return;
   BEAT.raf=requestAnimationFrame(beatLoop);
   const dt=Math.min(120, now-(BEAT.last||now)); BEAT.last=now;
-  if(BEAT.idx < BEAT.need && now >= BEAT.nextSpawn && BEAT.gems.length<2){
+  const prog=BEAT.idx/BEAT.need;
+  const maxGems = prog>0.6 ? 3 : (prog>0.3 ? 2 : 1);
+  if(BEAT.idx < BEAT.need && now >= BEAT.nextSpawn && BEAT.gems.length<maxGems){
     const k=BEAT.keys[Math.floor(Math.random()*BEAT.keys.length)];
     const track=Math.floor(Math.random()*7);
     const trs=document.querySelectorAll('#btTracks .btTrack');
@@ -8069,10 +8076,12 @@ function beatLoop(now){
     gem.className='btGem'; gem.textContent=k; gem.style.top='-46px';
     tr.appendChild(gem);
     BEAT.gems.push({el:gem, k:k, track:track, top:-46});
-    BEAT.nextSpawn = now + (1500 - Math.min(500, BEAT.idx*10));
+    /* 间隔从 1000ms 缩到 480ms，下落从 0.16 提到 0.22 */
+    BEAT.nextSpawn = now + Math.max(480, 1000 - BEAT.idx*18);
   }
+  const fallSpeed = 0.16 + prog*0.06;
   BEAT.gems.forEach(g=>{
-    g.top += dt*0.16;
+    g.top += dt*fallSpeed;
     g.el.style.top=g.top+'px';
     if(g.top > 330){
       g.el.remove();
@@ -8081,7 +8090,7 @@ function beatLoop(now){
     }
   });
   const sc=document.getElementById('btScore');
-  if(sc) sc.textContent='鼓点 '+BEAT.idx+' / '+BEAT.need;
+  if(sc) sc.textContent='鼓点 '+BEAT.idx+'/'+BEAT.need+' · 分 '+BEAT.score;
   const cb=document.getElementById('btCombo');
   if(cb){ cb.textContent='🔥 连击 '+BEAT.combo; cb.classList.toggle('on', BEAT.combo>=3); }
 }
@@ -8098,9 +8107,16 @@ function beatComboRefresh(){
 function beatPress(k){
   if(!BEAT.on) return;
   k=String(k).toLowerCase();
-  const gem=BEAT.gems.find(g=>g.k===k);
+  /* 只找判定区内的音符；按错/按早/按晚都算 MISS */
+  const HIT=280;
+  const gem=BEAT.gems.find(g=>g.k===k && Math.abs(g.top-HIT)<=70);
   if(gem){
-    const perfect = Math.abs(gem.top-280)<55;
+    const dist=Math.abs(gem.top-HIT);
+    const judge = dist<=18?'PERFECT':(dist<=40?'GREAT':'GOOD');
+    BEAT.lastJudge=judge;
+    if(judge==='PERFECT') BEAT.perfect++; else BEAT.good++;
+    /* 连击加成：分数 = 基础 ×(1+连击/10) */
+    BEAT.score += Math.round((judge==='PERFECT'?100:(judge==='GREAT'?60:30))*(1+BEAT.combo/10));
     BEAT.combo++; BEAT.idx++;
     if(BEAT.combo>BEAT.maxCombo) BEAT.maxCombo=BEAT.combo;
     beatComboRefresh();
@@ -8110,7 +8126,7 @@ function beatPress(k){
     const drum=document.getElementById('btDrum');
     drum.classList.remove('hit'); void drum.offsetWidth; drum.classList.add('hit');
     const banner=document.getElementById('btBanner');
-    banner.textContent=perfect?'PERFECT！':'GOOD！';
+    banner.textContent=judge+'！';
     banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
     /* 暴击：连击达 5/10/15 触发鼓点大爆发 */
     const critLevel = (BEAT.combo % 5 === 0 && BEAT.combo >= 5) ? Math.min(3, Math.floor(BEAT.combo/5)) : 0;
@@ -8143,26 +8159,56 @@ function beatPress(k){
     }catch(e){}
     if(BEAT.idx>=BEAT.need) beatWin();
   } else {
-    missBeat();
+    /* 按错/按早 → MISS扣血 */
+    BEAT.lastJudge='MISS'; BEAT.miss++;
+    beatLoseHp('按错！');
   }
 }
+/* 扣血通用 */
+function beatLoseHp(reason){
+  if(!BEAT.on) return;
+  BEAT.hp=Math.max(0,BEAT.hp-1);
+  BEAT.combo=0;
+  beatComboRefresh();
+  const bh=document.getElementById('btHp');
+  if(bh) bh.textContent='♥'.repeat(BEAT.hp)+'♡'.repeat(BEAT.maxHp-BEAT.hp);
+  const vg=document.getElementById('btVignette');
+  if(vg){ vg.classList.remove('hurt'); void vg.offsetWidth; vg.classList.add('hurt'); }
+  const banner=document.getElementById('btBanner');
+  if(banner){ banner.textContent='MISS '+(reason||''); banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on'); }
+  try{ sfx.bad(); }catch(e){}
+  if(BEAT.hp<=0) beatLose();
+}
+/* 漏击：音符滑过判定区 */
 function missBeat(){
   if(!BEAT.on) return;
-  BEAT.combo=0;
-  const vg=document.getElementById('btVignette');
-  vg.classList.remove('hurt'); void vg.offsetWidth; vg.classList.add('hurt');
-  const banner=document.getElementById('btBanner');
-  banner.textContent='MISS';
-  banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on');
-  try{ sfx.bad(); }catch(e){}
+  BEAT.miss++; BEAT.lastJudge='MISS';
+  beatLoseHp('漏掉了！');
+}
+/* 失败：血空 */
+function beatLose(){
+  if(!BEAT.on) return;
+  BEAT.on=false;
+  if(BEAT.raf){ cancelAnimationFrame(BEAT.raf); BEAT.raf=0; }
+  showModal(`<h2>💥 节奏中断</h2><p>命中 ${BEAT.idx} / ${BEAT.need} · 得分 ${BEAT.score}</p>
+    <p>PERFECT ${BEAT.perfect} · GREAT/GOOD ${BEAT.good} · MISS ${BEAT.miss}</p>
+    <div class="modal-btns"><button class="btn" onclick="closeModal();startLevel(10)">再试一次 🥁</button>
+    <button class="btn ghost" onclick="backHome()">回首页</button></div>`);
 }
 function beatWin(){
   if(!BEAT.on) return;
   BEAT.on=false;
   if(BEAT.raf){ cancelAnimationFrame(BEAT.raf); BEAT.raf=0; }
+  const total=BEAT.perfect+BEAT.good+BEAT.miss;
+  const acc=total?Math.round((BEAT.perfect+BEAT.good*0.6)/total*100):0;
+  const rank=acc>=95?'S':(acc>=85?'A':(acc>=70?'B':'C'));
+  const rk=document.getElementById('btRank'); if(rk) rk.textContent='评级 '+rank;
   if(BEAT.stage) BEAT.stage.style.display='none';
   try{ sfx.win(); }catch(e){}
-  setTimeout(()=>{ try{ pyFinish(); }catch(e){ levelDone(); } }, 900);
+  showModal(`<h2>🥁 鼓曲完成 · ${rank} 级</h2>
+    <p>得分 <b>${BEAT.score}</b> · 准确率 ${acc}% · 最高连击 ${BEAT.maxCombo}</p>
+    <p>PERFECT ${BEAT.perfect} · GOOD ${BEAT.good} · MISS ${BEAT.miss}</p>
+    <div class="modal-btns"><button class="btn" onclick="closeModal();try{pyFinish()}catch(e){levelDone()}">继续 →</button></div>`);
 }
 
 /* ==========================================================
@@ -15717,6 +15763,10 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 #btStage .btTracks,#btStage .btJudge,#btStage .btBg,#btStage .btGlow{display:none !important}
 #beatFx{z-index:2}
 #btStage .btScore,#btStage .btComboH{z-index:20 !important}
+.btHp{position:absolute;left:14px;top:36px;z-index:20;font:900 20px/1 system-ui,sans-serif;
+  color:#FF5A7A;text-shadow:0 2px 6px #000,0 0 14px rgba(255,60,100,.8);letter-spacing:2px}
+.btRank{position:absolute;right:14px;top:36px;z-index:20;font:900 16px/1 system-ui,sans-serif;
+  color:#FFE36A;text-shadow:0 2px 6px #000}
 .btFever{position:absolute;right:14px;top:12px;z-index:20;font:900 15px/1 system-ui,sans-serif;
   color:#FFD24A;text-shadow:0 2px 6px #000,0 0 12px rgba(255,180,40,.8)}
 </style>
