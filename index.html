@@ -4022,7 +4022,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   color:#9BE8FF;text-shadow:0 2px 6px #000,0 0 12px rgba(90,200,255,.8)}
 .bdMaterial.pop{animation:bdMatPop .35s ease-out}
 @keyframes bdMatPop{0%{transform:scale(1)}40%{transform:scale(1.3);color:#FFF}100%{transform:scale(1)}}
-.bdCards{position:absolute;left:0;right:0;top:14%;z-index:22;display:none;
+.bdCards{position:absolute;left:0;right:0;top:56%;z-index:22;display:none;
   justify-content:center;gap:12px;pointer-events:none}
 .bdCards.on{display:flex;animation:bdCardsIn .35s ease-out}
 @keyframes bdCardsIn{0%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:translateY(0)}}
@@ -4219,7 +4219,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-15 17:30 本地</div>
+  padding:2px 8px;border-radius:8px">v12-15 17:45 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -8384,7 +8384,10 @@ function buildAdd(){
     const opts=[['1','住宅','6','+8 繁荣','house'],['2','能源塔','12','+15 繁荣','power'],['3','地标','20','+30 繁荣 · 稀有','landmark']];
     cards.innerHTML=opts.map(o=>'<div class="bdCard '+o[4]+'"><b>'+o[0]+'</b><span>'+o[1]+'</span><em>建材'+o[2]+'</em><i>'+o[3]+'</i></div>').join('');
     clearTimeout(BUILD.offerTimer);
-    BUILD.offerTimer=setTimeout(()=>{ if(BUILD.offer){ BUILD.offer=null; cards.classList.remove('on'); } }, 6000);
+    BUILD.offerTimer=setTimeout(()=>{ if(BUILD.offer){ BUILD.offer=null; cards.classList.remove('on');
+      /* 超时自动建住宅，保证每打一个词都有进展 */
+      if(typeof buildChoose==='function'){ BUILD.material+=6; buildChoose('house'); }
+    } }, 5000);
   }
   const banner=document.getElementById('bdBanner');
   if(banner){ banner.textContent='选择要建的建筑！按 1 / 2 / 3'; banner.classList.remove('on'); void banner.offsetWidth; banner.classList.add('on'); }
@@ -8407,6 +8410,7 @@ function buildChoose(type){
   BUILD.types.push(type);
   BUILD.wealth+=conf.gain;
   BUILD.offer=null;
+  clearTimeout(BUILD.offerTimer);
   const cards=document.getElementById('bdCards'); if(cards) cards.classList.remove('on');
   const mt=document.getElementById('bdMaterial'); if(mt) mt.textContent='建材 '+BUILD.material;
   const wk=document.getElementById('bdWealth'); if(wk) wk.textContent='繁荣度 '+BUILD.wealth;
@@ -15236,7 +15240,8 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
   font:900 clamp(36px,7vw,72px)/1 system-ui,sans-serif;letter-spacing:4px;
   opacity:0;pointer-events:none;white-space:nowrap;text-align:center}
 .aaaBeat{text-shadow:0 5px 0 #8A2E00,0 0 30px rgba(255,150,30,1),0 0 70px rgba(255,90,10,.8)}
-.aaaClimb{text-shadow:0 5px 0 #7A3A00,0 0 30px rgba(255,190,50,1),0 0 70px rgba(255,120,10,.8)}
+.aaaClimb{text-shadow:0 4px 0 #7A3A00,0 0 22px rgba(255,190,50,1),0 0 50px rgba(255,120,10,.8)}
+  top:16% !important;font-size:clamp(24px,4vw,42px) !important;letter-spacing:2px !important}
 .aaaBuild{text-shadow:0 5px 0 #0A3A6A,0 0 30px rgba(90,200,255,1),0 0 70px rgba(40,140,255,.8)}
 #btStage .btBanner,#clStage .clBanner,#bdStage .bdBanner{display:none !important}
 .aaaBig.show{animation:aaaPop .62s cubic-bezier(.2,.9,.25,1) forwards}
@@ -15554,7 +15559,7 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
   function drawBoss(t){
     const prog=(typeof CLIMB!=='undefined')?Math.min(1,CLIMB.idx/(CLIMB.need||14)):0;
     // Boss 随进度从顶部压下来
-    const by=H*0.02+prog*H*0.10 + Math.sin(t*0.003)*6;
+    const by=H*0.13+prog*H*0.08 + Math.sin(t*0.003)*6;
     const cx=W*0.5, bw=Math.min(180,W*0.28);
     ctx.save();ctx.translate(cx,by);
     // 阴影光环
@@ -15579,8 +15584,13 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
       ctx.beginPath();ctx.moveTo(i*10-4,32);ctx.lineTo(i*10+4,32);ctx.lineTo(i*10,44);ctx.closePath();ctx.fill();
     }
     // Boss血条
-    ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.roundRect(-bw*0.4,-34,bw*0.8,8,4);ctx.fill();
-    ctx.fillStyle='#FF3A08';ctx.beginPath();ctx.roundRect(-bw*0.4,-34,bw*0.8*Math.max(0,bossHp)/100,8,4);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.75)';ctx.beginPath();ctx.roundRect(-bw*0.5,52,bw,16,8);ctx.fill();
+    ctx.strokeStyle='#FFB347';ctx.lineWidth=1.5;ctx.stroke();
+    const hpCtx=ctx.createLinearGradient(-bw*0.5,0,bw*0.5,0);
+    hpCtx.addColorStop(0,'#FFD24A');hpCtx.addColorStop(1,'#FF3A08');
+    ctx.fillStyle=hpCtx;ctx.beginPath();ctx.roundRect(-bw*0.49,53,bw*0.98*Math.max(0,bossHp)/100,14,7);ctx.fill();
+    ctx.fillStyle='#FFF';ctx.font='900 10px system-ui';ctx.textAlign='center';
+    ctx.fillText('熔岩守卫 '+Math.max(0,Math.round(bossHp))+'%',0,49);
     ctx.restore();
     if(bossHitT>0)bossHitT-=0.02;
     // 落石
