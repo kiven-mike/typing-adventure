@@ -1166,12 +1166,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .prompt.bMode .target .ch.cur{background:transparent;box-shadow:none;color:#FFF;transform:scale(1.18);
   text-shadow:0 0 16px #FFC226,0 0 5px #FF9D00,0 3px 8px #000}
 .prompt.bMode .target .ch.bad{background:transparent;color:#FF5252}
-.prompt.bMode .hint{position:absolute;left:0;right:0;bottom:4px;z-index:9;margin:0;
-  font-size:12px;text-align:center;color:#93A9BE;text-shadow:0 2px 5px #000}
+.prompt.bMode .hint{display:none !important}
 .prompt.bMode .hint b{color:#FFD24A}
 
 /* —— 舞台 —— */
 #bStage{position:absolute;inset:0;overflow:hidden;border-radius:16px;background:#060a0f;display:none}
+#bFxCanvas{position:absolute;inset:0;z-index:8;pointer-events:none;width:100%;height:100%}
 #bStage .bScene{position:absolute;inset:-18px;background:url('assets/scene.jpg') center/cover no-repeat;
   filter:blur(4.5px) brightness(.34) saturate(.55) hue-rotate(-14deg);transform:scale(1.08)}
 #bStage .bFog{position:absolute;inset:0;pointer-events:none;z-index:2;
@@ -1206,30 +1206,51 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   14%{opacity:.95}78%{opacity:.6}100%{opacity:0;transform:translateY(-170px) scale(.25)}}
 
 /* —— BOSS —— */
+.bBossShadow{position:absolute;right:12%;bottom:86px;width:220px;height:34px;z-index:3;pointer-events:none;
+  border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.78),rgba(0,0,0,0) 72%);
+  animation:bShadowPulse 2.7s ease-in-out infinite}
+@keyframes bShadowPulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.08);opacity:.55}}
 .bBossWrap{position:absolute;right:10%;bottom:94px;height:258px;z-index:4;
-  transform-origin:50% 88%;animation:bBreathe 2.7s ease-in-out infinite}
+  transform-origin:50% 88%;animation:bBreathe 2.7s ease-in-out infinite;will-change:transform}
 /* BOSS 立绘：常态也在"张牙舞爪"地小幅挥爪 */
 #bBoss{height:100%;width:auto;display:block;transform-origin:50% 88%;
-  animation:bClawIdle 3.4s ease-in-out infinite;
+  animation:bClawIdle 3.4s ease-in-out infinite;will-change:transform,filter;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.8)) drop-shadow(0 0 16px rgba(255,60,30,.3))}
 @keyframes bClawIdle{
-  0%,48%{transform:rotate(0) translateY(0) scale(1)}
-  54%{transform:rotate(-3.6deg) translate(-7px,-8px) scale(1.035)}
-  60%{transform:rotate(3deg) translate(5px,2px) scale(1.015)}
-  66%{transform:rotate(-2.8deg) translate(-5px,-5px) scale(1.03)}
-  72%{transform:rotate(2.2deg) translate(4px,1px) scale(1.012)}
-  80%,100%{transform:rotate(0) translateY(0) scale(1)}}
-@keyframes bBreathe{0%,100%{transform:translate(0,0) scale(1)}
-  33%{transform:translate(-5px,-5px) scale(1.016)}
-  70%{transform:translate(5px,-1px) scale(1.008)}}
-.bBossWrap.hit{animation:bFlinch .24s ease-out}
-@keyframes bFlinch{0%{transform:translateX(-9px) rotate(-2deg) scale(.988);filter:brightness(2.3)}
-  100%{transform:translateX(0) rotate(0) scale(1);filter:brightness(1)}}
+  0%,40%{transform:rotate(0) translateY(0) scale(1)}
+  46%{transform:rotate(-2deg) translate(-4px,-3px) scale(1.012)}
+  52%{transform:rotate(-5deg) translate(-10px,-10px) scale(1.05)}
+  58%{transform:rotate(4deg) translate(8px,3px) scale(1.02)}
+  64%{transform:rotate(-4deg) translate(-7px,-6px) scale(1.04)}
+  70%{transform:rotate(3deg) translate(6px,2px) scale(1.015)}
+  78%,100%{transform:rotate(0) translateY(0) scale(1)}}
+@keyframes bBreathe{0%,100%{transform:translate(0,0) scale(1) rotate(0)}
+  25%{transform:translate(-4px,-5px) scale(1.018) rotate(-.6deg)}
+  50%{transform:translate(0,-2px) scale(1.03) rotate(0)}
+  75%{transform:translate(4px,-4px) scale(1.012) rotate(.6deg)}}
+.bBossWrap.hit{animation:bFlinch .26s ease-out}
+@keyframes bFlinch{
+  0%{transform:translate(0,0) rotate(0) scale(1);filter:brightness(3.4) saturate(.4)}
+  22%{transform:translate(16px,-7px) rotate(5deg) scale(.96);filter:brightness(2.4)}
+  48%{transform:translate(-8px,3px) rotate(-2.5deg) scale(1.02);filter:brightness(1.6)}
+  74%{transform:translate(4px,-1px) rotate(1deg) scale(1)}
+  100%{transform:translate(0,0) rotate(0) scale(1);filter:brightness(1)}}
+.bBubble{position:absolute;right:20%;top:19%;z-index:13;max-width:170px;
+  padding:6px 12px;border-radius:12px 12px 4px 12px;
+  background:rgba(12,18,26,.92);border:1.5px solid rgba(255,120,90,.7);
+  color:#FFD9C8;font-size:13px;font-weight:800;letter-spacing:.5px;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);opacity:0;pointer-events:none;white-space:nowrap}
+.bBubble.on{animation:bBubbleFx 1.3s ease-out forwards}
+@keyframes bBubbleFx{0%{opacity:0;transform:translateY(6px) scale(.85)}
+  12%{opacity:1;transform:translateY(0) scale(1)}
+  75%{opacity:1}100%{opacity:0;transform:translateY(-6px) scale(.98)}}
+.bBossWrap.intro{animation:bIntro .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes bIntro{0%{transform:translate(140px,0) scale(.82);opacity:0;filter:brightness(2.2)}
+  55%{transform:translate(-12px,0) scale(1.06);opacity:1;filter:brightness(1.5)}
+  75%{transform:translate(5px,0) scale(1.02)}
+  100%{transform:translate(0,0) scale(1);opacity:1;filter:brightness(1)}}
 .bBossWrap.enrage{animation:bBreathe 1.5s ease-in-out infinite}
-.bBossWrap.lunge{animation:bLunge .52s ease-out}
-@keyframes bLunge{0%{transform:scale(1) translate(0,0)}
-  28%{transform:scale(1.24) translate(-28px,20px);filter:brightness(1.45)}
-  100%{transform:scale(1) translate(0,0);filter:brightness(1)}}
+.bBossWrap.enrage #bBoss{filter:drop-shadow(0 10px 18px rgba(0,0,0,.8)) drop-shadow(0 0 24px rgba(255,40,10,.85)) saturate(1.25) brightness(1.08)}
 .bBossWrap.dead{animation:bDead 1s ease-in forwards}
 @keyframes bDead{0%{filter:brightness(1)}
   16%{filter:brightness(3.2) saturate(.25);transform:translateX(-12px)}
@@ -1339,8 +1360,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   transition:width .18s ease;box-shadow:0 0 10px rgba(255,120,40,.85)}
 .bHpBar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;
   background:rgba(0,0,0,.5)}
-.bPhaseTip{font-size:10px;color:#8FA6BA;margin-top:3px;letter-spacing:1px;
-  text-shadow:0 2px 5px #000}
+.bPhaseTip{font-size:13px;color:#C7DCEC;margin-top:5px;letter-spacing:.5px;
+  text-align:center;text-shadow:0 2px 5px #000}
 /* —— 玩家生命：放左下角，蓝色血条跟顶部 BOSS 红条形成强烈对比 —— */
 .bPlayerHud{position:absolute;left:16px;bottom:86px;z-index:12;width:262px;
   display:flex;align-items:center;gap:9px;padding:9px 12px 10px 10px;
@@ -1482,13 +1503,22 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   50%{filter:brightness(1.9) blur(.6px)}}
 .bOrb.fly{transition:left .24s linear, top .24s cubic-bezier(.45,.05,.55,1), opacity .1s}
 /* 憋大招时 BOSS 抬爪蓄力（带颤抖，像忍不住要扑） */
-.bBossWrap.chargeup{animation:bBossCharge .52s ease-in-out infinite}
-@keyframes bBossCharge{0%,100%{transform:translateY(-4px) rotate(-2deg) scale(1.03)}
-  25%{transform:translateY(-10px) rotate(-4.5deg) scale(1.055)}
-  50%{transform:translateY(-5px) rotate(1.5deg) scale(1.04)}
-  75%{transform:translateY(-9px) rotate(-3deg) scale(1.05)}}
+.bBossWrap.chargeup{animation:bBossCharge .34s ease-in-out infinite}
+@keyframes bBossCharge{
+  0%,100%{transform:translate(0,0) rotate(-3deg) scale(1.04,.97)}
+  25%{transform:translate(-4px,-1px) rotate(-5deg) scale(1.06,.96)}
+  50%{transform:translate(3px,2px) rotate(-1.5deg) scale(1.03,.98)}
+  75%{transform:translate(-3px,0) rotate(-4.5deg) scale(1.05,.965)}}
 .bBossWrap.chargeup #bBoss{filter:drop-shadow(0 10px 18px rgba(0,0,0,.8))
-  drop-shadow(0 0 26px rgba(255,70,20,.95)) brightness(1.12)}
+  drop-shadow(0 0 30px rgba(255,60,20,.98)) brightness(1.22)}
+/* 蓄力预警圈：怒气满时 Boss 周身红圈脉冲 */
+.bChargeRing{position:absolute;left:50%;top:52%;width:150%;height:140%;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;opacity:0;z-index:-1;
+  border:3px solid rgba(255,84,30,.9);
+  box-shadow:0 0 26px rgba(255,70,20,.85), inset 0 0 30px rgba(255,70,20,.35)}
+.bBossWrap.chargeup .bChargeRing{opacity:1;animation:bRingPulse .42s ease-in-out infinite}
+@keyframes bRingPulse{0%,100%{transform:translate(-50%,-50%) scale(.94);opacity:.45}
+  50%{transform:translate(-50%,-50%) scale(1.08);opacity:1}}
 
 /* —— 空格闪避：白色冲击线 —— */
 .bDodge{position:absolute;inset:0;z-index:10;pointer-events:none;opacity:0;
@@ -1590,7 +1620,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   18%{opacity:1;transform:rotate(-8deg) scale(1.12)}
   78%{opacity:1;transform:rotate(-8deg) scale(1)}
   100%{opacity:0;transform:rotate(-8deg) scale(1)}}
-.bBossWrap.stun #bBoss{filter:brightness(1.55) saturate(.3) drop-shadow(0 0 20px rgba(255,220,120,.95))}
+.bBossWrap.stun #bBoss{filter:brightness(1.5) saturate(.25) drop-shadow(0 0 20px rgba(255,220,120,.95))}
+.bBossWrap.stun{animation:bStunSlump .5s ease-out both}
+@keyframes bStunSlump{0%{transform:translate(0,0) rotate(0)}
+  40%{transform:translate(10px,10px) rotate(7deg) scale(.98)}
+  100%{transform:translate(6px,8px) rotate(5deg) scale(.985)}}
 .bPlayerHud.hurt{animation:bHudHurt .52s ease-out}
 @keyframes bHudHurt{0%,100%{transform:translateX(0);filter:none}
   18%{transform:translateX(-7px);filter:brightness(2.3) saturate(2)}
@@ -4220,7 +4254,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-16 13:00 本地</div>
+  padding:2px 8px;border-radius:8px">v12-16 14:05 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4481,7 +4515,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="kSpd"><b id="kSpdNum">0</b><i>km/h</i></div>
         <div class="kBanner" id="kBanner">氮 气 加 速</div>
       </div>
-      <!-- 第 4 关 · CF 挑战模式：第一人称 BOSS 战舞台（只在 cfboss 关显示） -->
+      <!-- 第 4 关 · CF 挑战模式：BOSS 战舞台（只在 cfboss 关显示） -->
       <div id="bStage">
         <div class="bScene"></div>
         <div class="bDepth"><div class="bFloor"></div><div class="bFloorLine"></div>
@@ -4489,43 +4523,30 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="bFog"></div>
         <div class="bEmbers" id="bEmbers"></div>
 
+        <div class="bBossShadow" id="bBossShadow"></div>
         <div class="bBossWrap" id="bBossWrap">
           <div class="bAura" id="bAura"></div>
+          <div class="bChargeRing" id="bChargeRing"></div>
           <img id="bBoss" src="assets/boss_cf.png" alt="生化暴君">
-          <div class="bWound" id="bWound"></div>
         </div>
 
         <div class="bBossHud">
           <div class="bBossRow"><span>☣ 生化暴君</span><span class="bBossPct" id="bHpNum">100%</span></div>
           <div class="bHpBar"><i id="bHpFill"></i></div>
           <div class="bRageRow"><span>暴君怒气</span><i class="bRageBar"><b id="bRageFill"></b></i></div>
-          <div class="bPhaseTip" id="bPhaseTip">敲对拼音开枪 · 它会蓄力扑击：打完词＝打断 或 空格＝闪避</div>
+          <div class="bPhaseTip" id="bPhaseTip">打对拼音 → 天雷劈暴君</div>
         </div>
         <div class="bPlayerHud" id="bPlayerHud">
           <div class="bPvAva">🛡</div>
           <div class="bPvBody">
-            <div class="bPvName">你的生命 <b id="bPvNum">100</b><em>/100</em></div>
+            <div class="bPvName">你的生命 <b id="bPvNum">160</b><em>/160</em></div>
             <div class="bPvBar"><i id="bPvFill"></i></div>
           </div>
           <div class="bPvDanger">危险</div>
         </div>
 
-        <div class="bCross" id="bCross"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i><span></span></div>
-        <div class="bHitMark" id="bHitMark"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
-
-        <img class="bGun" id="bGun" src="assets/gun1.png" alt="">
-        <div class="bMuzzle" id="bMuzzle"></div>
-        <div class="bSmoke" id="bSmoke"></div>
-        <div class="bBullet" id="bBullet"></div>
-        <div class="bTracer" id="bTracer"></div>
-        <div class="bSpark" id="bSpark"></div>
-
         <div class="bHudScrim"></div>
         <div class="bVignette" id="bVignette"></div>
-        <div class="bClaw" id="bClaw"><i></i><i></i><i></i></div>
-        <div class="bOrb" id="bOrb"></div>
-        <div class="bTrail" id="bTrail"><i></i><i></i><i></i></div>
-        <!-- 暴君实体巨爪：蓄力探出 → 扑到镜头前抓人 → 被打断/闪避时缩回 -->
         <div class="bgHand" id="bGrabHand">
           <div class="bgPalm"></div>
           <i class="bgFinger g1"></i><i class="bgFinger g2"></i>
@@ -4533,14 +4554,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         </div>
         <div class="bDodge" id="bDodge"></div>
         <div class="bHurtFlash" id="bHurtFlash"></div>
-        <div class="bStunTag" id="bStunTag">硬 直</div>
         <div class="bWarn" id="bWarn">⚠ 暴君蓄力！</div>
+        <div class="bBubble" id="bBubble"></div>
         <div class="bBanner" id="bBanner">狂 暴</div>
-        <!-- 第4关 3A升级：枪口连击 HUD + 暴击暗角 + 血溅层 -->
-        <div class="bComboH" id="bComboH">🎯 连击 <b id="bComboN">0</b></div>
-        <div class="bCritVig" id="bCritVig"></div>
-        <div class="bCritBanner" id="bCritBanner">穿 甲 ！</div>
-        <div class="bBlood" id="bBlood"></div>
       </div>
       <!-- 第 1 关 · 生化来袭：真实游戏图舞台（只在 zombie 关显示） -->
       <div id="zStage" style="display:none">
@@ -4803,8 +4819,8 @@ const LEVELS = [
     keyset:'fjdk', how:['🎯','按对坦克上的字母 → 开炮击毁它'], keys:['f','j','d','k'], waves:3, perWave:4, lives:3 },
   { id:3, mode:'swim', em:'🐟', name:'第 3 关 · 字母游泳', desc:'每按对字母，叶罗丽就往前游一格。一路游到沙滩终点就赢啦！', stars:2,
     keyset:'fjdk', how:['🏁','按对字母，叶罗丽就往前游一格'], keys:['f','j','d','k'], seq:14, lives:3, misses:3 },
-  { id:4, mode:'cfboss', em:'☣️', name:'第 4 关 · 生化暴君', desc:'挑战模式！打对拼音开枪。它会抬爪蓄力扑你：打完当前词＝打断它，或按空格闪避！', stars:2,
-    how:['☣️','打对拼音开枪；它抬爪时：打完词＝打断，空格＝闪避，不然掉血'], skill:'汉字 → 拼音', pool:'WORDS_EASY' },
+  { id:4, mode:'cfboss', em:'☣️', name:'第 4 关 · 生化暴君', desc:'挑战模式！打对拼音召唤天雷劈暴君。它会抬爪蓄力扑你：打完当前词＝打断它，或按空格闪避！', stars:2,
+    how:['☣️','打对拼音召唤天雷劈暴君；它抬爪时：打完词＝打断，空格＝闪避'], skill:'汉字 → 拼音', pool:'WORDS_EASY' },
   { id:5, mode:'kart', em:'🏎️', name:'第 5 关 · 卡丁车冲刺', desc:'障碍不断冲来！限时按对字母漂移闪避、捡星星氮气；超时或打错撞车，3 次退赛。', stars:3,
     how:['🏎️','按提示字母漂移躲障碍/捡道具，超时撞车'], skill:'整句拼音', pool:'SENTS_EASY' },
   { id:6, mode:'balloon', em:'🎈', name:'第 6 关 · 字母气球（上排）', desc:'上排 q w e r t 五个键！气球带着字母飞上来，按对字母就戳爆它。', stars:2,
@@ -5546,6 +5562,8 @@ const sfx = {
   },
   /* 开火/击毁：低频闷响 + 高频碎裂（保留给非坦克场景用） */
   boom(){ noise(.25, .30, 420); tone(110, .19, 'square', .16); },
+  /* 天雷：短促电击声（第4关） */
+  zap(){ noise(.09, .16, 1200); tone(880, .08, 'sawtooth', .06); },
   /* 发射（空放一炮，没打中）：炮口轰鸣 */
   shoot(){ cannon(.32, .31); },
   /* 坦克开火：真实炮声（低频下扫 + 噪声炸开 + 金属回响） */
@@ -9053,7 +9071,9 @@ function startCfboss(lv){
   const st = cfbEl('bStage');
   if(st){ st.style.display='block'; st.classList.remove('enraged','shake','critical'); }
   const bw = cfbEl('bBossWrap');
-  if(bw){ bw.className = 'bBossWrap'; bw.style.right='10%'; }
+  if(bw){ bw.className = 'bBossWrap'; bw.style.right='10%';
+    bw.classList.add('intro'); setTimeout(()=>{ if(bw) bw.classList.remove('intro'); }, 950); }
+  if(st){ st.classList.add('shake'); setTimeout(()=>{ if(st) st.classList.remove('shake'); }, 420); }
   const au = cfbEl('bAura'); if(au) au.classList.remove('charging');
   const wd = cfbEl('bWound'); if(wd) wd.innerHTML='';
   const bn = cfbEl('bBanner'); if(bn) bn.classList.remove('on');
@@ -9081,12 +9101,14 @@ function startCfboss(lv){
   const orb = cfbEl('bOrb');
   if(orb){ orb.className='bOrb'; orb.style.opacity='0'; }
   CFB.last = performance.now();
+  bfxClear();
   CFB.shots = 0; CFB.hits = 0; CFB.words = 0; CFB.interrupts = 0;
   CFB.emberAt = 0; CFB.frame = 0;
   G.perfect = true;
   cfbRefresh();
   cfbRagePaint();
-  cfbLabel('敲对拼音开枪 · 它抬爪时打断或闪避，不然会掉血');
+  cfbLabel('打对拼音 → 天雷劈暴君！它抬爪时：打完词＝打断 / 空格＝闪避');
+  cfbSay('就凭你？');
   pyLoadWord();
   if(CFB.raf) cancelAnimationFrame(CFB.raf);
   CFB.raf = requestAnimationFrame(cfbLoop);
@@ -9094,21 +9116,24 @@ function startCfboss(lv){
   const h = cfbEl('hint');
   if(h) h.innerHTML = IS_MOBILE
     ? '抬爪了：<b>打完词打断</b> / <b>空格闪避</b>'
-    : '敲对拼音开枪！它<b>抬爪</b>时：打完词＝打断，或按 <b>空格</b> 闪避';
+    : '打对拼音召唤<b>天雷</b>劈暴君！它<b>抬爪</b>时：打完词＝打断，或按 <b>空格</b> 闪避';
 }
 
 /* 准星对准 BOSS 胸口 */
 function cfbAim(){
-  const st=cfbEl('bStage'), boss=cfbEl('bBoss'), cr=cfbEl('bCross');
-  if(!st||!boss||!cr) return;
+  const st=cfbEl('bStage'), boss=cfbEl('bBoss');
+  if(!st||!boss) return;
   const sr=st.getBoundingClientRect(), br=boss.getBoundingClientRect();
-  const x = br.left-sr.left + br.width*0.50;
-  const y = br.top-sr.top  + br.height*0.36;
-  CFB.aim = {x:x, y:y};
-  cr.style.left = x+'px';
-  cr.style.top  = y+'px';
+  CFB.aim = {x: br.left-sr.left + br.width*0.50, y: br.top-sr.top + br.height*0.36};
 }
 
+let _bubbleT=0;
+function cfbSay(text){
+  const b=cfbEl('bBubble'); if(!b) return;
+  b.textContent=text;
+  b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+  clearTimeout(_bubbleT); _bubbleT=setTimeout(()=>b.classList.remove('on'), 1300);
+}
 function cfbLabel(text){
   const tip=cfbEl('bPhaseTip'); if(tip) tip.textContent=text;
 }
@@ -9132,7 +9157,9 @@ function cfbRagePaint(){
 
 /* 能量球跟着 BOSS 的爪子走，随怒气变大；怒气过 65 开始暴闪（＝要放大招了） */
 function cfbOrb(){
-  const orb=cfbEl('bOrb'), bw=cfbEl('bBossWrap'), st=cfbEl('bStage');
+  const bw=cfbEl('bBossWrap');
+  if(bw) bw.classList.toggle('chargeup', CFB.rage>=65 && CFB.stun<=0 && !CFB.flying);
+  const orb=cfbEl('bOrb'), st=cfbEl('bStage');
   if(!orb || !bw || !st) return;
   if(CFB.flying) return;
   const br=bw.getBoundingClientRect(), sr=st.getBoundingClientRect();
@@ -9172,7 +9199,7 @@ function cfbLoop(now){
     CFB.stun -= dt;
     if(CFB.stun <= 0){
       const bw=cfbEl('bBossWrap'); if(bw) bw.classList.remove('stun');
-      cfbLabel('它缓过来了，继续打！');
+      cfbLabel('打对拼音 → 天雷劈暴君！它抬爪时：打完词＝打断 / 空格＝闪避');
     }
   } else {
     /* 未蓄力时怒气涨得快（爪子来得勤），一过 65 就放慢，让玩家看清它抬爪 */
@@ -9189,11 +9216,20 @@ function cfbLoop(now){
                 ? '⚠ 它怒了！打断没用，按空格闪避'
                 : '⚠ 它抬爪了！打完词＝打断 / 空格闪避';
               wm.classList.remove('on'); wm.classList.add('hold'); }
-      cfbLabel(locked ? '爪子抓过来了！按 空格 闪避' : '抬爪了：打完词打断，或按空格闪避');
+      cfbLabel(locked ? '打不断了！快按 空格 闪避' : '它抬爪了！');
+      cfbSay(locked ? '这次你躲不掉！' : '受死吧！');
       const au=cfbEl('bAura'); if(au){ au.classList.remove('charging'); void au.offsetWidth; au.classList.add('charging'); }
       try{ sfx.charge(); }catch(e){}
     }
-    if(CFB.rage < 60){ CFB.warned = false; CFB.dodged = false; }
+    if(CFB.rage < 60){
+      if(CFB.warned){
+        const wm=cfbEl('bWarn'); if(wm) wm.classList.remove('hold','on');
+        const au=cfbEl('bAura'); if(au) au.classList.remove('charging');
+        cfbClaw('');
+        cfbLabel('打对拼音 → 天雷劈暴君！它抬爪时：打完词＝打断 / 空格＝闪避');
+      }
+      CFB.warned = false; CFB.dodged = false;
+    }
   }
   if(now - CFB.emberAt > 300){ CFB.emberAt = now; cfbEmber(); }
   /* 血量过半 → 狂暴 */
@@ -9201,6 +9237,7 @@ function cfbLoop(now){
   /* 呼吸动画会让包围盒轻微变化，隔几帧重对准星 */
   if((CFB.frame = (CFB.frame+1) % 8) === 0) cfbAim();
   if(CFB.frame % 2 === 0) cfbOrb();
+  bfxFrame(dt);
 }
 
 /* 飘扬的火星（氛围） */
@@ -9240,108 +9277,117 @@ function cfbMuzzlePoint(st, gun){
 }
 
 /* ============ 开一枪：后坐力 + 火光 + 弹道 + 弹壳 ============ */
-function cfbShotFx(hit){
-  const st=cfbEl('bStage'), gun=cfbEl('bGun');
-  if(!st||!gun) return;
-  /* 枪口位置：用变换矩阵把"枪图片上的枪口点"换算到舞台坐标，
-     这样枪不管怎么旋转/缩放，火光都稳稳落在枪管口上 */
-  const mp = cfbMuzzlePoint(st, gun);
-  const mx = mp.x, my = mp.y;
-  cfbAim();
-  const ax = (CFB.aim.x||200) + (Math.random()-.5)*26;
-  const ay = (CFB.aim.y||140) + (Math.random()-.5)*30;
+/* ============ 第4关 天雷特效（Canvas） ============ */
+const BFX = { cv:null, ctx:null, W:0, H:0, bolts:[], flash:0 };
 
-  /* —— 枪口火光 + 硝烟 —— */
-  const mz=cfbEl('bMuzzle');
-  if(mz){ mz.style.left=mx+'px'; mz.style.top=my+'px';
-          mz.classList.remove('on'); void mz.offsetWidth; mz.classList.add('on'); }
-  const sm=cfbEl('bSmoke');
-  if(sm){ sm.style.left=mx+'px'; sm.style.top=my+'px';
-          sm.classList.remove('on'); void sm.offsetWidth; sm.classList.add('on'); }
-  gun.classList.add('kick');
-  setTimeout(()=>gun.classList.remove('kick'), 95);
-  const cr=cfbEl('bCross');
-  if(cr){ cr.classList.add('fire'); setTimeout(()=>cr.classList.remove('fire'),95); }
-
-  /* —— 弹道：一条亮线从枪口拉到准星 —— */
-  const dx=ax-mx, dy=ay-my, len=Math.hypot(dx,dy);
-  const ang=Math.atan2(dy,dx);
-  const tr=cfbEl('bTracer');
-  if(tr){
-    tr.style.left=mx+'px'; tr.style.top=my+'px'; tr.style.width=len+'px';
-    tr.style.setProperty('--ang', ang+'rad');
-    tr.classList.remove('on'); void tr.offsetWidth; tr.classList.add('on');
+function bfxEnsure(){
+  const st=cfbEl('bStage'); if(!st) return null;
+  if(!BFX.cv){
+    const c=document.createElement('canvas'); c.id='bFxCanvas';
+    st.appendChild(c); BFX.cv=c; BFX.ctx=c.getContext('2d');
   }
-  /* —— 子弹头：0.07 秒沿着这条弹道飞过去 —— */
-  const bl=cfbEl('bBullet');
-  if(bl){
-    bl.style.left=mx+'px'; bl.style.top=my+'px'; bl.style.opacity='1';
-    try{
-      const a=bl.animate([
-        {transform:'translate(0,0) scale(.55)', opacity:1},
-        {transform:'translate('+(dx*0.7)+'px,'+(dy*0.7)+'px) scale(1)', opacity:1, offset:.72},
-        {transform:'translate('+dx+'px,'+dy+'px) scale(1.25)', opacity:0}
-      ], {duration:105, easing:'cubic-bezier(.2,.9,.3,1)'});
-      a.onfinish=()=>{ bl.style.opacity='0'; };
-    }catch(e){}
+  const r=st.getBoundingClientRect();
+  const dpr=Math.min(2, window.devicePixelRatio||1);
+  const w=Math.max(1, Math.round(r.width)), h=Math.max(1, Math.round(r.height));
+  if(BFX.W!==w || BFX.H!==h){
+    BFX.W=w; BFX.H=h;
+    BFX.cv.width=Math.round(w*dpr); BFX.cv.height=Math.round(h*dpr);
+    BFX.cv.style.width=w+'px'; BFX.cv.style.height=h+'px';
+    BFX.ctx.setTransform(dpr,0,0,dpr,0,0);
   }
-  /* —— 弹壳 —— */
-  try{
-    const sh=document.createElement('div');
-    sh.className='zShell';
-    sh.style.left=(mx+18)+'px'; sh.style.top=(my-6)+'px';
-    sh.style.zIndex='9';
-    st.appendChild(sh);
-    sh.animate([{transform:'translate(0,0) rotate(0)',opacity:1},
-                {transform:'translate('+(20+Math.random()*26)+'px,'+(-22-Math.random()*16)+'px) rotate(520deg)',opacity:0}],
-               {duration:560,easing:'ease-out'}).onfinish=()=>sh.remove();
-  }catch(e){}
-  if(hit) setTimeout(()=>cfbImpact(ax, ay), 70);
+  return BFX;
 }
 
-/* ============ 命中：火星 + 弹孔 + 命中标记 + 伤害数字 ============ */
-function cfbImpact(x, y, dmg, crit){
-  const st=cfbEl('bStage');
-  if(!st) return;
-  const sp=cfbEl('bSpark');
-  if(sp){ sp.style.left=x+'px'; sp.style.top=y+'px';
-          sp.classList.remove('on'); void sp.offsetWidth; sp.classList.add('on'); }
-  const hm=cfbEl('bHitMark');
-  if(hm){ hm.style.left=x+'px'; hm.style.top=y+'px';
-          hm.classList.remove('on'); void hm.offsetWidth; hm.classList.add('on'); }
-  /* 弹孔（落在 BOSS 身上，跟着呼吸一起动） */
-  try{
-    const wd=cfbEl('bWound'), bw=cfbEl('bBossWrap');
-    if(wd && bw){
-      const wr=bw.getBoundingClientRect(), sr=st.getBoundingClientRect();
-      const px=(x-(wr.left-sr.left))/wr.width*100;
-      const py=(y-(wr.top-sr.top))/wr.height*100;
-      if(px>4 && px<96 && py>4 && py<96){
-        const hole=document.createElement('div');
-        hole.className='bHole';
-        hole.style.left=px+'%'; hole.style.top=py+'%';
-        wd.appendChild(hole);
-        while(wd.children.length>10) wd.firstChild.remove();
-      }
-    }
-  }catch(e){}
-  /* 火星 + 血花粒子（绝对视口坐标） */
+function bfxBolt(x0,y0,x1,y1,opt){
+  opt=opt||{};
+  const f=bfxEnsure(); if(!f) return;
+  const segs=opt.segs||8;
+  const pts=[{x:x0,y:y0}];
+  const dx=x1-x0, dy=y1-y0;
+  const nx=-dy, ny=dx, nl=Math.hypot(nx,ny)||1;
+  for(let i=1;i<segs;i++){
+    const t=i/segs;
+    const amp=(opt.amp||30)*Math.sin(Math.PI*t);
+    const off=(Math.random()-.5)*2*amp;
+    pts.push({x:x0+dx*t+nx/nl*off, y:y0+dy*t+ny/nl*off});
+  }
+  pts.push({x:x1,y:y1});
+  f.bolts.push({pts, t:0, life:opt.life||200, w:opt.w||3.2});
+}
+
+function bfxFrame(dt){
+  const f=BFX; if(!f.ctx) return;
+  const c=f.ctx;
+  c.clearRect(0,0,f.W,f.H);
+  for(let i=f.bolts.length-1;i>=0;i--){
+    const b=f.bolts[i]; b.t+=dt;
+    const k=1-b.t/b.life;
+    if(k<=0){ f.bolts.splice(i,1); continue; }
+    c.save();
+    c.globalAlpha=Math.max(0,Math.min(1,k));
+    c.lineJoin='round'; c.lineCap='round';
+    c.shadowColor='#7fc8ff'; c.shadowBlur=20;
+    c.strokeStyle='#d8f1ff'; c.lineWidth=b.w;
+    c.beginPath();
+    for(let j=0;j<b.pts.length;j++){ const p=b.pts[j]; j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y); }
+    c.stroke();
+    c.shadowBlur=0; c.strokeStyle='#ffffff'; c.lineWidth=Math.max(1, b.w*0.42); c.stroke();
+    c.restore();
+  }
+  if(f.flash>0){
+    c.save();
+    c.globalAlpha=Math.min(.45, f.flash*.45);
+    c.fillStyle='#bfe4ff';
+    c.fillRect(0,0,f.W,f.H);
+    c.restore();
+    f.flash=Math.max(0, f.flash - dt/260);
+  }
+}
+
+function bfxClear(){
+  if(BFX.ctx) BFX.ctx.clearRect(0,0,BFX.W,BFX.H);
+  BFX.bolts.length=0; BFX.flash=0;
+}
+
+/* ============ 敲对一个字母 → 天雷劈暴君 ============ */
+function cfbShotFx(hit, big){
+  const st=cfbEl('bStage'); if(!st) return;
+  cfbAim();
+  const ax=(CFB.aim.x||200)+(Math.random()-.5)*24;
+  const ay=(CFB.aim.y||140)+(Math.random()-.5)*18;
+  const topX=ax+(Math.random()-.5)*220;
+  bfxBolt(topX,-14,ax,ay,{segs:big?11:8, amp:big?46:30, w:big?5:3.4, life:big?260:200});
+  if(big){
+    bfxBolt(topX+(Math.random()-.5)*160,-14,ax+(Math.random()-.5)*30,ay+6,
+      {segs:8, amp:36, w:2.4, life:240});
+  }
+  BFX.flash=Math.max(BFX.flash, big?.9:.5);
   try{
     const sr=st.getBoundingClientRect();
-    FX.burst(sr.left+x, sr.top+y, 14,
-      { speed:280, speed2:60, arc:Math.PI*2, g:620, drag:.9, life:.42, size:3,
-        colors:['#FFF6C0','#FFC24A','#FF6A2E','#FFFFFF'] });
-    FX.burst(sr.left+x, sr.top+y, 8,
-      { speed:180, speed2:40, arc:Math.PI*2, g:700, drag:.92, life:.5, size:3.4,
-        colors:['#8B1A0A','#C0281A','#5A0E06'] });
+    FX.burst(sr.left+ax, sr.top+ay, big?26:12,
+      {speed:big?380:260, speed2:60, arc:Math.PI*2, g:520, drag:.9, life:.45, size:big?4:3,
+       colors:['#FFFFFF','#BFE6FF','#7FC8FF','#FFE36A']});
   }catch(e){}
-  /* 伤害数字 */
+  if(st){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+          setTimeout(()=>st.classList.remove('shake'), big?420:300); }
+  if(hit) setTimeout(()=>cfbImpact(ax,ay), 60);
+}
+
+/* ============ 命中：雷击火花 + 伤害数字 ============ */
+function cfbImpact(x, y, dmg, crit){
+  const st=cfbEl('bStage'); if(!st) return;
+  try{
+    const sr=st.getBoundingClientRect();
+    FX.burst(sr.left+x, sr.top+y, crit?20:10,
+      { speed:crit?340:240, speed2:50, arc:Math.PI*2, g:560, drag:.9, life:.42, size:crit?4:3,
+        colors:['#FFFFFF','#CFEFFF','#7FC8FF','#FFE36A'] });
+  }catch(e){}
   if(dmg){
     const d=document.createElement('div');
-    d.className = 'bDmg' + (crit?' crit':'');
-    d.textContent = '-' + Math.round(dmg);
-    d.style.left = Math.max(24, x+26)+'px';
-    d.style.top  = Math.max(60, y-26)+'px';
+    d.className='bDmg'+(crit?' crit':'');
+    d.textContent='-'+Math.round(dmg);
+    d.style.left=Math.max(24,x+26)+'px';
+    d.style.top=Math.max(60,y-26)+'px';
     st.appendChild(d);
     setTimeout(()=>d.remove(), 820);
   }
@@ -9362,51 +9408,27 @@ function cfbLetterHit(){
   if(!CFB.on) return;
   CFB.shots++;
   CFB.hits++;
-  /* 连击 + 暴击：连击越高伤害加成越高 */
   CFB.combo++;
   if(CFB.combo>CFB.maxCombo) CFB.maxCombo=CFB.combo;
-  cfbComboRefresh();
   const comboBonus = Math.min(1.6, 1 + CFB.combo*0.05);
   const critLevel = (CFB.combo % 5 === 0 && CFB.combo >= 5) ? Math.min(3, Math.floor(CFB.combo/5)) : 0;
-  /* 硬直期伤害加成：压制成功就该猛打 */
   const dmg = Math.round(CFB.perLetter * (CFB.stun>0 ? 1.35 : 1) * comboBonus * (critLevel ? 2 : 1));
-  CFB.hp = Math.max(1, CFB.hp - dmg);   /* 留 1 点，由整词暴击补刀 */
-  /* 平时子弹能压怒气；一旦它开始憋大招（怒气≥65）就不吃了 —— 只能打完这个词打断 */
+  CFB.hp = Math.max(1, CFB.hp - dmg);
   if(CFB.stun <= 0 && CFB.rage < 65){
     CFB.rage = Math.max(0, CFB.rage - 3.4);
   }
   cfbRefresh();
-  cfbShotFx(true);
-  /* 暴击：穿甲暗角 + 横幅 + 血溅 */
-  if(critLevel){
-    const vg=cfbEl('bCritVig');
-    vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
-    const cb=cfbEl('bCritBanner');
-    cb.textContent = critLevel>=2 ? '重 穿 甲 ！' : '穿 甲 ！';
-    cb.classList.remove('on'); void cb.offsetWidth; cb.classList.add('on');
-    const st=cfbEl('bStage');
-    st.classList.remove('critical'); void st.offsetWidth; st.classList.add('critical');
-    setTimeout(()=>st.classList.remove('critical'), 700);
-    try{ sfx.ult(); }catch(e){ try{ sfx.shoot(); }catch(e2){} }
-    try{
-      const br=cfbEl('bBoss').getBoundingClientRect(), sr=st.getBoundingClientRect();
-      const bx=br.left-sr.left+br.width/2, by=br.top-sr.top+br.height*.4;
-      const bl=cfbEl('bBlood');
-      if(bl){ for(let i=0;i<14;i++){
-        const b=document.createElement('i');
-        b.style.left=(bx+Math.random()*40-20)+'px';
-        b.style.top=(by+Math.random()*40-20)+'px';
-        b.style.setProperty('--dx', ((Math.random()-.5)*140)+'px');
-        b.style.setProperty('--dy', ((Math.random()-.5)*140)+'px');
-        bl.appendChild(b); setTimeout(()=>b.remove(), 720);
-      } }
-      FX.ring(sr.left+bx, sr.top+by, {r0:14,r1:180,life:.6,color:'rgba(255,120,40,.9)',width:6});
-    }catch(e){}
-  }
-  /* BOSS 轻微后仰 */
+  cfbShotFx(true, critLevel>0);
   const bw=cfbEl('bBossWrap');
   if(bw){ bw.classList.remove('hit'); void bw.offsetWidth; bw.classList.add('hit'); }
-  try{ sfx.shoot(); }catch(e){}
+  if(critLevel){
+    const bn=cfbEl('bBanner');
+    if(bn){ bn.textContent = critLevel>=2 ? '天 雷 暴 击' : '暴 击';
+            bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
+    try{ sfx.ult(); }catch(e){}
+  } else {
+    try{ sfx.zap(); }catch(e){}
+  }
   try{ bumpCombo(true); }catch(e){}
 }
 
@@ -9437,7 +9459,8 @@ function cfbInterrupt(){
   if(tg){ tg.classList.remove('on'); void tg.offsetWidth; tg.classList.add('on'); }
   const bn=cfbEl('bBanner');
   if(bn){ bn.textContent='打 断'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
-  cfbLabel('打断成功！它硬直了，趁现在猛打（伤害 ×1.35）');
+  cfbLabel('硬直 1.3 秒！猛打（伤害 ×1.35）');
+  cfbSay('呃啊——');
   const wm=cfbEl('bWarn');
   if(wm){ wm.textContent='✔ 打断成功'; wm.classList.remove('hold','on'); void wm.offsetWidth; wm.classList.add('on'); }
   try{ sfx.metalBoom(); }catch(e){}
@@ -9478,7 +9501,7 @@ function bossTakeHit(){
     cfbInterrupt();                 /* 它正挠人：打完这个词立刻打断 */
   } else if(CFB.rage >= 65 && CFB.stun<=0){
     if(performance.now() < CFB.noBreakUntil){
-      cfbLabel('打断没用！快按 空格 闪避');
+      cfbLabel('打不断！快按 空格 闪避');
       const wm=cfbEl('bWarn');
       if(wm){ wm.textContent='⚠ 打不断！按空格闪避'; wm.classList.remove('hold','on');
               void wm.offsetWidth; wm.classList.add('on'); }
@@ -9553,7 +9576,7 @@ function cfbStrike(){
   CFB.pressing = Math.min(4, CFB.pressing+1);
   const bw=cfbEl('bBossWrap'), stg=cfbEl('bStage'), vg=cfbEl('bVignette'), cw=cfbEl('bClaw');
   const au=cfbEl('bAura'), wm=cfbEl('bWarn'), orb=cfbEl('bOrb');
-  cfbLabel('巨爪伸到脸上了！连挠 3 下，打完词或空格打断');
+  cfbLabel('它挠过来了！');
   if(bw) bw.classList.remove('chargeup');
   if(au){ au.classList.remove('charging'); void au.offsetWidth; au.classList.add('charging'); }
   if(wm){ wm.textContent = CFB.enraged ? '⚠ 狂暴连爪！' : '⚠ 暴君三连爪！';
@@ -9641,7 +9664,8 @@ function cfbDodge(){
   if(tg){ tg.classList.remove('on'); void tg.offsetWidth; tg.classList.add('on'); }
   const bn=cfbEl('bBanner');
   if(bn){ bn.textContent='闪 避'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
-  cfbLabel('漂亮！它扑空了，硬直 0.8 秒，快打它！');
+  cfbLabel('它扑空了！硬直 0.8 秒');
+  cfbSay('可恶！');
   try{ sfx.whizz(); }catch(e){}
   try{
     const sr=st.getBoundingClientRect();
@@ -9659,7 +9683,8 @@ function cfbEnrage(){
   const st=cfbEl('bStage'), bw=cfbEl('bBossWrap');
   if(st) st.classList.add('enraged');
   if(bw) bw.classList.add('enrage');
-  cfbLabel('⚠ 狂暴：怒气涨得更快，扑得更狠！压住它！');
+  cfbLabel('狂暴！怒气涨得更快');
+  cfbSay('我要撕碎你！');
   const bn=cfbEl('bBanner');
   if(bn){ bn.textContent='狂 暴'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
   const wm=cfbEl('bWarn');
@@ -9674,6 +9699,7 @@ function cfbWin(){
   CFB.flying = false;
   PY.alive = false;          /* 冻住输入，防止 pyLoadWord 抢在动画前二次结算 */
   if(CFB.raf){ cancelAnimationFrame(CFB.raf); CFB.raf=0; }
+  bfxClear();
   const bw=cfbEl('bBossWrap');
   if(bw){ bw.classList.remove('hit','enrage','chargeup','stun'); bw.classList.add('dead'); }
   const orbW=cfbEl('bOrb'); if(orbW){ orbW.classList.remove('charging','fly'); orbW.style.opacity='0'; }
@@ -9700,6 +9726,7 @@ function cfbLose(){
   CFB.on = false;
   CFB.flying = false;
   PY.alive = false;
+  bfxClear();
   if(CFB.raf){ cancelAnimationFrame(CFB.raf); CFB.raf=0; }
   const orbL=cfbEl('bOrb'); if(orbL){ orbL.classList.remove('charging','fly'); orbL.style.opacity='0'; }
   cfbStopScratch(); cfbClaw('');
@@ -9718,7 +9745,7 @@ function cfbLose(){
       </p>
       <div class="row"><div>已打掉暴君 ${Math.round(100-CFB.hp/CFB.hpMax*100)}% 的血　·　成功压制 ${CFB.interrupts||0} 次</div></div>
       <div class="btns">
-        <button class="btn" onclick="closeModal();startLevel(4)">再打一次 🔫</button>
+        <button class="btn" onclick="closeModal();startLevel(4)">再打一次 ⚡</button>
         <button class="btn ghost" onclick="nextLevel()">下一关 →</button>
         <button class="btn ghost" onclick="backHome()">回首页</button>
       </div>
@@ -10042,7 +10069,7 @@ function pyPress(raw){
     if(G.lvl && G.lvl.mode === 'cfboss' && CFB.on && CFB.stun<=0){
       CFB.rage = Math.min(99, CFB.rage + 6);
       cfbRagePaint();
-      cfbLabel('打偏了！它怒气又涨了一截');
+      cfbLabel('打偏了！怒气上涨');
     }
     pyStatus();
     return;
