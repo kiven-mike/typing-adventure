@@ -4254,7 +4254,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-16 14:58 本地</div>
+  padding:2px 8px;border-radius:8px">v12-16 15:05 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -7522,12 +7522,19 @@ function missionHide(){
 function missionForLevel(lv){
   const MISSION = {
     type   : ['🔑', '按屏幕上的提示，一次敲对 <b>一个字母</b>', ''],
+    zombie : ['🔫', '按对幽灵身上的字母开枪，<b>击倒所有</b>生化幽灵', ''],
     tank   : ['🛡️', '按对坦克上的字母，把这一波的坦克<b>全部击毁</b>', ''],
     swim   : ['🌊', '按对字母，叶罗丽就往前游一格，<b>游到终点</b>就赢', ''],
+    cfboss : ['☣️', '打对拼音召唤天雷，把<b>暴君血条</b>打空', ''],
+    kart   : ['🏎️', '按对字母漂移前进，<b>打完全部句子</b>冲过终点', ''],
     balloon: ['🎈', '按对气球上的字母戳爆它，<b>别让气球飞走</b>', ''],
+    legend : ['⚔️', '连对三刀蓄满能量，放出<b>三连击</b>劈下沙巴克', ''],
     mole   : ['🔨', '地鼠一探头就按它的字母，<b>敲中足够多</b>就过关', ''],
     pyword : ['🈶', '看到汉字，把它的<b>拼音</b>一个字母一个字母打出来', ''],
-    pysent : ['✍️', '把整句<b>拼音</b>敲完，敲错只重敲这一个字', '']
+    pysent : ['✍️', '把整句<b>拼音</b>敲完，敲错只重敲这一个字', ''],
+    beat   : ['🥁', '等字母落到判定圈，在圈里<b>敲对</b>攒满鼓点', ''],
+    climb  : ['🧗', '按对岩壁上的字母往上爬，<b>冲顶</b>别掉进岩浆', ''],
+    build  : ['🏙️', '打对词就盖一栋楼，把<b>城市建满</b>就毕业', '']
   };
   const m = MISSION[lv.mode] || MISSION.type;
   missionSet(m[0], m[1], '');
@@ -8145,6 +8152,7 @@ function beatPress(k){
     /* 连击加成：分数 = 基础 ×(1+连击/10) */
     BEAT.score += Math.round((judge==='PERFECT'?100:(judge==='GREAT'?60:30))*(1+BEAT.combo/10));
     BEAT.combo++; BEAT.idx++;
+    missionProg('鼓点 '+BEAT.idx+' / '+BEAT.need);
     if(BEAT.combo>BEAT.maxCombo) BEAT.maxCombo=BEAT.combo;
     beatComboRefresh();
     gem.el.className='btGem hit';
@@ -8486,6 +8494,7 @@ function buildChoose(type){
   BUILD.material-=conf.cost;
   BUILD.idx++;
   BUILD.types.push(type);
+  missionProg('已建 '+BUILD.idx+' / 8 栋');
   BUILD.wealth+=conf.gain;
   BUILD.offer=null;
   clearTimeout(BUILD.offerTimer);
@@ -8978,6 +8987,7 @@ function kartSentenceDone(){
   if(!KART.on) return;
   KART.done++;
   KART.me = Math.min(100, 100*KART.done/KART.total);
+  missionProg('第 '+KART.done+' / '+KART.total+' 句');
   KART.boostUntil = performance.now() + 900;
   kartRefresh();
   const me=kEl('kMe'), st=kEl('kStage'), bn=kEl('kBanner');
@@ -9500,6 +9510,7 @@ function bossTakeHit(){
     cfbImpact((CFB.aim.x||200)+18, (CFB.aim.y||140)-8, CFB.wordCrit, true);
   }, 40);
   CFB.words = (CFB.words||0) + 1;
+  missionProg('已打 '+CFB.words+' 词 · 暴君血量 '+Math.max(0,Math.ceil(CFB.hp/CFB.hpMax*100))+'%');
   if(CFB.words % 3 === 0){
     const bn=cfbEl('bBanner');
     if(bn){ bn.textContent='暴 击'; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
@@ -11845,6 +11856,7 @@ function balloonPop(raw){
   K.hits++;
   K.got++;
   K.needKill--;
+  missionProg('已戳爆 '+K.got+' / '+(K.need*K.height)+' · 第 '+K.gotLevel()+' / '+K.height+' 层');
   /* 暴击：暗角 + 横幅 + 彩纸雨 */
   if(critLevel){
     const vg=document.getElementById('skyCritVig');
