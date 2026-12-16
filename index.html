@@ -4254,7 +4254,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-16 14:50 本地</div>
+  padding:2px 8px;border-radius:8px">v12-16 14:58 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -12495,6 +12495,8 @@ function levelDone(){
   /* 通关音乐统一交给舞台播一次，这里不再预播，避免和盖章叠音 */
 
   const showResult = ()=>{
+    /* 是否还有下一关：只按关卡顺序判断，不看"是否全部拿过星" */
+    const hasNext = LEVELS.some(l=>l.id===G.lvl.id+1);
     const FY = MODE_FAIRY[G.lvl.mode] || MODE_FAIRY.type;
     /* 星星逐颗弹出，每颗配一个上行音；没拿到的星显示成空心 */
     const sMax = G.lvl.stars;
@@ -12530,7 +12532,7 @@ function levelDone(){
     ${gained>0?`<div style="color:#3FBF7F;font-weight:700;font-size:15px">新获得 ${gained} 颗星星！</div>`:`<div style="color:var(--ink-soft);font-size:14px">这关的星星已经拿满啦，继续保持 💪</div>`}
     ${newTags.length?`<div class="newbadge">🏅 得到新贴纸：${newTags.map(t=>STICKERS.find(x=>x.id===t).nm).join('、')}</div>`:''}
     <div class="btns">
-      <button class="btn" onclick="nextLevel()">${all?'再玩一次':'下一关 →'}</button>
+      <button class="btn" onclick="nextLevel()">${hasNext?'下一关 →':'再玩一次'}</button>
       <button class="btn ghost" onclick="backHome()">回首页</button>
     </div>
   `);
