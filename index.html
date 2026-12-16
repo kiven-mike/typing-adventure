@@ -4254,7 +4254,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-16 14:05 本地</div>
+  padding:2px 8px;border-radius:8px">v12-16 14:30 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -16839,6 +16839,442 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 
   function boot(){if(build()){last=performance.now();if(!raf)raf=requestAnimationFrame(frame);}}
   if(document.readyState==='complete')boot();else window.addEventListener('load',boot);
+})();
+
+</script>
+
+<style id="b4EngineCss">
+#b4Canvas{position:absolute;inset:0;z-index:2;pointer-events:none;display:block;border-radius:16px}
+#bStage .bScene,#bStage .bDepth,#bStage .bFog,#bStage .bEmbers,
+#bStage .bBossShadow,#bStage .bBossWrap,#bStage .bgHand,
+#bFxCanvas{visibility:hidden !important}
+</style>
+<script>
+/* ===== 第4关 · Canvas 实时战斗引擎（生化暴君） =====
+   整关画面由 Canvas 实时绘制：场景 / 暴君骨架动画 / 天雷 / 粒子 / 伤害数字
+   保留原 CFB 逻辑（怒气、扑击、闪避、打断、胜负），只替换视觉层 */
+(function(){
+  if(window.__b4Booted) return; window.__b4Booted = true;
+
+  const stageEl = () => document.getElementById('bStage');
+  let cv=null, ctx=null, W=0, H=0, DPR=1, raf=0, last=0;
+
+  const S = {
+    t:0, shake:0, flash:0,
+    bolts:[], parts:[], rings:[], nums:[], embers:[],
+    hitFlash:0, recoil:0, dead:0,
+    skyNext:2.5, skyFlash:0
+  };
+  window.__B4 = S;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+  function resize(){
+    const s=stageEl(); if(!s||!cv) return;
+    const r=s.getBoundingClientRect();
+    DPR=Math.min(2, window.devicePixelRatio||1);
+    W=Math.max(320, Math.round(r.width));
+    H=Math.max(200, Math.round(r.height));
+    cv.width=W*DPR; cv.height=H*DPR;
+    cv.style.width=W+'px'; cv.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  function ensure(){
+    const s=stageEl(); if(!s) return false;
+    if(!cv){
+      cv=document.createElement('canvas');
+      cv.id='b4Canvas';
+      s.insertBefore(cv, s.firstChild);
+      ctx=cv.getContext('2d');
+      resize();
+      window.addEventListener('resize', resize);
+      // 初始化余烬
+      for(let i=0;i<26;i++) S.embers.push({x:Math.random(), y:Math.random(), s:rnd(.6,2.2), v:rnd(.02,.08), ph:Math.random()*6.28});
+    }
+    return true;
+  }
+
+  /* ================= 坐标 ================= */
+  function kscale(){ return H/392; }
+  function bossChest(){
+    const k=kscale();
+    return { x: W*0.74 - 4*k, y: H*0.90 - 152*k };
+  }
+
+  /* ================= 天雷 ================= */
+  function strokePts(pts){
+    ctx.beginPath();
+    for(let i=0;i<pts.length;i++){ const p=pts[i]; i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); }
+    ctx.stroke();
+  }
+  function spawnBolt(x0,y0,x1,y1,opt){
+    opt=opt||{};
+    const segs=opt.segs||10;
+    const pts=[{x:x0,y:y0}];
+    const dx=x1-x0, dy=y1-y0;
+    const nx=-dy, ny=dx, nl=Math.hypot(nx,ny)||1;
+    for(let i=1;i<segs;i++){
+      const tt=i/segs;
+      const amp=(opt.amp||34)*Math.sin(Math.PI*tt);
+      const off=(Math.random()*2-1)*amp;
+      pts.push({x:x0+dx*tt+nx/nl*off, y:y0+dy*tt+ny/nl*off});
+    }
+    pts.push({x:x1,y:y1});
+    // 分叉
+    const branches=[];
+    const nb=opt.branches==null?2:opt.branches;
+    for(let b=0;b<nb;b++){
+      const idx=1+Math.floor(Math.random()*(segs-2));
+      const p=pts[idx];
+      const ang=Math.atan2(dy,dx)+(Math.random()-.5)*1.8;
+      const len=(opt.amp||34)*(1.0+Math.random()*1.2);
+      const bp=[{x:p.x,y:p.y}];
+      let bx=p.x, by=p.y;
+      for(let j=0;j<4;j++){
+        bx+=Math.cos(ang)*len/4+rnd(-8,8);
+        by+=Math.sin(ang)*len/4+rnd(-8,8);
+        bp.push({x:bx,y:by});
+      }
+      branches.push(bp);
+    }
+    S.bolts.push({pts, branches, age:0, life:opt.life||0.28, w:opt.w||6});
+  }
+
+  function drawBolts(dt){
+    for(let i=S.bolts.length-1;i>=0;i--){
+      const b=S.bolts[i]; b.age+=dt;
+      const k=1-b.age/b.life;
+      if(k<=0){ S.bolts.splice(i,1); continue; }
+      const flick=0.55+0.45*Math.random();
+      ctx.save();
+      ctx.globalAlpha=clamp(k,0,1)*flick;
+      ctx.lineJoin='round'; ctx.lineCap='round';
+      // 外层光晕
+      ctx.shadowColor='#6cc9ff'; ctx.shadowBlur=26;
+      ctx.strokeStyle='rgba(110,200,255,.9)'; ctx.lineWidth=b.w*2.4;
+      strokePts(b.pts);
+      // 中层
+      ctx.shadowBlur=12;
+      ctx.strokeStyle='rgba(190,235,255,.95)'; ctx.lineWidth=b.w*1.1;
+      strokePts(b.pts);
+      // 白热核心
+      ctx.shadowBlur=6;
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=Math.max(1.4,b.w*0.42);
+      strokePts(b.pts);
+      // 分叉
+      ctx.lineWidth=Math.max(1,b.w*0.32);
+      ctx.strokeStyle='rgba(200,238,255,.9)';
+      for(const bp of b.branches) strokePts(bp);
+      ctx.restore();
+    }
+  }
+
+  /* ================= 场景 ================= */
+  function drawScene(t){
+    // 天空
+    let g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#04050a'); g.addColorStop(.5,'#0b0912'); g.addColorStop(1,'#1c0a07');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    // 暴君身后的暗红辉光
+    const mx=W*0.72, my=H*0.34;
+    let mg=ctx.createRadialGradient(mx,my,10,mx,my,H*0.62);
+    mg.addColorStop(0,'rgba(255,84,36,.20)');
+    mg.addColorStop(.5,'rgba(150,30,16,.10)');
+    mg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=mg; ctx.fillRect(0,0,W,H);
+
+    // 远处废墟剪影
+    const hy=H*0.64;
+    ctx.fillStyle='#0a0c14';
+    const seed=[.02,.07,.13,.19,.26,.34,.41,.49,.56,.64,.72,.80,.87,.94];
+    for(let i=0;i<seed.length;i++){
+      const bw=W*0.055*(0.6+((i*37)%10)/10);
+      const bh=H*0.10*(0.5+((i*53)%10)/10) + H*0.05;
+      ctx.fillRect(seed[i]*W, hy-bh, bw, bh+2);
+    }
+    // 地平线雾带
+    let fg=ctx.createLinearGradient(0,hy-H*0.06,0,hy+H*0.05);
+    fg.addColorStop(0,'rgba(255,70,30,0)');
+    fg.addColorStop(.55,'rgba(255,70,30,.10)');
+    fg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=fg; ctx.fillRect(0,hy-H*0.06,W,H*0.11);
+
+    // 地面
+    let gg=ctx.createLinearGradient(0,hy,0,H);
+    gg.addColorStop(0,'#1a0c0a'); gg.addColorStop(.5,'#120806'); gg.addColorStop(1,'#070404');
+    ctx.fillStyle=gg; ctx.fillRect(0,hy,W,H-hy);
+    // 透视网格线
+    ctx.save();
+    ctx.strokeStyle='rgba(255,110,60,.10)'; ctx.lineWidth=1;
+    const vpx=W*0.5, vpy=hy;
+    for(let i=-7;i<=7;i++){
+      ctx.beginPath();
+      ctx.moveTo(vpx+i*W*0.035, hy);
+      ctx.lineTo(vpx+i*W*0.30, H);
+      ctx.stroke();
+    }
+    for(let i=1;i<=6;i++){
+      const yy=hy+(H-hy)*Math.pow(i/6,1.7);
+      ctx.beginPath(); ctx.moveTo(0,yy); ctx.lineTo(W,yy); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 漂浮余烬
+    ctx.save();
+    for(const e of S.embers){
+      e.y-=e.v*0.012;
+      if(e.y<-0.02){ e.y=1.02; e.x=Math.random(); }
+      const ex=e.x*W+Math.sin(t*1.6+e.ph)*10;
+      const ey=e.y*H;
+      const a=0.25+0.35*Math.sin(t*3+e.ph)*0.5+0.2;
+      ctx.globalAlpha=clamp(a,0,1);
+      ctx.fillStyle='#FF8A3A';
+      ctx.beginPath(); ctx.arc(ex,ey,e.s,0,6.283); ctx.fill();
+    }
+    ctx.restore();
+
+    // 远处天边闪电（氛围）
+    S.skyNext-=t*0+0.016;
+    if(S.skyNext<=0){ S.skyNext=rnd(3.5,7); S.skyFlash=0.6; }
+    if(S.skyFlash>0){
+      S.skyFlash-=0.016;
+      ctx.save();
+      ctx.globalAlpha=clamp(S.skyFlash,0,1)*0.5;
+      let sg=ctx.createLinearGradient(0,0,0,hy);
+      sg.addColorStop(0,'rgba(150,200,255,.55)'); sg.addColorStop(1,'rgba(150,200,255,0)');
+      ctx.fillStyle=sg; ctx.fillRect(0,0,W,hy);
+      ctx.restore();
+    }
+  }
+
+  /* ================= 暴君（Canvas 实时驱动原立绘） ================= */
+  const bossImg = new Image(); bossImg.src='assets/boss_cf.png';
+  let bossReady=false; bossImg.onload=()=>{ bossReady=true; makeTints(); };
+  const tintCache={};
+  function makeTints(){
+    if(!bossImg.naturalWidth) return;
+    ['#ffffff','#ff5a2a'].forEach(col=>{
+      const c=document.createElement('canvas');
+      c.width=bossImg.naturalWidth; c.height=bossImg.naturalHeight;
+      const x=c.getContext('2d');
+      x.drawImage(bossImg,0,0);
+      x.globalCompositeOperation='source-atop';
+      x.fillStyle=col; x.fillRect(0,0,c.width,c.height);
+      tintCache[col]=c;
+    });
+  }
+  function drawBoss(t){
+    if(typeof CFB==='undefined' || !bossReady) return;
+    const k=kscale();
+    const cx=W*0.74, baseY=H*0.955;
+
+    const stun   = CFB.stun>0;
+    const charge = (CFB.rage>=65 && CFB.stun<=0 && !CFB.flying);
+    const strike = !!CFB.scratching;
+    const enr    = !!CFB.enraged;
+    const dead   = S.dead;
+
+    const br=Math.sin(t*(enr?3.8:2.3));
+    const bh=H*0.68, bw=bh*bossImg.naturalWidth/bossImg.naturalHeight;
+
+    let sx=1, sy=1, rot=0, ox=0, oy=0, alpha=1;
+    // 呼吸
+    sy += br*0.018; sx -= br*0.010;
+    rot += br*0.012;
+    if(charge){
+      ox=-10; oy=6; sx*=1.035; sy*=1.0; rot-=0.035;
+      ox += Math.sin(t*40)*2.2;
+    }
+    if(strike){ ox=-78; oy=18; sx*=1.16; sy*=1.16; rot-=0.075; }
+    if(stun){ rot+=0.13; oy+=10; ox+=8; sx*=0.99; }
+    if(enr){ sx*=1.02; sy*=1.02; }
+    if(S.recoil>0){ ox+=S.recoil*20; }
+    if(dead>0){
+      rot += dead*1.05; oy += dead*26; alpha=clamp(1-dead*1.15,0,1);
+    }
+
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(k,k);
+
+    // 地面影子
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(0, -2, bw*0.34, 14, 0,0,6.283);
+    ctx.fillStyle='rgba(0,0,0,.62)'; ctx.fill();
+    ctx.restore();
+
+    // 怒气/狂暴 红晕
+    if(charge||enr){
+      const gr=ctx.createRadialGradient(ox, -bh*0.55, 10, ox, -bh*0.55, bh*0.72);
+      const a = enr?0.42:0.30;
+      gr.addColorStop(0,'rgba(255,70,20,'+a+')');
+      gr.addColorStop(1,'rgba(255,60,10,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(ox, -bh*0.55, bh*0.72, 0,6.283); ctx.fill();
+    }
+
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.translate(ox, oy);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    // 本体
+    ctx.drawImage(bossImg, -bw/2, -bh, bw, bh);
+    // 受击闪白
+    if(S.hitFlash>0 && tintCache['#ffffff']){
+      ctx.save();
+      ctx.globalAlpha=clamp(S.hitFlash,0,1)*0.85;
+      ctx.drawImage(tintCache['#ffffff'], -bw/2, -bh, bw, bh);
+      ctx.restore();
+    }
+    // 狂暴红染
+    if(enr && tintCache['#ff5a2a']){
+      ctx.save();
+      ctx.globalAlpha=0.22+0.08*Math.sin(t*4);
+      ctx.drawImage(tintCache['#ff5a2a'], -bw/2, -bh, bw, bh);
+      ctx.restore();
+    }
+    // 硬直：灰白褪色
+    if(stun){
+      ctx.save();
+      ctx.globalAlpha=0.35;
+      ctx.globalCompositeOperation='lighter';
+      ctx.drawImage(tintCache['#ffffff'], -bw/2, -bh, bw, bh);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 受击瞬间残影（拖尾）
+    if(strike){
+      ctx.save();
+      ctx.globalAlpha=0.22;
+      ctx.drawImage(bossImg, -bw/2-40, -bh+10, bw, bh);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  /* ================= 粒子 / 冲击环 / 伤害数字 ================= */
+  function drawFX(dt){
+    // 冲击环
+    for(let i=S.rings.length-1;i>=0;i--){
+      const r=S.rings[i]; r.age+=dt;
+      const k=r.age/r.life;
+      if(k>=1){ S.rings.splice(i,1); continue; }
+      const rr=r.r+(r.max-r.r)*k;
+      ctx.save();
+      ctx.globalAlpha=clamp(1-k,0,1)*0.8;
+      ctx.strokeStyle=r.color||'rgba(160,225,255,.9)';
+      ctx.lineWidth=r.w||4;
+      ctx.beginPath(); ctx.arc(r.x,r.y,rr,0,6.283); ctx.stroke();
+      ctx.restore();
+    }
+    // 粒子
+    for(let i=S.parts.length-1;i>=0;i--){
+      const p=S.parts[i]; p.age+=dt;
+      if(p.age>=p.life){ S.parts.splice(i,1); continue; }
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=520*dt;
+      const a=clamp(1-p.age/p.life,0,1);
+      ctx.save();
+      ctx.globalAlpha=a;
+      ctx.fillStyle=p.color||'#ffffff';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.size*a+0.6,0,6.283); ctx.fill();
+      ctx.restore();
+    }
+    // 伤害数字
+    for(let i=S.nums.length-1;i>=0;i--){
+      const n=S.nums[i]; n.age+=dt;
+      if(n.age>=n.life){ S.nums.splice(i,1); continue; }
+      const k=n.age/n.life;
+      const y=n.y-k*46;
+      ctx.save();
+      ctx.globalAlpha=clamp(1-k*1.1,0,1);
+      ctx.font='900 '+n.size+'px Consolas,monospace';
+      ctx.textAlign='center';
+      ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.7)';
+      ctx.strokeText(n.text, n.x, y);
+      ctx.fillStyle=n.color||'#fff';
+      ctx.fillText(n.text, n.x, y);
+      ctx.restore();
+    }
+  }
+
+  /* ================= 主循环 ================= */
+  function update(dt){
+    S.t+=dt;
+    if(S.shake>0) S.shake=Math.max(0,S.shake-dt*36);
+    if(S.flash>0) S.flash=Math.max(0,S.flash-dt*3.4);
+    if(S.hitFlash>0) S.hitFlash=Math.max(0,S.hitFlash-dt*5.5);
+    if(S.recoil>0) S.recoil=Math.max(0,S.recoil-dt*6.5);
+    if(typeof CFB!=='undefined' && CFB.hp<=0) S.dead=Math.min(1,S.dead+dt*1.6);
+  }
+
+  function render(dt){
+    if(!ctx) return;
+    ctx.save();
+    if(S.shake>0){
+      ctx.translate((Math.random()-.5)*S.shake, (Math.random()-.5)*S.shake);
+    }
+    drawScene(S.t);
+    drawBoss(S.t);
+    drawBolts(dt);
+    drawFX(dt);
+    ctx.restore();
+    // 全屏闪白
+    if(S.flash>0){
+      ctx.save();
+      ctx.globalAlpha=clamp(S.flash*0.45,0,1);
+      ctx.fillStyle='#d6ecff';
+      ctx.fillRect(0,0,W,H);
+      ctx.restore();
+    }
+  }
+
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const s=stageEl(); if(!s||!cv) return;
+    if(s.style.display==='none'){ last=ts; return; }
+    if(Math.abs(s.clientWidth-W)>1 || Math.abs(s.clientHeight-H)>1) resize();
+    const dt=Math.max(0, Math.min(.05,(ts-last)/1000||.016)); last=ts;
+    update(dt);
+    render(dt);
+  }
+
+  /* ================= 挂接原 CFB 的视觉入口 ================= */
+  window.cfbShotFx = function(hit, big){
+    const p=bossChest();
+    const topX=p.x+rnd(-70,70);
+    spawnBolt(topX, -12, p.x+rnd(-12,12), p.y+rnd(-10,10), {segs:big?12:9, amp:big?42:30, w:big?7:5, life:big?0.34:0.26, branches:big?3:2});
+    if(big) spawnBolt(topX+rnd(-90,90), -12, p.x+rnd(-20,20), p.y, {segs:8, amp:28, w:3.4, life:0.3, branches:1});
+    S.flash=Math.max(S.flash, big?1:.6);
+    S.hitFlash=1; S.recoil=1;
+    S.shake=Math.max(S.shake, big?10:6);
+    S.rings.push({x:p.x,y:p.y,r:6,max:big?150:92,life:.42,age:0});
+    const n=big?26:14;
+    for(let i=0;i<n;i++){
+      const a=Math.random()*6.283, sp=rnd(120,big?460:300);
+      S.parts.push({x:p.x,y:p.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:rnd(.22,.55),age:0,size:rnd(1.4,3.4),color:Math.random()<.5?'#FFFFFF':'#9fe0ff'});
+    }
+    // 屏幕震（复用原 shake 类，作用于整个 stage 包括 DOM HUD）
+    const s=stageEl();
+    if(s){ s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); setTimeout(()=>s.classList.remove('shake'), big?420:300); }
+  };
+
+  window.cfbImpact = function(x,y,dmg,crit){
+    if(!dmg) return;
+    const p=bossChest();
+    S.nums.push({x:p.x+rnd(-18,18), y:p.y-26, text:'-'+Math.round(dmg), age:0, life:.9, color:crit?'#FFE066':'#FFFFFF', size:crit?26:18});
+  };
+
+  function boot(){
+    if(!ensure()) return;
+    last=performance.now();
+    if(!raf) raf=requestAnimationFrame(frame);
+  }
+  if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
 })();
 
 </script>
