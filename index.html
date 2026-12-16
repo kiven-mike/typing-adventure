@@ -4220,7 +4220,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-16 12:50 本地</div>
+  padding:2px 8px;border-radius:8px">v12-16 13:00 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -14136,10 +14136,10 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
 
   function gunGeom(){
     const p = targetPos();
-    const pivot = { x: W*0.93, y: H*1.16 };
+    const pivot = { x: W*0.90, y: H*1.08 };
     const sway = Math.sin(GUN.t*1.6)*0.006 + Math.sin(GUN.t*0.7)*0.004;
     const ang = Math.atan2(p.y - pivot.y, p.x - pivot.x) + sway;
-    const L = W*0.30;
+    const L = W*0.36;
     const rec = GUN.rec;
     const mx = pivot.x + Math.cos(ang)*(L - rec);
     const my = pivot.y + Math.sin(ang)*(L - rec);
@@ -14438,93 +14438,147 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     });
     ctx.globalAlpha = 1;
 
-    /* ---- 加特林机枪：多管旋转 + 常驻冒火，枪口始终对准目标 ---- */
+    /* ---- 加特林机枪（M134 比例）：6管长枪束 + 细环箍 + 转轴鼓 + 机匣 + 弹箱弹链 + 常驻星芒火 ---- */
     (function(){
       const g = gunGeom();
       const k = GUN.flash;
       const h = GUN.heat;
-      const rec = GUN.rec;
-      // 以枪口为中心，朝目标方向展开枪身（从枪口往枪托方向画）
       ctx.save();
       ctx.translate(g.mx, g.my);
-      ctx.rotate(g.ang);          // 0 = 朝目标方向
+      ctx.rotate(g.ang);              // +x = 指向目标（枪口在原点，枪身往 -x 延伸）
 
-      const R = Math.max(13, W*0.020);   // 枪管组半径（小，不挡屏）
-      const len = W*0.20;                // 枪身长度
-      const back = -len;                 // 枪托在枪口反方向
+      const R   = Math.max(13, W*0.016);   // 枪管束半径
+      const BL  = W*0.105;                  // 枪管束长度（细长，像真加特林）
+      const BW  = W*0.085;                  // 机匣长度
+      const backX = -BL;
+      const boxX  = backX - BW;
 
-      // 枪身底座（后段机匣）
+      // ===== 弹箱（挂在机匣下方一侧）=====
       ctx.save();
-      ctx.fillStyle='#2A3038';
-      ctx.strokeStyle='#6A7886'; ctx.lineWidth=1.8;
-      ctx.beginPath(); ctx.roundRect(back-6, -R*1.25, len*0.62, R*2.5, 6); ctx.fill(); ctx.stroke();
-      // 散热片
-      ctx.strokeStyle='rgba(90,100,110,.7)'; ctx.lineWidth=1;
-      for(let i=0;i<5;i++){ const x=back+len*0.10+i*len*0.10;
-        ctx.beginPath(); ctx.moveTo(x,-R*1.05); ctx.lineTo(x,R*1.05); ctx.stroke(); }
-      // 提把
-      ctx.strokeStyle='#2A3038'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.moveTo(back+len*0.12,-R*1.25); ctx.lineTo(back+len*0.34,-R*1.9); ctx.stroke();
+      const abX = boxX + BW*0.15, abY = R*1.25;
+      ctx.fillStyle='#2E3238'; ctx.strokeStyle='#565E68'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.roundRect(abX, abY, BW*0.62, R*1.45, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='rgba(255,200,90,.25)';
+      ctx.fillRect(abX+2, abY+2, BW*0.62-4, 2);
       ctx.restore();
 
-      // 6 根旋转枪管：按 spin 角度在垂直方向投影排列
+      // ===== 弹链（从弹箱弯进机匣侧面）=====
+      ctx.save();
+      for(let i=0;i<6;i++){
+        const t=i/5;
+        const bx = abX + BW*0.55 - t*BW*0.42;
+        const by = abY + R*0.12 - t*R*0.22 + Math.sin(GUN.t*7+i)*1.2;
+        ctx.fillStyle = i%2 ? '#D8AE44' : '#F0C858';
+        ctx.strokeStyle = '#7A5E20'; ctx.lineWidth=.8;
+        ctx.beginPath(); ctx.roundRect(bx-3, by, 6, R*0.36, 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      // ===== 握把（机匣后下方）=====
+      ctx.save();
+      ctx.fillStyle='#1E2228'; ctx.strokeStyle='#4A525A'; ctx.lineWidth=1.4;
+      ctx.beginPath();
+      ctx.moveTo(boxX+BW*0.62, R*1.3);
+      ctx.lineTo(boxX+BW*0.82, R*1.3);
+      ctx.lineTo(boxX+BW*0.72, R*2.45);
+      ctx.lineTo(boxX+BW*0.52, R*2.45);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // ===== 机匣（深色金属箱体）=====
+      ctx.save();
+      const bg = ctx.createLinearGradient(0,-R*1.35,0,R*1.35);
+      bg.addColorStop(0,'#3E4650'); bg.addColorStop(.42,'#262C34'); bg.addColorStop(1,'#14181E');
+      ctx.fillStyle=bg; ctx.strokeStyle='#5A646E'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.roundRect(boxX, -R*1.32, BW, R*2.64, 4); ctx.fill(); ctx.stroke();
+      // 散热槽（斜向）
+      ctx.strokeStyle='rgba(8,10,14,.85)'; ctx.lineWidth=2.2;
+      for(let i=0;i<4;i++){ const x=boxX+BW*0.16+i*BW*0.20;
+        ctx.beginPath(); ctx.moveTo(x,-R*0.95); ctx.lineTo(x,R*0.25); ctx.stroke(); }
+      // 高光条
+      ctx.fillStyle='rgba(160,175,190,.30)';
+      ctx.fillRect(boxX+2, -R*1.18, BW-4, R*0.26);
+      ctx.restore();
+
+      // ===== 转轴鼓（枪管束根部，缩小）=====
+      ctx.save();
+      const dg = ctx.createRadialGradient(backX, 0, R*0.1, backX, 0, R*1.05);
+      dg.addColorStop(0,'#6A747E'); dg.addColorStop(.55,'#343C46'); dg.addColorStop(1,'#181C22');
+      ctx.fillStyle=dg;
+      ctx.beginPath(); ctx.arc(backX, 0, R*1.02, 0, 6.283); ctx.fill();
+      ctx.strokeStyle='#5A646E'; ctx.lineWidth=1.4; ctx.stroke();
+      // 鼓上螺栓
+      for(let i=0;i<6;i++){
+        const a=i*Math.PI/3 + GUN.spin*0.15;
+        ctx.fillStyle='#20262E';
+        ctx.beginPath(); ctx.arc(backX+Math.cos(a)*R*0.72, Math.sin(a)*R*0.72, R*0.10, 0, 6.283); ctx.fill();
+      }
+      ctx.restore();
+
+      // ===== 6 根旋转枪管（细长，投影 + 前后排序）=====
       const spin = GUN.spin;
+      const tubes=[];
       for(let i=0;i<6;i++){
         const a = spin + i*Math.PI/3;
-        const off = Math.sin(a)*R;         // 垂直偏移（旋转感）
-        const depth = Math.cos(a);         // 前后（-1..1）
-        const tubeLen = len*0.72;
-        const tx0 = back+len*0.34;
-        const y0 = off;
-        ctx.save();
-        // 枪管：深灰圆管
-        const tg = ctx.createLinearGradient(0, y0-R*0.35, 0, y0+R*0.35);
-        tg.addColorStop(0, depth>0?'#8A96A4':'#4A525A');
-        tg.addColorStop(.45, depth>0?'#C8D4E0':'#6A747E');
-        tg.addColorStop(1, '#2A3036');
-        ctx.strokeStyle=tg; ctx.lineWidth=Math.max(5, R*0.62); ctx.lineCap='round';
-        ctx.beginPath(); ctx.moveTo(tx0, y0); ctx.lineTo(tx0+tubeLen, y0); ctx.stroke();
-        // 枪口（带红热/火光）
-        const hot = Math.max(0, Math.min(1, h + k));
-        if(hot>0.05){
-          ctx.fillStyle='rgba(255,'+Math.round(120+hot*90)+','+Math.round(40+hot*30)+','+(0.5+hot*0.5)+')';
-          ctx.beginPath(); ctx.arc(tx0+tubeLen, y0, Math.max(2.2, R*0.26), 0, 6.283); ctx.fill();
-        }
-        ctx.restore();
+        tubes.push({ y: Math.sin(a)*R*0.62, depth: Math.cos(a) });
       }
+      tubes.sort((p,q)=>p.depth-q.depth);
+      const hot = Math.max(0, Math.min(1, h + k));
+      tubes.forEach(tb=>{
+        const y0 = tb.y;
+        const shade = 0.55 + 0.45*(tb.depth*0.5+0.5);
+        const col = (c)=> 'rgb('+Math.round(c*shade)+','+Math.round((c+8)*shade)+','+Math.round((c+16)*shade)+')';
+        const tg = ctx.createLinearGradient(0, y0-R*0.30, 0, y0+R*0.30);
+        tg.addColorStop(0, col(58)); tg.addColorStop(.42, col(128)); tg.addColorStop(1, col(36));
+        ctx.strokeStyle=tg; ctx.lineWidth=Math.max(4, R*0.46); ctx.lineCap='butt';
+        ctx.beginPath(); ctx.moveTo(backX, y0); ctx.lineTo(0, y0); ctx.stroke();
+        // 枪口环（红热）
+        ctx.fillStyle = hot>0.05
+          ? 'rgba(255,'+Math.round(140+hot*80)+','+Math.round(50+hot*30)+','+(0.55+hot*0.45)+')'
+          : '#2A3036';
+        ctx.beginPath(); ctx.arc(0, y0, Math.max(2.6, R*0.23), 0, 6.283); ctx.fill();
+      });
 
-      // 中心转轴
-      ctx.fillStyle='#2A3036'; ctx.beginPath(); ctx.arc(back+len*0.34, 0, R*0.42, 0, 6.283); ctx.fill();
-      ctx.fillStyle='#5A646E'; ctx.beginPath(); ctx.arc(back+len*0.34, 0, R*0.20, 0, 6.283); ctx.fill();
+      // ===== 环箍（细箍 2 个，只描边不填充，箍住枪管束）=====
+      [-0.34, -0.72].forEach(f=>{
+        const cx = f*BL;
+        ctx.save();
+        ctx.strokeStyle='#3E4650'; ctx.lineWidth=Math.max(3.5, R*0.30);
+        ctx.beginPath(); ctx.ellipse(cx, 0, R*0.24, R*0.96, 0, 0, 6.283); ctx.stroke();
+        ctx.strokeStyle='rgba(170,185,200,.45)'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.ellipse(cx-R*0.04, 0, R*0.20, R*0.90, 0, 0, 6.283); ctx.stroke();
+        ctx.restore();
+      });
 
-      // 常驻冒火：枪口火焰 + 火星 + 硝烟（即使没开枪也在冒）
-      const heatK = Math.max(0.65, Math.min(1, h*0.7 + k));
-      const fr = W*0.030*heatK;
-      // 火焰核心
-      const fg = ctx.createRadialGradient(len*0.02, 0, 0, len*0.02, 0, fr*2.6);
+      // ===== 枪口星芒火（常驻，朝 +x）=====
+      const heatK = Math.max(0.6, Math.min(1, h*0.7 + k));
+      const fr = W*0.020*heatK;
+      // 光晕
+      const fg = ctx.createRadialGradient(fr*0.2, 0, 0, fr*0.2, 0, fr*2.6);
       fg.addColorStop(0,'rgba(255,252,230,'+(0.95*heatK)+')');
-      fg.addColorStop(.35,'rgba(255,200,90,'+(0.8*heatK)+')');
+      fg.addColorStop(.30,'rgba(255,205,95,'+(0.80*heatK)+')');
       fg.addColorStop(1,'rgba(255,110,20,0)');
-      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(len*0.02, 0, fr*2.6, 0, 6.283); ctx.fill();
-      // 火焰舌（随机抖动）
-      ctx.fillStyle='rgba(255,230,160,'+(0.85*heatK)+')';
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(fr*0.2, 0, fr*2.6, 0, 6.283); ctx.fill();
+      // 星芒（随机尖角，像枪口焰）
+      ctx.save();
+      ctx.fillStyle='rgba(255,235,170,'+(0.88*heatK)+')';
       ctx.beginPath();
-      ctx.moveTo(-fr*0.8,0);
-      ctx.lineTo(fr*(2.2+Math.random()*0.8), -fr*0.7);
-      ctx.lineTo(fr*(3.4+Math.random()*1.0), 0);
-      ctx.lineTo(fr*(2.2+Math.random()*0.8), fr*0.7);
-      ctx.closePath(); ctx.fill();
-      // 火焰内芯（白热）
-      ctx.fillStyle='rgba(255,250,230,'+(0.8*heatK)+')';
-      ctx.beginPath();
-      ctx.moveTo(0,0);
-      ctx.lineTo(fr*(1.3+Math.random()*0.5), -fr*0.3);
-      ctx.lineTo(fr*(2.0+Math.random()*0.5), 0);
-      ctx.lineTo(fr*(1.3+Math.random()*0.5), fr*0.3);
+      const spikes=5;
+      for(let i=0;i<spikes*2;i++){
+        const ang=i*Math.PI/spikes;
+        const rad=(i%2===0)?fr*(1.5+Math.random()*0.7):fr*(0.5+Math.random()*0.2);
+        const px=fr*0.15+Math.cos(ang)*rad, py=Math.sin(ang)*rad*0.8;
+        i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+      }
       ctx.closePath(); ctx.fill();
       ctx.restore();
+      // 内芯
+      ctx.fillStyle='rgba(255,250,235,'+(0.85*heatK)+')';
+      ctx.beginPath(); ctx.ellipse(fr*0.25, 0, fr*0.85, fr*0.45, 0, 0, 6.283); ctx.fill();
 
-      // 常驻火星粒子（枪口朝目标方向喷）
+      ctx.restore();
+
+      // 常驻火星粒子
       if(Math.random() < 0.75 + h*0.25){
         const sp = 2.2 + Math.random()*2.5 + k*2;
         parts.push({x:g.mx, y:g.my,
