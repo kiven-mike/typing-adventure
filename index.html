@@ -4254,7 +4254,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-16 14:35 本地</div>
+  padding:2px 8px;border-radius:8px">v12-16 14:50 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -4336,6 +4336,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
     <div class="prompt">
       <!-- 第 9 关 · 魔法宝石：打字点亮 / 整词收集 / 连击爆发 -->
+      <!-- 第 9 关 · 魔法星域（Canvas 实时引擎舞台） -->
+      <div id="p9Stage">
+        <div class="p9Hud" id="p9Hud">✦ 魔法宝石 0 / 8</div>
+        <div class="p9Combo" id="p9Combo">✨ 连击 <b id="p9ComboN">0</b></div>
+      </div>
       <div class="pyMagic" id="pyMagic">
         <div class="pmStars" id="pmStars"></div>
         <div class="pmGem" id="pmGem"><i></i><b>✦</b></div>
@@ -6717,6 +6722,8 @@ function comboChipBreak(){
 const TRIPLE_TXT = ['三连击！','六连击！','九连击！','挡不住啦！','超厉害！','传奇连击！'];
 function triplePop(n){
   const idx = Math.min(TRIPLE_TXT.length-1, Math.max(0, n/3 - 1));
+  /* 只留最新一条，避免快速打字时叠成一团 */
+  document.querySelectorAll('.triplePop').forEach(e=>e.remove());
   const d = document.createElement('div');
   d.className = 'triplePop';
   d.innerHTML = '<b>🔥 ' + n + ' 连击</b><span>' + TRIPLE_TXT[idx] + '</span>';
@@ -6868,6 +6875,8 @@ function levelBanner(lv){
 /* 连击里程碑庆祝：全屏弹幕 + 星光 + Canvas 大爆发 */
 function comboCelebrate(n){
   const title = n >= 100 ? '魔法传奇！' : n >= 50 ? '仙子守护者！' : n >= 25 ? '闪耀之星！' : '漂亮！';
+  /* 只留最新一条，避免快速打字时叠成一团 */
+  document.querySelectorAll('.comboPop').forEach(e=>e.remove());
   const d = document.createElement('div');
   d.className = 'comboPop mini';
   d.innerHTML = '<b>🔥 ' + n + ' 连击</b><span>' + title + '</span>';
@@ -9759,14 +9768,29 @@ const PM = { on:false, total:0, done:0, combo:0, maxCombo:0 };
 function pmEl(id){ return document.getElementById(id); }
 function pmIsWord(){ return !!(G.lvl && G.lvl.mode==='pyword' && PM.on); }
 function pyMagicHide(){
+  p9Off();
   PM.on=false; PM.done=0; PM.combo=0; PM.maxCombo=0;
   const box=pmEl('pyMagic'); if(box) box.classList.remove('on');
   const bn=pmEl('pmBanner'); if(bn) bn.classList.remove('on');
   document.querySelectorAll('.pmConfetti').forEach(e=>e.remove());
 }
+function p9On(){
+  const st=document.getElementById('p9Stage'); if(!st) return false;
+  const pr=document.querySelector('.prompt'); if(pr) pr.classList.add('pmMode');
+  document.body.classList.add('pmPlaying');
+  st.classList.add('on');
+  if(typeof p9Reset==='function') p9Reset(Math.max(1,(PY.list||[]).length));
+  return true;
+}
+function p9Off(){
+  const st=document.getElementById('p9Stage'); if(st) st.classList.remove('on');
+  const pr=document.querySelector('.prompt'); if(pr) pr.classList.remove('pmMode');
+  document.body.classList.remove('pmPlaying');
+}
 function pyMagicStart(){
   PM.on=true; PM.done=0; PM.combo=0; PM.maxCombo=0; pmComboRefresh();
   PM.total=Math.max(1,(PY.list||[]).length);
+  p9On();
   const box=pmEl('pyMagic'); if(box) box.classList.add('on');
   const stars=pmEl('pmStars');
   if(stars){
@@ -9784,6 +9808,10 @@ function pyMagicLabel(){
 }
 function pyMagicLetter(){
   if(!pmIsWord()) return;
+  if(typeof p9Letter==='function'){
+    const frac = PY.chars.length ? (PY.pos/PY.chars.length) : 0;
+    p9Letter(frac);
+  }
   const gem=pmEl('pmGem');
   const pct = PY.chars.length ? (PY.pos/PY.chars.length*100) : 0;
   if(gem){
@@ -9793,6 +9821,7 @@ function pyMagicLetter(){
 }
 function pyMagicMiss(){
   if(!pmIsWord()) return;
+  if(typeof p9Miss==='function') p9Miss();
   PM.combo=0;
   const gem=pmEl('pmGem');
   if(gem){ gem.classList.remove('miss'); void gem.offsetWidth; gem.classList.add('miss');
@@ -9815,6 +9844,12 @@ function pyMagicWord(){
   if(!pmIsWord()) return;
   PM.done++; PM.combo++;
   if(PM.combo>PM.maxCombo) PM.maxCombo=PM.combo;
+  if(typeof p9Word==='function') p9Word(PM.combo);
+  const h9=document.getElementById('p9Hud');
+  if(h9) h9.textContent='✦ 魔法宝石 '+PM.done+' / '+PM.total;
+  const c9=document.getElementById('p9Combo');
+  if(c9){ c9.classList.toggle('on', PM.combo>=2);
+          const n9=document.getElementById('p9ComboN'); if(n9) n9.textContent=String(PM.combo); }
   const gem=pmEl('pmGem');
   if(gem){ gem.style.setProperty('--fill','100%');
            gem.classList.remove('pop'); void gem.offsetWidth; gem.classList.add('pop');
@@ -9839,6 +9874,7 @@ function pyMagicWord(){
   /* 暴击：连击达 5/10/15 触发魔法爆发暗角 */
   const critLevel = (PM.combo % 5 === 0 && PM.combo >= 5) ? Math.min(3, Math.floor(PM.combo/5)) : 0;
   if(critLevel){
+    if(typeof p9Burst==='function') p9Burst(critLevel);
     const vg=pmEl('pmCritVig');
     vg.classList.remove('on'); void vg.offsetWidth; vg.classList.add('on');
     const cb=pmEl('pmCritBanner');
@@ -10204,6 +10240,7 @@ function miniDance(hz){
 }
 
 function pyFinish(){
+  if(typeof p9Done==='function' && PM.on) p9Done();
   pyMagicHide();
   PY.alive = false;
   PY.locked = false;
@@ -17270,6 +17307,428 @@ try{ if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.on
     const p=bossChest();
     S.nums.push({x:p.x+rnd(-18,18), y:p.y-26, text:'-'+Math.round(dmg), age:0, life:.9, color:crit?'#FFE066':'#FFFFFF', size:crit?26:18});
   };
+
+  function boot(){
+    if(!ensure()) return;
+    last=performance.now();
+    if(!raf) raf=requestAnimationFrame(frame);
+  }
+  if(document.readyState==='complete') boot(); else window.addEventListener('load', boot);
+})();
+
+</script>
+
+<style id="p9EngineCss">
+/* 第9关：舞台自带宝石击碎/星爆反馈，全局连击大字与横幅让位，避免压住拼音和宝石 */
+body.pmPlaying .comboPop,
+body.pmPlaying .triplePop,
+body.pmPlaying .pmBanner,
+body.pmPlaying .miniStage{display:none !important}
+
+#p9Stage{position:absolute;inset:0;z-index:2;display:none;overflow:hidden;border-radius:18px}
+#p9Stage.on{display:block}
+#p9Canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.prompt.pmMode{background:#120a2e;position:relative;overflow:hidden;padding:0;height:396px;border:2px solid #2a1e5a;border-radius:18px}
+.prompt.pmMode .magicCircle,.prompt.pmMode .hands,.prompt.pmMode .pyScene,
+.prompt.pmMode .pyMagic,.prompt.pmMode .pyhint{display:none !important}
+.prompt.pmMode .target{position:absolute;left:0;right:0;bottom:16px;z-index:9;margin:0;
+  font-size:30px;letter-spacing:8px;text-align:center}
+.prompt.pmMode .target .ch{color:#8E7CC8}
+.prompt.pmMode .target .ch.ok{color:#FFE36A;text-shadow:0 0 10px rgba(255,200,60,.7)}
+.prompt.pmMode .target .ch.cur{color:#fff;transform:scale(1.18);text-shadow:0 0 16px #C4A9FF}
+.prompt.pmMode .target .ch.bad{color:#FF6B8B}
+.prompt.pmMode .hint{display:none !important}
+.p9Hud{position:absolute;left:12px;top:10px;z-index:8;font:900 13px/1.4 system-ui,sans-serif;
+  color:#FFE36A;text-shadow:0 2px 6px #000}
+.p9Combo{position:absolute;right:12px;top:10px;z-index:8;font:900 15px/1.4 system-ui,sans-serif;
+  color:#C4A9FF;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .2s}
+.p9Combo.on{opacity:1}
+</style>
+<script>
+/* ===== 第9关 · Canvas 实时引擎（魔法星域） =====
+   场景/角色/宝石/封印阵/星尘全部实时绘制，替代原"宝石+星星条"静态进度条 */
+(function(){
+  if(window.__b9Booted) return; window.__b9Booted = true;
+
+  const stageEl = () => document.getElementById('p9Stage');
+  let cv=null, ctx=null, W=0, H=0, DPR=1, raf=0, last=0;
+
+  const S = {
+    t:0, shake:0, flash:0,
+    stars:[], parts:[], rings:[], nums:[], gems:[], motes:[],
+    heroine:{x:0.12, y:0.5, bob:0, cast:0},
+    energy:0,          /* 当前宝石充能 0..1 */
+    combo:0, cleared:0, total:8, burstT:0, seal:0, done:false
+  };
+  window.__B9 = S;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+
+  function resize(){
+    const s=stageEl(); if(!s||!cv) return;
+    const r=s.getBoundingClientRect();
+    DPR=Math.min(2, window.devicePixelRatio||1);
+    W=Math.max(320, Math.round(r.width));
+    H=Math.max(200, Math.round(r.height));
+    cv.width=W*DPR; cv.height=H*DPR;
+    cv.style.width=W+'px'; cv.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    layout();
+  }
+
+  /* 宝石环位置：围绕右侧封印阵 */
+  function layout(){
+    const cx=W*0.70, cy=H*0.46, R=Math.min(W,H)*0.27;
+    const n=S.total;
+    for(let i=0;i<n;i++){
+      const a=-Math.PI/2 + i/n*Math.PI*2;
+      S.gems[i]=S.gems[i]||{};
+      const g=S.gems[i];
+      g.bx=cx+Math.cos(a)*R; g.by=cy+Math.sin(a)*R; g.ph=i*0.8;
+      g.charge=g.charge||0; g.broken=g.broken||0; g.active=g.active||false;
+    }
+  }
+
+  function ensure(){
+    const s=stageEl(); if(!s) return false;
+    if(!cv){
+      cv=document.createElement('canvas');
+      cv.id='p9Canvas';
+      s.insertBefore(cv, s.firstChild);
+      ctx=cv.getContext('2d');
+      for(let i=0;i<70;i++) S.stars.push({x:Math.random(),y:Math.random(),s:rnd(.5,1.9),tw:Math.random()*6.28,sp:rnd(.6,2.2)});
+      for(let i=0;i<18;i++) S.motes.push({x:Math.random(),y:Math.random(),s:rnd(1,2.6),v:rnd(.01,.04),ph:Math.random()*6.28});
+      resize();
+      window.addEventListener('resize', resize);
+    }
+    return true;
+  }
+
+  /* ============ 对外接口（由打字逻辑调用） ============ */
+  /* 打对一个字母：给当前宝石充能 */
+  window.p9Letter = function(progress){
+    S.energy = clamp(progress,0,1);
+    const g=S.gems[S.cleared];
+    if(g){ g.charge=S.energy; g.active=true; g.pulse=1; }
+    const h=heroinePos();
+    // 施法火花
+    for(let i=0;i<5;i++){
+      const a=Math.atan2(H*0.46-h.y, W*0.70-h.x)+rnd(-.4,.4);
+      const sp=rnd(160,320);
+      S.parts.push({x:h.x+26,y:h.y-10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+        life:rnd(.25,.45),age:0,size:rnd(1.2,2.6),color:Math.random()<.5?'#FFE36A':'#C4A9FF',orb:1});
+    }
+  };
+  /* 整词完成：击碎宝石，星尘飞向封印阵 */
+  window.p9Word = function(combo){
+    S.combo = combo||0;
+    const g=S.gems[S.cleared];
+    S.cleared++;
+    if(g){
+      g.charge=1; g.broken=1; g.shatter=1;
+      S.rings.push({x:g.bx,y:g.by,r:6,max:96,life:.5,age:0,color:'rgba(255,220,120,.9)'});
+      for(let i=0;i<22;i++){
+        const a=Math.random()*6.283, sp=rnd(80,300);
+        S.parts.push({x:g.bx,y:g.by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+          life:rnd(.4,.9),age:0,size:rnd(1.4,3.4),
+          color:['#FFE36A','#FFFFFF','#C4A9FF','#FF8FB1'][(Math.random()*4)|0]});
+      }
+      S.nums.push({x:g.bx,y:g.by-18,text:'✦',age:0,life:.9,color:'#FFE36A',size:24});
+    }
+    S.energy=0;
+    S.shake=Math.max(S.shake,4);
+    // 下一颗激活
+    const nx=S.gems[S.cleared];
+    if(nx){ nx.active=true; nx.charge=0; }
+  };
+  /* 打错：宝石黯淡抖动 */
+  window.p9Miss = function(){
+    const g=S.gems[S.cleared];
+    if(g){ g.miss=1; }
+    S.combo=0;
+  };
+  /* 连击爆发 */
+  window.p9Burst = function(level){
+    S.burstT=1; S.flash=1; S.shake=Math.max(S.shake,8);
+    const c=sealPos();
+    S.rings.push({x:c.x,y:c.y,r:10,max:Math.min(W,H)*0.55,life:.8,age:0,color:'rgba(200,160,255,.95)'});
+    for(let i=0;i<40;i++){
+      const a=Math.random()*6.283, sp=rnd(140,460);
+      S.parts.push({x:c.x,y:c.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+        life:rnd(.5,1.1),age:0,size:rnd(1.6,4),
+        color:['#FFFFFF','#C4A9FF','#FFE36A','#FF8FB1','#6FB6FF'][(Math.random()*5)|0]});
+    }
+  };
+  /* 关卡开始/重置 */
+  window.p9Reset = function(total){
+    S.total=total||8; S.cleared=0; S.combo=0; S.energy=0; S.done=false; S.seal=0; S.burstT=0;
+    S.gems=[]; S.parts.length=0; S.rings.length=0; S.nums.length=0;
+    layout();
+    if(S.gems[0]) S.gems[0].active=true;
+  };
+  window.p9Done = function(){ S.done=true; S.seal=1; };
+
+  function sealPos(){ return {x:W*0.70, y:H*0.46}; }
+  function heroinePos(){
+    const bob=Math.sin(S.t*2.1)*6;
+    return {x:W*S.heroine.x, y:H*0.50+bob};
+  }
+
+  /* ============ 绘制 ============ */
+  function drawBg(t){
+    let g=ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#120a2e'); g.addColorStop(.55,'#1d1148'); g.addColorStop(1,'#2a1350');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // 星云
+    const n1=ctx.createRadialGradient(W*0.70,H*0.46,10,W*0.70,H*0.46,Math.min(W,H)*0.6);
+    n1.addColorStop(0,'rgba(150,110,255,.26)'); n1.addColorStop(.6,'rgba(110,80,220,.08)'); n1.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=n1; ctx.fillRect(0,0,W,H);
+    const n2=ctx.createRadialGradient(W*0.12,H*0.82,10,W*0.12,H*0.82,Math.min(W,H)*0.5);
+    n2.addColorStop(0,'rgba(255,140,190,.18)'); n2.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=n2; ctx.fillRect(0,0,W,H);
+    // 星点
+    for(const st of S.stars){
+      const a=0.35+0.45*Math.sin(t*st.sp+st.tw);
+      ctx.globalAlpha=clamp(a,0.05,1);
+      ctx.fillStyle='#fff';
+      ctx.beginPath(); ctx.arc(st.x*W, st.y*H, st.s, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    // 浮尘
+    for(const m of S.motes){
+      m.y-=m.v*0.01; if(m.y<-0.05){m.y=1.05;m.x=Math.random();}
+      ctx.globalAlpha=0.35;
+      ctx.fillStyle='#C4A9FF';
+      ctx.beginPath(); ctx.arc(m.x*W+Math.sin(t+m.ph)*12, m.y*H, m.s, 0,6.283); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  function drawSeal(t){
+    const c=sealPos();
+    const R=Math.min(W,H)*0.27;
+    const prog=S.total? S.cleared/S.total : 0;
+    ctx.save();
+    ctx.translate(c.x,c.y);
+    ctx.rotate(t*0.25);
+    // 外环
+    ctx.strokeStyle='rgba(200,170,255,.35)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,0,R,0,6.283); ctx.stroke();
+    ctx.strokeStyle='rgba(200,170,255,.18)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(0,0,R*0.62,0,6.283); ctx.stroke();
+    // 星芒法阵线
+    ctx.strokeStyle='rgba(220,190,255,.22)'; ctx.lineWidth=1.2;
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*R*0.62, Math.sin(a)*R*0.62);
+      ctx.lineTo(Math.cos(a+Math.PI*2/3)*R*0.62, Math.sin(a+Math.PI*2/3)*R*0.62);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 中心进度核心：随击碎宝石点亮
+    const k=clamp(prog,0,1);
+    const coreR=R*0.20*(1+k*0.5);
+    const cg=ctx.createRadialGradient(c.x,c.y,2,c.x,c.y,coreR*2.2);
+    cg.addColorStop(0,'rgba(255,240,190,'+(0.5+k*0.5)+')');
+    cg.addColorStop(.45,'rgba(200,160,255,'+(0.35+k*0.4)+')');
+    cg.addColorStop(1,'rgba(150,110,255,0)');
+    ctx.fillStyle=cg; ctx.beginPath(); ctx.arc(c.x,c.y,coreR*2.2,0,6.283); ctx.fill();
+    ctx.fillStyle='rgba(255,250,225,'+(0.7+k*0.3)+')';
+    ctx.beginPath(); ctx.arc(c.x,c.y,coreR*0.42,0,6.283); ctx.fill();
+    // 进度文字
+    ctx.fillStyle='rgba(255,255,255,.92)';
+    ctx.font='900 '+Math.max(12,Math.round(H*0.055))+'px system-ui';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(S.cleared+' / '+S.total, c.x, c.y);
+  }
+
+  function gemShape(x,y,r){
+    ctx.beginPath();
+    ctx.moveTo(x, y-r*1.25);
+    ctx.lineTo(x+r*0.95, y-r*0.2);
+    ctx.lineTo(x, y+r*1.25);
+    ctx.lineTo(x-r*0.95, y-r*0.2);
+    ctx.closePath();
+  }
+
+  function drawGems(t){
+    for(let i=0;i<S.gems.length;i++){
+      const g=S.gems[i]; if(!g) continue;
+      const bob=Math.sin(t*1.8+g.ph)*4;
+      let x=g.bx, y=g.by+bob;
+      let scale=1, alpha=1;
+      const r=Math.max(9, Math.min(W,H)*0.045);
+      if(g.broken>0){
+        // 击碎：缩小淡出
+        const k=g.shatter;
+        if(k===undefined) continue;
+        g.shatter=Math.max(0,k-0.05);
+        scale=1+k*0.7; alpha=clamp(1-k,0,1);
+        if(g.shatter<=0){ g.gone=true; continue; }
+      }
+      if(g.miss>0){ x+=Math.sin(t*50)*4*g.miss; g.miss=Math.max(0,g.miss-0.06); }
+      if(g.pulse>0){ scale*=1+g.pulse*0.22; g.pulse=Math.max(0,g.pulse-0.09); }
+
+      ctx.save();
+      ctx.globalAlpha=alpha;
+      ctx.translate(x,y); ctx.scale(scale,scale);
+      // 光晕
+      const active=g.active && !g.broken;
+      const lit=clamp(g.charge||0,0,1);
+      const glowR=r*(2.0+lit*1.2);
+      const gg=ctx.createRadialGradient(0,0,r*0.2,0,0,glowR);
+      gg.addColorStop(0, active? 'rgba(255,225,130,'+(0.35+lit*0.5)+')' : 'rgba(160,140,220,.25)');
+      gg.addColorStop(1,'rgba(150,110,255,0)');
+      ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(0,0,glowR,0,6.283); ctx.fill();
+      // 宝石本体
+      const base=active? ['#FFE36A','#FFB347','#E07A1E'] : ['#8E7CC8','#5E4E9A','#3A2E6E'];
+      const lg=ctx.createLinearGradient(0,-r*1.25,0,r*1.25);
+      lg.addColorStop(0,base[0]); lg.addColorStop(.55,base[1]); lg.addColorStop(1,base[2]);
+      ctx.fillStyle=lg;
+      gemShape(0,0,r); ctx.fill();
+      // 充能填充（从下往上亮）
+      if(active && lit>0){
+        ctx.save();
+        gemShape(0,0,r); ctx.clip();
+        ctx.fillStyle='rgba(255,255,235,.75)';
+        const fh=r*2.5*lit;
+        ctx.fillRect(-r*1.2, r*1.25-fh, r*2.4, fh);
+        ctx.restore();
+      }
+      // 切面高光
+      ctx.strokeStyle='rgba(255,255,255,'+(active?0.85:0.35)+')'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(-r*0.95,-r*0.2); ctx.lineTo(r*0.95,-r*0.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-r*0.45,-r*0.2); ctx.lineTo(0,-r*1.25); ctx.lineTo(r*0.45,-r*0.2); ctx.stroke();
+      ctx.strokeStyle=active?'rgba(255,230,150,.9)':'rgba(170,150,230,.6)';
+      ctx.lineWidth=1.6; gemShape(0,0,r); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* 小魔女：左下角飞行施法（程序化） */
+  function drawHeroine(t){
+    const p=heroinePos();
+    const s=Math.min(W,H)/392;
+    ctx.save();
+    ctx.translate(p.x,p.y); ctx.scale(s,s);
+    // 飞行尾光
+    const tg=ctx.createLinearGradient(-70,0,-10,0);
+    tg.addColorStop(0,'rgba(255,170,220,0)'); tg.addColorStop(1,'rgba(255,190,230,.55)');
+    ctx.fillStyle=tg;
+    ctx.beginPath(); ctx.moveTo(-12,-10); ctx.lineTo(-74,-2); ctx.lineTo(-12,10); ctx.closePath(); ctx.fill();
+    // 扫帚
+    ctx.strokeStyle='#8A5A2B'; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-52,10); ctx.lineTo(34,-4); ctx.stroke();
+    ctx.fillStyle='#D9A441';
+    ctx.beginPath(); ctx.moveTo(-52,4); ctx.lineTo(-70,10); ctx.lineTo(-52,16); ctx.closePath(); ctx.fill();
+    // 身体（斗篷）
+    const cg=ctx.createLinearGradient(0,-30,0,16);
+    cg.addColorStop(0,'#8E5BD0'); cg.addColorStop(1,'#4A2E8A');
+    ctx.fillStyle=cg;
+    ctx.beginPath(); ctx.moveTo(-12,14); ctx.lineTo(-2,-20); ctx.lineTo(14,-18); ctx.lineTo(16,12); ctx.closePath(); ctx.fill();
+    // 头
+    ctx.fillStyle='#FFE0CC'; ctx.beginPath(); ctx.arc(6,-28,10,0,6.283); ctx.fill();
+    // 头发
+    ctx.fillStyle='#3A2A5A';
+    ctx.beginPath(); ctx.arc(4,-31,11,Math.PI*0.9,Math.PI*2.1); ctx.fill();
+    // 帽子
+    ctx.fillStyle='#5A36A8';
+    ctx.beginPath(); ctx.moveTo(-8,-36); ctx.lineTo(18,-34); ctx.lineTo(6,-58); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#FFD24A'; ctx.beginPath(); ctx.arc(6,-42,2.6,0,6.283); ctx.fill();
+    // 眼睛
+    ctx.fillStyle='#2A1A4A'; ctx.beginPath(); ctx.arc(10,-27,1.8,0,6.283); ctx.fill();
+    // 魔杖
+    ctx.strokeStyle='#C9A36A'; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(16,-10); ctx.lineTo(34,-22); ctx.stroke();
+    const fl=0.7+0.3*Math.sin(t*9);
+    ctx.save(); ctx.shadowColor='#FFE36A'; ctx.shadowBlur=14;
+    ctx.fillStyle='rgba(255,230,140,'+fl+')';
+    ctx.beginPath(); ctx.arc(36,-24,4.5,0,6.283); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  /* 施法光束：小魔女 → 当前宝石 */
+  function drawBeam(t){
+    const g=S.gems[S.cleared];
+    if(!g || g.broken) return;
+    const h=heroinePos();
+    const lit=clamp(S.energy,0,1);
+    const a=0.25+lit*0.6;
+    ctx.save();
+    ctx.strokeStyle='rgba(255,230,150,'+a+')';
+    ctx.lineWidth=2+lit*3;
+    ctx.shadowColor='#FFE36A'; ctx.shadowBlur=12;
+    ctx.setLineDash([6,8]); ctx.lineDashOffset=-t*60;
+    ctx.beginPath(); ctx.moveTo(h.x+36, h.y-24); ctx.lineTo(g.bx, g.by); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFX(dt){
+    for(let i=S.rings.length-1;i>=0;i--){
+      const r=S.rings[i]; r.age+=dt; const k=r.age/r.life;
+      if(k>=1){ S.rings.splice(i,1); continue; }
+      ctx.save();
+      ctx.globalAlpha=clamp(1-k,0,1)*0.85;
+      ctx.strokeStyle=r.color||'rgba(220,190,255,.9)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(r.x,r.y,r.r+(r.max-r.r)*k,0,6.283); ctx.stroke();
+      ctx.restore();
+    }
+    for(let i=S.parts.length-1;i>=0;i--){
+      const p=S.parts[i]; p.age+=dt;
+      if(p.age>=p.life){ S.parts.splice(i,1); continue; }
+      p.x+=p.vx*dt; p.y+=p.vy*dt;
+      if(!p.orb) p.vy+=300*dt;
+      const a=clamp(1-p.age/p.life,0,1);
+      ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=p.color;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.size*a+0.5,0,6.283); ctx.fill();
+      ctx.restore();
+    }
+    for(let i=S.nums.length-1;i>=0;i--){
+      const n=S.nums[i]; n.age+=dt;
+      if(n.age>=n.life){ S.nums.splice(i,1); continue; }
+      const k=n.age/n.life;
+      ctx.save(); ctx.globalAlpha=clamp(1-k*1.1,0,1);
+      ctx.font='900 '+n.size+'px system-ui'; ctx.textAlign='center';
+      ctx.fillStyle=n.color; ctx.fillText(n.text,n.x,n.y-k*40);
+      ctx.restore();
+    }
+  }
+
+  function update(dt){
+    S.t+=dt;
+    if(S.shake>0) S.shake=Math.max(0,S.shake-dt*30);
+    if(S.flash>0) S.flash=Math.max(0,S.flash-dt*2.6);
+    if(S.burstT>0) S.burstT=Math.max(0,S.burstT-dt*1.4);
+  }
+
+  function render(dt){
+    if(!ctx) return;
+    ctx.save();
+    if(S.shake>0) ctx.translate((Math.random()-.5)*S.shake,(Math.random()-.5)*S.shake);
+    drawBg(S.t);
+    drawSeal(S.t);
+    drawBeam(S.t);
+    drawGems(S.t);
+    drawHeroine(S.t);
+    drawFX(dt);
+    ctx.restore();
+    if(S.flash>0){
+      ctx.save(); ctx.globalAlpha=clamp(S.flash*0.4,0,1);
+      ctx.fillStyle='#efe2ff'; ctx.fillRect(0,0,W,H); ctx.restore();
+    }
+  }
+
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const s=stageEl(); if(!s||!cv) return;
+    if(getComputedStyle(s).display==='none'){ last=ts; return; }
+    if(Math.abs(s.clientWidth-W)>1||Math.abs(s.clientHeight-H)>1) resize();
+    const dt=Math.max(0,Math.min(.05,(ts-last)/1000||.016)); last=ts;
+    update(dt); render(dt);
+  }
 
   function boot(){
     if(!ensure()) return;
