@@ -4254,7 +4254,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-16 14:30 本地</div>
+  padding:2px 8px;border-radius:8px">v12-16 14:35 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -8226,10 +8226,11 @@ function beatWin(){
   const rk=document.getElementById('btRank'); if(rk) rk.textContent='评级 '+rank;
   if(BEAT.stage) BEAT.stage.style.display='none';
   try{ sfx.win(); }catch(e){}
-  showModal(`<h2>🥁 鼓曲完成 · ${rank} 级</h2>
-    <p>得分 <b>${BEAT.score}</b> · 准确率 ${acc}% · 最高连击 ${BEAT.maxCombo}</p>
-    <p>PERFECT ${BEAT.perfect} · GOOD ${BEAT.good} · MISS ${BEAT.miss}</p>
-    <div class="modal-btns"><button class="btn" onclick="closeModal();try{pyFinish()}catch(e){levelDone()}">继续 →</button></div>`);
+  /* 统一走 levelDone：结算弹窗自带「下一关 →」按钮，
+     评级/得分/判定统计先记进 G，供结算展示 */
+  G.beatResult = {rank, acc, score:BEAT.score, maxCombo:BEAT.maxCombo,
+                  perfect:BEAT.perfect, good:BEAT.good, miss:BEAT.miss};
+  try{ pyFinish(); }catch(e){ levelDone(); }
 }
 
 /* ==========================================================
@@ -12432,7 +12433,7 @@ function levelDone(){
           ? ((MO.shots||0) ? Math.round(MO.hits/MO.shots*100)+'%' : '100%')
       : isPy
         ? ((PY.shots||0) ? Math.round(PY.hits/PY.shots*100)+'%' : '100%')
-      : (G.perfect?'100%':'有错字');
+      : (G.lvl.mode==='beat' ? ((G.beatResult&&G.beatResult.acc)||0)+'%' : (G.perfect?'100%':'有错字'));
   const secTxt = G.lvl.mode === 'tank'
     ? `击毁<b>${T.hits} 辆坦克</b>`
     : isSwim
@@ -12480,6 +12481,7 @@ function levelDone(){
     </div>
     <div class="big">${starHtml}</div>
     ${pbHtml}
+    ${(G.lvl.mode==='beat' && G.beatResult) ? `<div class="pbRow">🥁 ${G.beatResult.rank} 级 · 得分 <b>${G.beatResult.score}</b> · PERFECT ${G.beatResult.perfect} / GOOD ${G.beatResult.good} / MISS ${G.beatResult.miss}</div>` : ''}
     <div class="row">
       <div>${secTxt}</div>
       <div>命中率<b>${accTxt}</b></div>
