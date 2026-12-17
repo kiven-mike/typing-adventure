@@ -4254,7 +4254,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 <body>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;z-index:200;pointer-events:none;
   font-size:11px;font-weight:700;color:#A896B4;background:rgba(255,255,255,.72);
-  padding:2px 8px;border-radius:8px">v12-17 11:20 本地</div>
+  padding:2px 8px;border-radius:8px">v12-17 11:32 本地</div>
 <div class="aurora"><i></i><i></i><i></i></div>
 <!-- 叶罗丽风：飘落的花瓣 + 闪光魔法尘 -->
 <div class="petals" id="petals"></div>
@@ -18208,10 +18208,100 @@ body.v2-build #bdStage > :not(#bdV2Canvas){display:none !important}
   var S={t:0,buildings:[],parts:[],rings:[],nums:[],shake:0,flash:0,glow:0,done:false,types:[],combo:0};
   window.__BDV2=S;
   var GOAL=8;
-  var TYPE=[
-    {name:'住宅',c1:'#7FD1FF',c2:'#3B7DBF',floors:5},
-    {name:'能源塔',c1:'#FFD166',c2:'#C97A1B',floors:7},
-    {name:'地标',c1:'#FF8FD0',c2:'#A83C86',floors:9}
+  /* 8 座各不相同的中国地标（程序化绘制，局部坐标：地面中心=0,0，向上为负 y）
+     fn(w,h,t) 画完整建筑；生长用 clip 矩形从地面逐渐向上升，统一处理 */
+  var LANDMARKS=[
+    {name:'北京故宫',c1:'#FFD24A',h:150,fn:function(w,h){
+      function roof(y,rw,rh){
+        cx.fillStyle='#E8B830';cx.beginPath();
+        cx.moveTo(-rw/2,y+rh*0.35);cx.quadraticCurveTo(-rw*0.45,y-rh*0.2,0,y-rh);
+        cx.quadraticCurveTo(rw*0.45,y-rh*0.2,rw/2,y+rh*0.35);
+        cx.quadraticCurveTo(rw*0.3,y+rh*0.1,0,y+rh*0.12);
+        cx.quadraticCurveTo(-rw*0.3,y+rh*0.1,-rw/2,y+rh*0.35);cx.closePath();cx.fill();
+        cx.strokeStyle='#C89020';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,y-rh);cx.lineTo(0,y+rh*0.1);cx.stroke();
+      }
+      var bw=w*0.94;
+      cx.fillStyle='#B9AA98';cx.fillRect(-bw/2-5,-h*0.13,bw+10,h*0.13);
+      cx.fillStyle='#B22222';cx.fillRect(-bw/2,-h*0.58,bw,h*0.45);
+      cx.fillStyle='#7A1010';for(var i=-2;i<=2;i++)cx.fillRect(i*bw*0.19-2,-h*0.56,4,h*0.41);
+      cx.fillStyle='#5A0A0A';cx.fillRect(-bw*0.09,-h*0.3,bw*0.18,h*0.17);
+      roof(-h*0.58,bw*1.16,h*0.2);roof(-h*0.8,bw*0.86,h*0.18);
+    }},
+    {name:'东方明珠',c1:'#FF9EB5',h:250,fn:function(w,h){
+      cx.strokeStyle='#C9A0C8';cx.lineWidth=Math.max(2,w*0.07);cx.lineCap='round';
+      [-1,0,1].forEach(function(s){cx.beginPath();cx.moveTo(0,-h*0.4);cx.lineTo(s*w*0.34,0);cx.stroke();});
+      cx.fillStyle='#DCBCD4';cx.fillRect(-w*0.055,-h*0.78,w*0.11,h*0.42);
+      function ball(y,r,col){cx.save();cx.shadowColor=col;cx.shadowBlur=12;
+        var g=cx.createRadialGradient(-r*0.3,y-r*0.3,r*0.1,0,y,r);
+        g.addColorStop(0,'#FFFFFF');g.addColorStop(.45,col);g.addColorStop(1,'#8A4A78');
+        cx.fillStyle=g;cx.beginPath();cx.arc(0,y,r,0,6.283);cx.fill();cx.restore();}
+      ball(-h*0.5,w*0.31,'#FF9EB5');ball(-h*0.8,w*0.19,'#FFB6C8');
+      cx.strokeStyle='#FFE0A0';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,-h*0.9);cx.lineTo(0,-h);cx.stroke();
+    }},
+    {name:'上海外滩钟楼',c1:'#FFE0A0',h:190,fn:function(w,h){
+      var bw=w*0.82;
+      cx.fillStyle='#C9B98F';cx.fillRect(-bw/2,-h*0.6,bw,h*0.6);
+      cx.fillStyle='#A89870';for(var i=-2;i<=2;i++)cx.fillRect(i*bw*0.18-2,-h*0.56,4,h*0.5);
+      var tw=bw*0.52;cx.fillStyle='#D8C9A0';cx.fillRect(-tw/2,-h*0.86,tw,h*0.27);
+      cx.fillStyle='#FFF8E0';cx.beginPath();cx.arc(0,-h*0.73,tw*0.3,0,6.283);cx.fill();
+      cx.strokeStyle='#5A4A20';cx.lineWidth=2;cx.stroke();
+      cx.beginPath();cx.moveTo(0,-h*0.73);cx.lineTo(0,-h*0.73-tw*0.19);cx.moveTo(0,-h*0.73);cx.lineTo(tw*0.13,-h*0.73);cx.stroke();
+      cx.fillStyle='#6A7A8A';cx.beginPath();cx.moveTo(-tw/2,-h*0.86);cx.lineTo(0,-h);cx.lineTo(tw/2,-h*0.86);cx.closePath();cx.fill();
+    }},
+    {name:'广州塔',c1:'#9FE8FF',h:255,fn:function(w,h){
+      function half(p){return w*(0.34-0.25*Math.sin(p*Math.PI));}
+      cx.strokeStyle='#9FE8FF';cx.lineWidth=2;
+      [-1,1].forEach(function(s){cx.beginPath();for(var p=0;p<=1.001;p+=0.05){var y=-p*h,x=s*half(p);p===0?cx.moveTo(x,y):cx.lineTo(x,y);}cx.stroke();});
+      for(var p=0;p<=1.001;p+=0.075){var y=-p*h,x=half(p);cx.beginPath();cx.moveTo(-x,y);cx.lineTo(x,y);cx.stroke();}
+      cx.globalAlpha=.65;
+      for(var p=0;p<1;p+=0.075){var y1=-p*h,y2=-(p+0.075)*h;
+        cx.beginPath();cx.moveTo(-half(p),y1);cx.lineTo(half(p+0.075),y2);cx.stroke();
+        cx.beginPath();cx.moveTo(half(p),y1);cx.lineTo(-half(p+0.075),y2);cx.stroke();}
+      cx.globalAlpha=1;
+    }},
+    {name:'北京鸟巢',c1:'#FFB08A',h:140,fn:function(w,h){
+      var rw=w*0.48,rh=h*0.5,cy=-h*0.46;
+      cx.strokeStyle='#FFB08A';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(0,cy,rw,rh,0,0,6.283);cx.stroke();
+      cx.strokeStyle='#FF8A5A';cx.lineWidth=1.4;cx.beginPath();cx.ellipse(0,cy,rw*0.58,rh*0.5,0,0,6.283);cx.stroke();
+      cx.globalAlpha=.8;for(var i=0;i<18;i++){var a=i/18*6.283;
+        cx.beginPath();cx.moveTo(Math.cos(a)*rw*0.58,cy+Math.sin(a)*rh*0.5);
+        cx.lineTo(Math.cos(a+0.25)*rw,cy+Math.sin(a+0.25)*rh);cx.stroke();}
+      cx.globalAlpha=1;cx.strokeStyle='#8A6A5A';cx.lineWidth=3;
+      cx.beginPath();cx.moveTo(-rw*0.55,cy+rh*0.7);cx.lineTo(-rw*0.62,0);cx.stroke();
+      cx.beginPath();cx.moveTo(rw*0.55,cy+rh*0.7);cx.lineTo(rw*0.62,0);cx.stroke();
+    }},
+    {name:'上海中心',c1:'#6FC8F0',h:265,fn:function(w,h){
+      var bw=w*0.52,seg=16;
+      for(var i=0;i<seg;i++){
+        var p=i/seg,y0=-p*h,sh=Math.sin(p*Math.PI*3)*bw*0.16,ww=bw*(1-p*0.4);
+        var g=cx.createLinearGradient(-ww/2+sh,0,ww/2+sh,0);
+        g.addColorStop(0,'#1E5A8A');g.addColorStop(.5,'#6FC8F0');g.addColorStop(1,'#1E5A8A');
+        cx.fillStyle=g;cx.beginPath();
+        cx.moveTo(-ww/2+sh,y0);cx.lineTo(ww/2+sh,y0);
+        cx.lineTo(ww*0.48+sh,y0-h/seg);cx.lineTo(-ww*0.48+sh,y0-h/seg);cx.closePath();cx.fill();
+      }
+      cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=1;
+      for(var k=-1;k<=1;k++){cx.beginPath();cx.moveTo(k*bw*0.18,-h);cx.lineTo(k*bw*0.28,0);cx.stroke();}
+    }},
+    {name:'央视大楼',c1:'#9FC4D8',h:175,fn:function(w,h){
+      cx.fillStyle='#9FC4D8';
+      cx.beginPath();cx.moveTo(-w*0.44,0);cx.lineTo(-w*0.2,0);cx.lineTo(-w*0.1,-h*0.7);cx.lineTo(-w*0.34,-h*0.7);cx.closePath();cx.fill();
+      cx.beginPath();cx.moveTo(w*0.2,0);cx.lineTo(w*0.44,0);cx.lineTo(w*0.34,-h*0.7);cx.lineTo(w*0.1,-h*0.7);cx.closePath();cx.fill();
+      cx.fillRect(-w*0.44,-h*0.86,w*0.88,h*0.17);
+      cx.strokeStyle='rgba(30,60,90,.4)';cx.lineWidth=1;
+      for(var i=1;i<8;i++){var y=-h*0.86+i*h*0.022;cx.beginPath();cx.moveTo(-w*0.44,y);cx.lineTo(w*0.44,y);cx.stroke();}
+    }},
+    {name:'东方之门',c1:'#B8C8D8',h:205,fn:function(w,h){
+      cx.fillStyle='#B8C8D8';
+      cx.fillRect(-w*0.45,-h*0.88,w*0.17,h*0.88);
+      cx.fillRect(w*0.28,-h*0.88,w*0.17,h*0.88);
+      cx.fillRect(-w*0.45,-h,w*0.9,h*0.14);
+      cx.fillStyle='#101C3A';cx.beginPath();cx.ellipse(0,-h*0.52,w*0.29,h*0.4,0,0,6.283);cx.fill();
+      cx.strokeStyle='rgba(255,255,255,.3)';cx.lineWidth=1;
+      for(var i=1;i<11;i++){var y=-i*h*0.08;
+        cx.beginPath();cx.moveTo(-w*0.45,y);cx.lineTo(-w*0.28,y);cx.stroke();
+        cx.beginPath();cx.moveTo(w*0.28,y);cx.lineTo(w*0.45,y);cx.stroke();}
+    }}
   ];
   function rand(a,b){return a+Math.random()*(b-a);}
   function ensure(){
@@ -18240,15 +18330,16 @@ body.v2-build #bdStage > :not(#bdV2Canvas){display:none !important}
   }
   function addBuilding(){
     var combo=S.combo;
-    var ti=combo>=9?2:(combo>=5?1:0);
-    var T=TYPE[ti], idx=S.buildings.length;
-    var bw=W/(GOAL+2), bx=bw*1.4+idx*(W-bw*2.6)/(GOAL-1);
-    S.buildings.push({x:bx,w:bw*0.72,t:ti,conf:T,grow:0,lit:ti>0,seed:Math.random()});
+    var idx=S.buildings.length;
+    /* 按顺序一座一个地标，绝不重复；建筑宽度按地标高度差微调，错落天际线 */
+    var T=LANDMARKS[idx%LANDMARKS.length];
+    var bw=W/(GOAL+1.4), bx=bw*1.15+idx*(W-bw*2.3)/(GOAL-1);
+    S.buildings.push({x:bx,w:bw,t:idx,conf:T,grow:0,lit:true,seed:Math.random()});
     S.types.push(T.name);
     S.shake=Math.max(S.shake,.7);S.flash=.6;S.glow=Math.min(1,S.glow+.14);
     S.rings.push({x:bx,r:10,max:150,life:.6,age:0});
-    burst(bx,H*0.72,24,[T.c1,T.c2,'#FFF','#FFE6A8']);
-    S.nums.push({x:bx,y:H*0.6,text:T.name+'!',age:0,life:1.1,color:T.c1});
+    burst(bx,H*0.72,28,[T.c1,'#FFFFFF','#FFE6A8','#9BE8FF']);
+    S.nums.push({x:bx,y:H*0.24,text:'✦ '+T.name+' ✦',age:0,life:1.3,color:T.c1});
     try{sfx.good(combo);}catch(e){}
   }
 
@@ -18286,30 +18377,29 @@ body.v2-build #bdStage > :not(#bdV2Canvas){display:none !important}
     cx.fillStyle=gg;cx.fillRect(0,ground,W,H-ground);
     cx.strokeStyle='rgba(140,190,255,.35)';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,ground);cx.lineTo(W,ground);cx.stroke();
 
-    // 建筑
+    // 建筑：8 座中国地标，各自程序化绘制；clip 从地面升起
     for(var i=0;i<S.buildings.length;i++){
       var b=S.buildings[i];
-      if(b.grow<1) b.grow=Math.min(1,b.grow+dt*1.4);
+      if(b.grow<1) b.grow=Math.min(1,b.grow+dt*0.9);
       var ease=1-Math.pow(1-b.grow,3);
-      var fh=12+b.conf.floors*13;
-      var bh=fh*ease, by=ground-bh, bx=b.x-b.w/2;
+      var FH=b.conf.h, shownH=FH*ease;
       cx.save();
-      if(b.lit){cx.shadowColor=b.conf.c1;cx.shadowBlur=14;}
-      // 楼体
-      var bg=cx.createLinearGradient(bx,0,bx+b.w,0);
-      bg.addColorStop(0,b.conf.c2);bg.addColorStop(.5,b.conf.c1);bg.addColorStop(1,b.conf.c2);
-      cx.fillStyle=bg;cx.beginPath();cx.roundRect(bx,by,b.w,bh,4);cx.fill();
-      cx.shadowBlur=0;
-      // 楼层窗
-      var floors=Math.max(1,Math.floor(bh/13));
-      for(var f=0;f<floors;f++){
-        var wy=by+7+f*13;
-        if(wy>ground-4)break;
-        for(var c=0;c<3;c++){
-          var on=(Math.sin(S.t*2+f*1.3+c*0.7+b.seed*10)>0.2)||b.lit;
-          cx.fillStyle=on?'rgba(255,240,170,.9)':'rgba(20,30,60,.7)';
-          cx.fillRect(bx+5+c*((b.w-10)/3),wy,5,6);
-        }
+      cx.translate(b.x,ground);
+      /* 生长裁剪：只显示从地面往上 shownH 的部分 */
+      cx.beginPath(); cx.rect(-b.w,-shownH-2,b.w*2,shownH+4); cx.clip();
+      if(b.lit){ cx.shadowColor=b.conf.c1; cx.shadowBlur=15; }
+      b.conf.fn(b.w,FH,S.t);
+      cx.restore();
+      /* 地面基座光点 + 持久地名（建好后常驻，认识地标） */
+      cx.save();cx.fillStyle=b.conf.c1;cx.globalAlpha=.55;
+      cx.beginPath();cx.ellipse(b.x,ground+3,b.w*0.5,3,0,0,6.283);cx.fill();
+      if(b.grow>=0.9){
+        cx.globalAlpha=.9;cx.textAlign='center';cx.font='700 11px system-ui';
+        var label=b.conf.name;
+        var tw=cx.measureText(label).width;
+        cx.fillStyle='rgba(12,20,46,.78)';
+        cx.beginPath();cx.roundRect(b.x-tw/2-5,ground+9,tw+10,17,6);cx.fill();
+        cx.fillStyle=b.conf.c1;cx.fillText(label,b.x,ground+21);
       }
       cx.restore();
     }
